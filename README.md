@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://commitathens.com"><img src=".github/readme/banner.png" alt="Commit Athens. Build what you love, with people you just met." width="100%"></a>
+  <a href="https://commitathens.com"><img src=".github/readme/banner-2.png" alt="Commit Athens. Build what you love, with people you just met." width="100%"></a>
 </p>
 
 <p align="center">
