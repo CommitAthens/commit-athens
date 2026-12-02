@@ -65,10 +65,11 @@ The first Commit Athens, Saturday 10 October 2026. One afternoon, 23 people, 5 t
       <sub>by THE ACES</sub><br>
       A casino-inspired 2D platformer. A poker-chip gentleman with a sword against a playing-card boss.
     </td>
-    <td width="50%" valign="middle" align="center">
-      <a href="https://luma.com/a2wqs1l3"><img src=".github/readme/triangle-coral.svg" width="56"></a>
-      <h3><a href="https://luma.com/a2wqs1l3">Yours next.</a></h3>
-      Commit Athens 2 is on Friday 4 December at SuiHub Athens.
+    <td width="50%" valign="top">
+      <a href="https://luma.com/a2wqs1l3"><img src=".github/readme/works/yours-next.webp" alt="Commit Athens 2. Yours next."></a>
+      <h3><a href="https://luma.com/a2wqs1l3">Register on Luma</a></h3>
+      <sub>FRI 4 DECEMBER</sub><br>
+      Commit Athens 2, at SuiHub Athens.
     </td>
   </tr>
 </table>
