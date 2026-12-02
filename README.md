@@ -19,7 +19,7 @@ This repo is where the projects live after the night.
 
 ## <img src=".github/readme/star.svg" height="26" align="top"> How the night goes
 
-<p align="center"><img src=".github/readme/night.png" alt="Meet: bring your team, or come alone and we find you one. Build: a few hours, any tool you like, it has to run. Show: every team on the big screen, working or not." width="100%"></p>
+<p align="center"><img src=".github/readme/the-night.png" alt="Meet: bring your team, or come alone and we find you one. Build: a few hours, any tool you like, it has to run. Show: every team on the big screen, working or not." width="100%"></p>
 
 No idea needed, your team picks one in the first ten minutes. AI tools are allowed. What you build belongs to your team.
 
