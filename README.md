@@ -3,8 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://commitathens.com"><img src="https://img.shields.io/badge/commitathens.com-0C0C0C?style=for-the-badge" alt="commitathens.com"></a>
-  <a href="https://luma.com/a2wqs1l3"><img src="https://img.shields.io/badge/Register_on_Luma-FF5A3C?style=for-the-badge" alt="Register on Luma"></a>
+  <a href="https://commitathens.com"><img src="https://img.shields.io/badge/commitathens.com-FF5A3C?style=for-the-badge" alt="commitathens.com"></a>
   <a href="https://discord.com/invite/spdqrb6WPa"><img src="https://img.shields.io/badge/Discord-BCD8FA?style=for-the-badge&logo=discord&logoColor=171512" alt="Discord"></a>
   <a href="https://www.instagram.com/commitathens/"><img src="https://img.shields.io/badge/Instagram-FFC9D4?style=for-the-badge&logo=instagram&logoColor=171512" alt="Instagram"></a>
 </p>
@@ -66,10 +65,10 @@ The first Commit Athens, Saturday 10 October 2026. One afternoon, 23 people, 5 t
       A casino-inspired 2D platformer. A poker-chip gentleman with a sword against a playing-card boss.
     </td>
     <td width="50%" valign="top">
-      <a href="https://luma.com/a2wqs1l3"><img src=".github/readme/works/yours-next.webp" alt="Commit Athens 2. Yours next."></a>
-      <h3><a href="https://luma.com/a2wqs1l3">Register on Luma</a></h3>
-      <sub>FRI 4 DECEMBER</sub><br>
-      Commit Athens 2, at SuiHub Athens.
+      <a href="https://commitathens.com"><img src=".github/readme/works/yours-next-2.webp" alt="The next one. Yours next."></a>
+      <h3><a href="https://commitathens.com">See what's next</a></h3>
+      <sub>COMMITATHENS.COM</sub><br>
+      Dates, place and how to come are all on the site.
     </td>
   </tr>
 </table>
@@ -126,7 +125,7 @@ Then open a pull request from your fork.
 <br>
 
 <p align="center">
-  <a href="https://luma.com/a2wqs1l3"><img src=".github/readme/next.png" alt="Yours next. commitathens.com" width="100%"></a>
+  <a href="https://commitathens.com"><img src=".github/readme/next.png" alt="Yours next. commitathens.com" width="100%"></a>
 </p>
 
 <p align="center"><sub>Run by students, at <a href="https://suihubathens.io">SuiHub Athens</a>.</sub></p>
