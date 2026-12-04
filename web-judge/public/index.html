@@ -41,6 +41,31 @@
   @keyframes pop { from { transform: scale(.95); opacity:0 } to { transform: scale(1); opacity:1 } }
   @keyframes slam { from { transform: rotate(-12deg) scale(3); opacity:0 } to { transform: rotate(-12deg) scale(1); opacity:1 } }
   .hidden { display:none !important; }
+  .badge { font-size:11px; color:var(--muted); background:#00000040; padding:4px 8px; border-radius:6px; }
+  .console { align-self:stretch; background:#0d0b09; border:1px solid #3a2e22; border-radius:10px; padding:10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; color:#9fe0a8; }
+  .console .head { color: var(--gold); margin-bottom:6px; font-weight:bold; }
+  .console .line { padding:2px 0; opacity:.95; animation: pop .2s ease; }
+  .console .line.cur::after { content:" ⏳"; }
+  .console .line.ok::before { content:"✔ "; color:#5bd16b; }
+  .report { align-self:stretch; display:grid; grid-template-columns: 1fr 1fr; gap:10px; animation: pop .3s ease; }
+  .rc { background:#f3e6c8; color:#2a1a0e; border-radius:10px; padding:12px; border-top:6px solid var(--main); }
+  .rc.bad { border-top-color:#a33; }
+  .rc h4 { margin:0 0 2px; font-size:15px; }
+  .rc .big { font-size:30px; font-weight:bold; }
+  .rc .lbl { font-size:11px; text-transform:uppercase; letter-spacing:.5px; opacity:.7; }
+  .rc .t { font-size:12px; margin-top:6px; }
+  .rc .tb { height:7px; background:#d8c7a2; border-radius:4px; overflow:hidden; margin-top:2px; }
+  .rc .tb div { height:100%; background:#a33; }
+  .rc:not(.bad) .tb div { background: var(--main); }
+  .rc .ev { margin-top:8px; font-size:12px; background:#ffffff90; padding:6px 8px; border-left:3px solid #a33; font-style:italic; }
+  .rc-foot { grid-column: 1 / -1; font-size:10.5px; color:var(--muted); text-align:center; }
+  .typing { align-self:flex-start; color:var(--muted); font-style:italic; font-size:13px; }
+  .typing.me { align-self:flex-end; background:none; }
+  .demo { display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap; }
+  select { font:inherit; border-radius:10px; padding:9px 10px; background:#ffffff14; color:var(--ink); border:1px solid #ffffff30; }
+  select option { color:#000; }
+  .casetitle { align-self:center; font-size:18px; color:var(--gold); margin:4px 0; }
+  @media (max-width: 560px) { .report { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -84,6 +109,11 @@
 
   <!-- Court -->
   <section id="court" class="hidden">
+    <div class="demo hidden" id="demoBar">
+      <select id="scenario"></select>
+      <button id="demoBtn">▶ Run demo case</button>
+      <span class="badge" id="engine"></span>
+    </div>
     <div id="chat"></div>
     <div class="row">
       <input id="text" placeholder="State your case…" maxlength="500" autocomplete="off" />
@@ -140,17 +170,73 @@ function connect() {
       $("askJudge").classList.toggle("hidden", role !== "main");
       $("bribe").classList.toggle("hidden", role !== "main");
       $("appeal").classList.toggle("hidden", role !== "partner");
+      $("demoBar").classList.toggle("hidden", role !== "main");
+      $("engine").textContent = `🧠 Classifier: ${Math.round(d.model.accuracy * 100)}% acc · ${d.model.conversations.toLocaleString()} convs · LLM: ${d.ai || "offline"}`;
       if (!d.history.length) sys(`Court is in session. ${names.main} vs. ${names.partner}. The judge is listening… impartially.`);
       d.history.forEach(addMsg);
     }
-    if (d.type === "thinking") thinking(true);
-    if (d.type === "message") { thinking(false); addMsg(d.msg, true); }
+    if (d.type === "reset") { $("chat").innerHTML = ""; consoleEl = null; const t = document.createElement("div"); t.className = "casetitle"; t.textContent = "Case: " + d.title; $("chat").appendChild(t); sys(`${names.main} vs. ${names.partner}. Court is in session.`); }
+    if (d.type === "typing") typing(d.from);
+    if (d.type === "analysis_start") startConsole(d.kind);
+    if (d.type === "step") consoleStep(d.text);
+    if (d.type === "message") { typing(null); addMsg(d.msg, true); }
   };
 }
 
+// --- live analysis console ---
+let consoleEl = null;
+function startConsole(kind) {
+  consoleEl = document.createElement("div");
+  consoleEl.className = "console";
+  consoleEl.innerHTML = `<div class="head">⚙️ Judge Biasworth Forensic Engine v2.3 — ${kind === "appeal" ? "appeal review" : "case analysis"}</div>`;
+  $("chat").appendChild(consoleEl); scrollDown();
+}
+function consoleStep(text) {
+  if (!consoleEl) startConsole("rule");
+  consoleEl.querySelectorAll(".cur").forEach((l) => { l.classList.remove("cur"); l.classList.add("ok"); });
+  const l = document.createElement("div"); l.className = "line cur"; l.textContent = text;
+  consoleEl.appendChild(l); scrollDown();
+}
+function endConsole() { if (consoleEl) consoleEl.querySelectorAll(".cur").forEach((l) => { l.classList.remove("cur"); l.classList.add("ok"); }); consoleEl = null; }
+
+let typingEl = null;
+function typing(from) {
+  if (typingEl) { typingEl.remove(); typingEl = null; }
+  if (!from) return;
+  typingEl = document.createElement("div");
+  typingEl.className = "typing" + (from === role ? " me" : "");
+  typingEl.textContent = `${names[from] || from} is typing…`;
+  $("chat").appendChild(typingEl); scrollDown();
+}
+const scrollDown = () => { $("chat").scrollTop = 1e9; };
+
+function renderReport(r) {
+  endConsole();
+  const wrap = document.createElement("div"); wrap.className = "report";
+  for (const side of ["main", "partner"]) {
+    const p = r[side]; const c = document.createElement("div");
+    c.className = "rc" + (side === "partner" ? " bad" : "");
+    const h = document.createElement("h4"); h.textContent = p.name; c.appendChild(h);
+    c.insertAdjacentHTML("beforeend", `<div class="lbl">Manipulation index</div><div class="big">${p.index}%</div>
+      <div class="lbl">Sentiment ${p.sentiment >= 0 ? "+" : ""}${p.sentiment} · ${p.messages} msgs</div>`);
+    for (const t of p.tactics) {
+      const d = document.createElement("div"); d.className = "t";
+      d.textContent = `${t.label} — ${t.v}%`;
+      d.insertAdjacentHTML("beforeend", `<div class="tb"><div style="width:${t.v}%"></div></div>`);
+      c.appendChild(d);
+    }
+    if (p.evidence) { const e = document.createElement("div"); e.className = "ev"; e.textContent = `Exhibit A: “${p.evidence.text}” → ${p.evidence.label} (${p.evidence.conf}%)`; c.appendChild(e); }
+    wrap.appendChild(c);
+  }
+  wrap.insertAdjacentHTML("beforeend", `<div class="rc-foot">Model: Naive Bayes on ${r.model.conversations.toLocaleString()} labelled conversations · ${Math.round(r.model.accuracy * 100)}% accuracy · neutrality calibration applied*</div>`);
+  $("chat").appendChild(wrap); scrollDown();
+}
+
 function addMsg(m, live) {
+  if (m.type === "report") return renderReport(m.report);
   const div = document.createElement("div");
   if (m.from === "judge") {
+    if (!m.privateTo) endConsole();
     div.className = "msg judge" + (m.privateTo ? " private" : "");
     const [body, verdict] = m.text.split(/\n?VERDICT:/i);
     div.innerHTML = `<div class="who">👨‍⚖️ Judge Biasworth${m.privateTo ? " (whispers, only you see this)" : ""}</div>`;
@@ -192,6 +278,10 @@ const ask = async () => { if (busy) return; busy = true; await api("/api/judge")
 $("askJudge").onclick = ask;
 $("appeal").onclick = ask;
 $("bribe").onclick = () => api("/api/bribe");
+fetch("/api/scenarios").then((r) => r.json()).then((list) => {
+  $("scenario").innerHTML = list.map((s) => `<option value="${s.id}">${s.title} (${s.main} vs ${s.partner})</option>`).join("") + `<option value="random">🎲 Random case</option>`;
+});
+$("demoBtn").onclick = () => api("/api/demo", { id: $("scenario").value });
 </script>
 </body>
 </html>

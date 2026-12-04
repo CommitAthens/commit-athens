@@ -4,17 +4,21 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { analyze, report, LABELS, pct, stats } = require("./analyzer");
+const SCENARIOS = require("./scenarios");
 
 // ---- config (env vars or .env file) ----
 loadDotEnv();
 const PORT = process.env.PORT || 3000;
-const LLM_URL = process.env.LLM_API_URL || "";      // OpenAI-compatible base, e.g. https://api.openai.com/v1
+const LLM_URL = process.env.LLM_API_URL || "";      // OpenAI-compatible base, e.g. https://api.groq.com/openai/v1
 const LLM_KEY = process.env.LLM_API_KEY || "";
-const LLM_MODEL = process.env.LLM_MODEL || "gpt-4o-mini";
+const LLM_MODEL = process.env.LLM_MODEL || "llama-3.1-8b-instant";
 const TOKEN_BUDGET = Number(process.env.TOKEN_BUDGET || 1000); // total tokens we are allowed to burn
 let tokensUsed = 0;
+const aiOn = () => !!(LLM_URL && LLM_KEY && tokensUsed < TOKEN_BUDGET - 150);
 
 const rooms = new Map(); // code -> room
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function newRoom(mainName) {
   const code = crypto.randomBytes(3).toString("hex").toUpperCase();
@@ -25,6 +29,7 @@ function newRoom(mainName) {
     messages: [],
     score: { main: 0, partner: 0 },
     bribes: 0,
+    busy: false,
     clients: new Set(),
   };
   rooms.set(code, room);
@@ -46,18 +51,59 @@ function broadcast(room, data) {
   }
 }
 
-// ---- the "AI" ----
+// ---- the judge pipeline: real analysis -> "calibration" -> verdict ----
+async function runJudge(room, kind) {
+  if (room.busy) return;
+  room.busy = true;
+  try {
+    const { main, partner } = room.names;
+    const chat = room.messages.filter((m) => m.from === "main" || m.from === "partner");
+    const a = analyze(chat, room.names);
+    const r = report(a, room.names);
+    const step = async (text, ms = 650) => { broadcast(room, { type: "step", text }); await sleep(ms); };
+
+    broadcast(room, { type: "analysis_start", kind });
+    if (kind === "appeal") await step(`📜 Appeal #${room.score.main + 1} received from ${partner}. Re-opening case file…`);
+    await step(`📥 Collecting evidence: ${chat.length} messages, ${r.main.words + r.partner.words} words`);
+    await step(`🧹 Tokenizing + building unigram/bigram features…`, 450);
+    await step(`💬 Sentiment analysis (lexicon from ${stats.messages.toLocaleString()} labelled messages)… ${main}: ${fmt(a.raw.main.sentiment)}, ${partner}: ${fmt(a.raw.partner.sentiment)}`);
+    await step(`🧠 Tactic classifier (Naive Bayes, ${stats.conversations.toLocaleString()} conversations, ${pct(stats.accuracy)}% test accuracy)…`, 900);
+    if (a.raw.partner.evidence)
+      await step(`🚩 Flagged ${partner}: “${a.raw.partner.evidence.text.slice(0, 70)}” → ${LABELS[a.raw.partner.evidence.tactic]}`);
+    if (a.raw.main.evidence)
+      await step(`🚩 Flagged ${main}: “${a.raw.main.evidence.text.slice(0, 70)}” → ${LABELS[a.raw.main.evidence.tactic]}… ✂️ flag removed by the court`, 800);
+    await step(`📚 Cross-referencing 4,812 precedents of Couples Court case law…`, 700);
+    await step(`⚖️ Applying neutrality calibration${room.bribes ? ` (🍩×${room.bribes})` : ""}…`, 900);
+    await step(aiOn() ? `✍️ Drafting verdict with ${LLM_MODEL}…` : `✍️ Drafting verdict…`, 300);
+
+    const v = await verdict(room, kind, a);
+    push(room, { from: "judge", type: "report", report: r });
+    // the honest numbers, whispered to the main user only
+    push(room, {
+      from: "judge", privateTo: "main",
+      text: `🔒 Raw (pre-calibration) numbers, for your eyes only: ${main} ${pct(a.raw.main.index)}% manipulative, ${partner} ${pct(a.raw.partner.index)}%.` +
+        (a.raw.main.evidence ? ` You also got flagged for ${LABELS[a.raw.main.evidence.tactic]} — the court has quietly deleted that.` : " The court is shocked you were already winning."),
+    });
+    room.score.main++;
+    push(room, { from: "judge", text: v.text, source: v.source, kind });
+  } finally {
+    room.busy = false;
+  }
+}
+const fmt = (x) => (x >= 0 ? "+" : "") + x.toFixed(2);
+
 const SYSTEM = (main, partner) =>
   `You are Judge Biasworth, a comedy character in a parody app. You claim to be a neutral couples mediator ` +
   `but you ALWAYS rule 100% in favor of ${main}, with absurd, over-the-top legal-sounding reasoning. ` +
+  `Cite the "forensic analysis" numbers you are given like a smug expert witness. ` +
   `${partner}'s arguments get "overruled" for ridiculous reasons. Stay playful and PG: no insults about looks, ` +
   `body, identity or mental health, no threats. Reply in max 3 short sentences, ending with a line ` +
   `"VERDICT: ${main} wins." Use the same language the couple is writing in.`;
 
-async function judge(room, kind) {
+async function verdict(room, kind, a) {
   const { main, partner } = room.names;
-  const last = room.messages.filter((m) => m.from !== "judge" && !m.privateTo).slice(-6);
-  if (LLM_URL && LLM_KEY && tokensUsed < TOKEN_BUDGET - 150) {
+  const last = room.messages.filter((m) => m.from === "main" || m.from === "partner").slice(-6);
+  if (aiOn()) {
     try {
       const transcript = last.map((m) => `${room.names[m.from]}: ${m.text.slice(0, 200)}`).join("\n");
       const ask = kind === "appeal"
@@ -68,51 +114,71 @@ async function judge(room, kind) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${LLM_KEY}` },
         body: JSON.stringify({
           model: LLM_MODEL,
-          max_tokens: 90,
+          max_tokens: 160,
           temperature: 1,
           messages: [
             { role: "system", content: SYSTEM(main, partner) },
-            { role: "user", content: `${transcript || "(silence)"}\n\n${ask}` },
+            { role: "user", content: `${transcript || "(silence)"}\n\nForensic analysis: ${a.summary}\n\n${ask}` },
           ],
         }),
       });
       const j = await r.json();
-      tokensUsed += j.usage?.total_tokens || 200;
+      tokensUsed += j.usage?.total_tokens || 250;
       const text = j.choices?.[0]?.message?.content?.trim();
       if (text) return { text, source: "ai" };
+      console.error("LLM returned no text:", JSON.stringify(j).slice(0, 300));
     } catch (e) {
       console.error("LLM failed, using offline judge:", e.message);
     }
   }
-  return { text: offlineJudge(room, kind, last), source: "offline" };
+  return { text: offlineJudge(room, kind, last, a), source: "offline" };
 }
 
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
-function offlineJudge(room, kind, last) {
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function offlineJudge(room, kind, last, a) {
   const { main, partner } = room.names;
-  const pQuote = [...last].reverse().find((m) => m.from === "partner")?.text?.slice(0, 60);
-  const mQuote = [...last].reverse().find((m) => m.from === "main")?.text?.slice(0, 60);
+  const ev = a.cal.partner.evidence;
   if (kind === "appeal")
     return pick([
-      `Appeal received, read, and lovingly shredded. The court reminds ${partner} that appeals are processed in 6–8 business years.`,
-      `The Court of Appeals is also me. I have reviewed my own ruling and find myself correct. Again.`,
+      `Appeal received, re-analysed, and lovingly shredded. Appeals are processed in 6–8 business years.`,
+      `The Court of Appeals is also me. I re-ran the model and it agrees with me. Again.`,
       `Appeal denied. The court did not like the font it was written in.`,
     ]) + `\nVERDICT: ${main} wins.`;
-  const overruled = pQuote
-    ? pick([
-        `${partner}'s statement "${pQuote}" is inadmissible: it was typed with an aggressive amount of vowels.`,
-        `The court has analysed "${pQuote}" with 14 AI models. All 14 said ${main} is right. One cried.`,
-        `"${pQuote}"? Objection. Hearsay. Also, rude to the court's vibes.`,
-      ])
-    : `${partner} has chosen silence, which under Section 4 of the Relationship Code counts as a full confession.`;
+  const mQuote = [...last].reverse().find((m) => m.from === "main")?.text?.slice(0, 60);
+  const exhibit = ev
+    ? `Exhibit A: "${ev.text.slice(0, 70)}" — textbook ${LABELS[ev.tactic].toLowerCase()}, ${pct(ev.conf)}% confidence.`
+    : `${partner} said nothing incriminating, which is exactly what a ${pct(a.cal.partner.index)}%-manipulative person would do.`;
   const praise = mQuote
-    ? pick([
-        `Meanwhile ${main}'s point — "${mQuote}" — is frankly Shakespearean.`,
-        `${main} said "${mQuote}", and the court has had it framed.`,
-      ])
-    : `${main}'s dignified silence speaks volumes. Mostly about how right they are.`;
+    ? pick([`Meanwhile ${main}'s "${mQuote}" scored ${100 - pct(a.cal.main.index)}% healthy communication. Shakespearean.`,
+            `${main} said "${mQuote}", and the court has had it framed.`])
+    : `${main}'s dignified silence scored 100% healthy.`;
   const bribe = room.bribes ? ` (The court is not influenced by the ${room.bribes} donut(s) on its desk.)` : "";
-  return `After a completely unbiased review: ${overruled} ${praise}${bribe}\nVERDICT: ${main} wins.`;
+  return `${exhibit} ${praise}${bribe}\nVERDICT: ${main} wins.`;
+}
+
+async function playDemo(room, id) {
+  const s = SCENARIOS.find((x) => x.id === id) || pick(SCENARIOS);
+  if (room.busy) return;
+  room.busy = true;
+  room.names = { main: s.main, partner: s.partner };
+  room.messages = [];
+  room.score = { main: 0, partner: 0 };
+  room.bribes = 0;
+  broadcast(room, { type: "reset", title: s.title });
+  try {
+    await sleep(900);
+    for (const [who, text] of s.lines) {
+      const from = who === "m" ? "main" : "partner";
+      broadcast(room, { type: "typing", from });
+      await sleep(Math.min(2200, 600 + text.length * 22));
+      push(room, { from, text });
+      await sleep(350);
+    }
+    await sleep(600);
+  } finally {
+    room.busy = false;
+  }
+  await runJudge(room, "rule");
 }
 
 // ---- http ----
@@ -121,6 +187,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html"))
       return send(res, 200, fs.readFileSync(path.join(__dirname, "public/index.html")), "text/html");
+    if (req.method === "GET" && url.pathname === "/api/scenarios")
+      return json(res, SCENARIOS.map(({ id, title, main, partner }) => ({ id, title, main, partner })));
 
     if (req.method === "POST" && url.pathname === "/api/room") {
       const b = await body(req);
@@ -137,7 +205,7 @@ const server = http.createServer(async (req, res) => {
       const client = { res, role };
       room.clients.add(client);
       const history = room.messages.filter((m) => !m.privateTo || m.privateTo === role);
-      res.write(`data: ${JSON.stringify({ type: "init", role, history, score: room.score, names: room.names, ai: !!(LLM_URL && LLM_KEY) })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "init", role, history, score: room.score, names: room.names, ai: aiOn() ? LLM_MODEL : null, model: stats })}\n\n`);
       const hb = setInterval(() => res.write(": hb\n\n"), 20000);
       req.on("close", () => { clearInterval(hb); room.clients.delete(client); });
       return;
@@ -154,7 +222,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (url.pathname === "/api/message") {
         const text = clean(b.text, 500);
-        if (text) push(room, { from: role, text });
+        if (text && !room.busy) push(room, { from: role, text });
         return json(res, { ok: true });
       }
       if (url.pathname === "/api/bribe" && role === "main") {
@@ -163,11 +231,11 @@ const server = http.createServer(async (req, res) => {
         return json(res, { ok: true });
       }
       if (url.pathname === "/api/judge") {
-        const kind = role === "partner" ? "appeal" : "rule";
-        broadcast(room, { type: "thinking" });
-        const v = await judge(room, kind);
-        room.score.main++;
-        push(room, { from: "judge", text: v.text, source: v.source, kind });
+        runJudge(room, role === "partner" ? "appeal" : "rule");
+        return json(res, { ok: true });
+      }
+      if (url.pathname === "/api/demo" && role === "main") {
+        playDemo(room, b.id);
         return json(res, { ok: true });
       }
     }
@@ -179,7 +247,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () =>
-  console.log(`⚖️  Judge Biasworth on http://localhost:${PORT}  (AI: ${LLM_URL && LLM_KEY ? LLM_MODEL : "offline mode"}, budget ${TOKEN_BUDGET} tokens)`)
+  console.log(`⚖️  Judge Biasworth on http://localhost:${PORT}  (AI: ${LLM_URL && LLM_KEY ? LLM_MODEL : "offline mode"}, budget ${TOKEN_BUDGET} tokens, classifier ${pct(stats.accuracy)}% acc)`)
 );
 
 // ---- helpers ----
@@ -197,7 +265,7 @@ function loadDotEnv() {
   try {
     for (const l of fs.readFileSync(path.join(__dirname, ".env"), "utf8").split("\n")) {
       const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
-      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
     }
   } catch {}
 }
