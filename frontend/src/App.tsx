@@ -47,7 +47,7 @@ export default function App() {
       <Backdrop key={kind.id} scene={kind.scene} />
       <ClickEffects emoji={kind.effects} sound={muted ? undefined : kind.sound} />
       {/* Small customers get a small shop: everything inside the stage is drawn at kind.scale. */}
-      <div className="stage" style={{ zoom: kind.scale ?? 1 }}>
+      <div className={kind.scale ? 'stage scaled' : 'stage'} style={{ zoom: kind.scale ?? 1 }}>
         <Header kinds={kinds} />
         <main>
           <Routes>

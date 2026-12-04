@@ -43,6 +43,8 @@
 }
 
 * { box-sizing: border-box; }
+/* Without this, Safari on iPhone keeps text at full size inside a zoomed shop. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0; font-family: var(--body); font-size: 16px; line-height: 1.5;
   color: var(--text); background: var(--surface); -webkit-font-smoothing: antialiased;
@@ -66,8 +68,11 @@ button { border: 0; background: none; cursor: pointer; }
 .label { font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: 0.4px; color: var(--muted); }
 .icon { font-size: 20px; line-height: 1; vertical-align: middle; }
 
-.shell { padding: 20px 24px 40px; }
+.shell { --side: 24px; padding: 20px var(--side) 40px; }
 .stage { max-width: 1024px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+/* A scaled shop is laid out as wide as the screen and then drawn smaller, so on a phone it shrinks
+   as a whole instead of filling the width. */
+.stage.scaled { max-width: min(1024px, calc(100vw - 2 * var(--side))); }
 main { display: flex; flex-direction: column; gap: 24px; }
 
 /* Pills */
@@ -293,7 +298,7 @@ input:not([type='radio']) {
 }
 @media (max-width: 560px) {
   .products, .kinds { grid-template-columns: 1fr; }
-  .shell { padding: 12px 12px 32px; }
+  .shell { --side: 12px; padding: 12px var(--side) 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .courier, .track.fast .courier { animation: none; left: calc(50% - 64px); }
