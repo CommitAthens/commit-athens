@@ -1,5 +1,10 @@
-export default function Results({ t, result, message, onEdit, onReset }) {
-  const { regret, cryingHours, tier, emoji, roastIndex, flags } = result
+import MemeCard from './MemeCard.jsx'
+import SongList from './SongList.jsx'
+import { MEMES, SONGS } from '../lib/extras.js'
+
+export default function Results({ t, lang, result, message, onEdit, onReset }) {
+  const { regret, cryingHours, tier, emoji, roastIndex, memeIndex, flags } = result
+  const meme = MEMES[tier][memeIndex % MEMES[tier].length]
 
   return (
     <section className="flex animate-pop flex-col gap-4">
@@ -34,6 +39,10 @@ export default function Results({ t, result, message, onEdit, onReset }) {
           <p className="mt-1 text-lg font-extrabold min-[360px]:text-xl sm:text-lg">{t.roasts[tier][roastIndex]}</p>
         </div>
       </div>
+
+      <MemeCard key={meme.url} meme={meme} lang={lang} title={t.results.meme} fallback={t.results.memeFallback} />
+
+      <SongList songs={SONGS[lang][tier]} title={t.results.songs} listen={t.results.listen} />
 
       {flags.length > 0 && (
         <ul className="flex flex-wrap justify-center gap-2">

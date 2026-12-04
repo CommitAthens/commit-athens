@@ -70,5 +70,6 @@ export function analyze(message, now = new Date()) {
     tier,
     emoji: VERDICT_EMOJI[tier],
     roastIndex: seed % ROASTS_PER_TIER,
+    memeIndex: seed >>> 3,
   }
 }

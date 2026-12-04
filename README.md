@@ -21,8 +21,11 @@ web/
     App.jsx          ροή: φόρμα → loading → αποτελέσματα
     index.css        Tailwind και θέμα
     components/      οι οθόνες
-    lib/analyze.js   κανόνες βαθμολογίας και roasts
+    lib/analyze.js   κανόνες βαθμολογίας
+    lib/i18n.js      κείμενα και roasts (ΕΛ / EN)
+    lib/extras.js    memes και τραγούδια
 ```
 
 Δεν υπάρχει backend ή βάση δεδομένων. Το μήνυμα δεν φεύγει από τον browser.
+Οι εικόνες των memes φορτώνουν από το imgflip και τα τραγούδια ανοίγουν ως αναζήτηση στο YouTube.
 Τα αποτελέσματα βγαίνουν από απλούς κανόνες και είναι μόνο για πλάκα.

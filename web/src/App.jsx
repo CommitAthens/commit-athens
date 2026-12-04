@@ -45,7 +45,7 @@ export default function App() {
               (result.crisis ? (
                 <CrisisNotice t={t.crisis} onBack={edit} />
               ) : (
-                <Results t={t} result={result} message={message} onEdit={edit} onReset={reset} />
+                <Results t={t} lang={lang} result={result} message={message} onEdit={edit} onReset={reset} />
               ))}
           </main>
         </div>

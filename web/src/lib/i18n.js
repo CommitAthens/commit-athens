@@ -34,6 +34,10 @@ export const TEXTS = {
       roast: '🔥 Roast time',
       edit: 'Edit ✏️',
       again: 'Ξανά 🔄',
+      meme: '😂 Το meme σου',
+      memeFallback: 'Το meme δεν φόρτωσε. Μάλλον ντράπηκε για σένα.',
+      songs: '💿 Το breakup playlist σου',
+      listen: 'Άκου',
     },
     verdicts: {
       low: 'Μάλλον θα ζήσεις',
@@ -117,6 +121,10 @@ export const TEXTS = {
       roast: '🔥 Roast time',
       edit: 'Edit ✏️',
       again: 'Again 🔄',
+      meme: '😂 Your meme',
+      memeFallback: 'The meme didn’t load. It was probably embarrassed for you.',
+      songs: '💿 Your breakup playlist',
+      listen: 'Listen',
     },
     verdicts: {
       low: 'You’ll probably live',
