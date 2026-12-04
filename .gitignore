@@ -12,3 +12,6 @@ next-env.d.ts
 .agents/
 
 public/models/wasm/
+
+# demo video output
+out/
