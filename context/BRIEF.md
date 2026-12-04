@@ -102,6 +102,8 @@ Status (built and tested on Philip's Mac):
 - `ANNOYANCE=mild|spicy|unhinged` (spicy default): ads every 90–150 / 40–80 / 15–30 s, dialogs 120–200 / 60–110 / 20–40 s, sound chance 0.3 / 0.6 / 0.9, popup-comment chance 0.2 / 0.35 / 0.5.
 - Spontaneous singing (Stef): every 150–270 s at spicy (55% chance; mild 240–420 s, unhinged 75–140 s), it sings a short canned original song, floats to the upper-left while singing, nudges the front window 12 px and back, then glides home. `SING=off` disables. ⌃⌥M stops it and sends the pet home.
 - Popups are non-focusable: they never steal focus, and closing the last one no longer quits the app (bug fixed).
+- Demo run sheet with hotkey cues: `demo/script.md`; pre-demo checklist: `demo/checklist.md`.
+- Offline: brain falls back to 12 canned lines in rotation; voice falls back to macOS `say`.
 - Privacy: Claude Code injects the account email into every call; `brain.js` strips emails and `PRIVATE_WORDS` from all output.
 
 ## Roles
