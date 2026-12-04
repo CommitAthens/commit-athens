@@ -17,7 +17,7 @@ Open **http://localhost:5173** on the laptop. The QR code points phones at the t
 
 - **Phone** `/capture?s=<id>`: opening the QR link is the "scan"; it calls `POST /api/sessions/:id/frames` (no recording for now).
 - **Dashboard** `/`: QR → "Reconstructing…" (4 s) → 3D viewer + hand tracking + game.
-- **3D model is cached**: `public/models/powerbank.glb` (for now Khronos' WaterBottle sample, CC0; replace with the real scan).
+- **3D model is cached**: a QR scan shows `public/models/library/paper-cup.glb`, our Polycam scan rebuilt in Blender with `scripts/blender/cup-lathe.py`.
 - **Laptop on localhost, phone through the tunnel**: the QR automatically uses the `npm run tunnel` URL. Open `http://localhost:5173`, not the tunnel link.
 - `/?demo` skips the QR step; **New scan** button goes back to the QR.
 - **Shared contract** `src/shared/objectState.ts`: hands/mouse write `{x, y, scale}`, viewer/game read it.
@@ -29,7 +29,7 @@ Open **http://localhost:5173** on the laptop. The QR code points phones at the t
 | ------ | ------------------------------------------------------------------- |
 | 1      | `src/pages/*`, `server/*` (QR, phone page, upload, processing)      |
 | 2      | `src/features/viewer/*`, `src/features/hands/*` (3D, hand tracking) |
-| 3      | `public/models/powerbank.glb`, then `src/features/game/*`           |
+| 3      | `public/models/library/*`, `src/features/game/*`                    |
 
 ## Checks
 

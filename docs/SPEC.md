@@ -64,7 +64,7 @@ interface Session {
 
 - `POST /api/sessions` → `{ id }`
 - `GET /api/sessions/:id` → `Session`
-- `POST /api/sessions/:id/frames` body `{ frames: string[] }` (data URLs, max 8) → status `processing`, becomes `ready` after 4 s with `modelUrl: '/models/powerbank.glb'`
+- `POST /api/sessions/:id/frames` body `{ frames: string[] }` (data URLs, max 8) → status `processing`, becomes `ready` after 4 s with `modelUrl: '/models/library/paper-cup.glb'`
 
 ## External services
 
@@ -98,6 +98,8 @@ interface Session {
    Automated smoke (Playwright): create session via the dashboard, POST frames to the API, dashboard reaches "ready" and shows the viewer canvas.
 
 ## Voice lines
+
 One ElevenLabs MP3, cut into `public/sounds/01..19.m4a` (script order). Played by `src/features/voice/voice.ts`, mouth lip-synced from loudness.
+
 - 01–03 idle (no movement 7 s) · 04–07 ring scored · 08–10 ring not filled in 6 s · 11–13 shaken fast · 14–15 shrunk tiny · 16–18 game over · 19 hello when the object appears.
 - Sound starts after the first click/tap/key (browser rule); earlier lines wait for it.

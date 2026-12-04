@@ -16,4 +16,5 @@ export const MAX_FRAMES = 8;
 export const FRAME_COUNT = 6;
 /** Fake "reconstruction" time shown on the dashboard. */
 export const PROCESSING_MS = 4000;
-export const MODEL_URL = "/models/powerbank.glb";
+/** What a QR "scan" turns into: our real Polycam scan, cleaned up in Blender. */
+export const MODEL_URL = "/models/library/paper-cup.glb";

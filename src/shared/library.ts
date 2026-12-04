@@ -1,6 +1,7 @@
 /**
  * Pre-rendered objects you can pick on the QR screen instead of scanning.
- * Files live in public/models/library/. All are CC0 (Khronos glTF Sample Assets).
+ * Files live in public/models/library/. paper-cup is our own Polycam scan; the rest are
+ * CC0 (Khronos glTF Sample Assets).
  * To add one: drop <id>.glb + <id>.jpg in that folder and add a line here.
  */
 export interface LibraryItem {
@@ -18,6 +19,7 @@ const item = (id: string, name: string): LibraryItem => ({
 });
 
 export const LIBRARY: LibraryItem[] = [
+  item("paper-cup", "Paper cup (our scan)"),
   item("water-bottle", "Water bottle"),
   item("avocado", "Avocado"),
   item("boombox", "Boombox"),

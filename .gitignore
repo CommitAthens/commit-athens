@@ -35,3 +35,6 @@ playwright-report
 
 # Raw ElevenLabs exports (cut clips live in public/sounds)
 ElevenLabs_*.mp3
+
+# Raw scan exports in the project root
+/*.glb

@@ -133,7 +133,7 @@ export function Viewer({ modelUrl }: { modelUrl: string }) {
       )}
       {modelStatus === "placeholder" && (
         <p className="absolute bottom-3 left-3 rounded bg-amber-500/90 px-2 py-1 text-xs font-medium text-black">
-          Placeholder: put the scan at public/models/powerbank.glb
+          Placeholder: model file missing
         </p>
       )}
     </div>
