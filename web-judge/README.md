@@ -24,6 +24,11 @@ To test alone, open the link in an incognito window.
 - Then the **neutrality calibration** quietly boosts the partner's scores and deletes the main user's flags. The main user gets the honest raw numbers in a private whisper.
 - Retrain: `python scripts/train.py manipulational_conversation.jsonl model.json`
 
+## Corner Coaches
+The main user gets a private row of six character coaches above the message input. Pick a coach for a reply, inspect the real tactic detector (before the judge's suspicious calibration), then **Send it**, roll **🎲 Another**, or dismiss it. The partner sees only the ordinary chat message.
+
+Coaches use the same LLM configuration and shared `TOKEN_BUDGET` as verdicts, with up to 60 output tokens and the last six chat messages. Without AI or if the API fails, `coaches.js` supplies character lines with details from the partner's last message. Demos replace the main user's final line with a random coach (excluding Apology Bot), with a private attribution note for the main user.
+
 ## Demo button
 Main user picks one of 6 staged fights (fries, left on read, ex's photo, anniversary, gaming night, dishes) → **▶ Run demo case**. It types both sides live, then runs the analysis and verdict. Edit `scenarios.js` to add more.
 
@@ -31,10 +36,11 @@ Main user picks one of 6 staged fights (fries, left on read, ex's photo, anniver
 - Works with any OpenAI-compatible `/chat/completions` API (`LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`).
 - Each ruling: max 90 output tokens and only the last 6 messages sent (≈150–250 tokens per call → ~4–5 AI rulings out of 1000).
 - When `TOKEN_BUDGET` runs out or the API fails, it falls back to the **offline judge** (canned jokes that quote the chat), so the demo never breaks.
-- The AI is only called when someone presses a judge button, not on every message.
+- AI calls happen for judge rulings, coach suggestions, and the coached line in demos.
 
 ## Files
 - `server.js` – rooms, live chat (Server-Sent Events), judge pipeline, demo player
 - `analyzer.js` – classifier + sentiment + "calibration"
+- `coaches.js` – character styles and offline reply templates
 - `scenarios.js` – demo fights
 - `public/index.html` – the whole UI

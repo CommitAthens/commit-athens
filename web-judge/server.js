@@ -4,8 +4,9 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
-const { analyze, report, LABELS, pct, stats } = require("./analyzer");
+const { analyze, report, LABELS, pct, stats, classifyOne } = require("./analyzer");
 const SCENARIOS = require("./scenarios");
+const COACHES = require("./coaches");
 
 // ---- config (env vars or .env file) ----
 loadDotEnv();
@@ -44,8 +45,9 @@ function push(room, msg) {
   broadcast(room, { type: "message", msg });
 }
 
-function broadcast(room, data) {
+function broadcast(room, data, privateTo) {
   for (const c of room.clients) {
+    if (privateTo && c.role !== privateTo) continue;
     if (data.type === "message" && data.msg.privateTo && data.msg.privateTo !== c.role) continue;
     c.res.write(`data: ${JSON.stringify({ ...data, score: room.score, names: room.names })}\n\n`);
   }
@@ -156,6 +158,40 @@ function offlineJudge(room, kind, last, a) {
   return `${exhibit} ${praise}${bribe}\nVERDICT: ${main} wins.`;
 }
 
+async function coachReply(room, coach) {
+  const { main, partner } = room.names;
+  const chat = room.messages.filter((m) => m.from === "main" || m.from === "partner");
+  if (aiOn()) {
+    try {
+      const transcript = chat.slice(-6).map((m) => `${room.names[m.from]}: ${m.text}`).join("\n");
+      const r = await fetch(LLM_URL.replace(/\/$/, "") + "/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${LLM_KEY}` },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          model: LLM_MODEL, max_tokens: 60, temperature: 1.1,
+          messages: [
+            { role: "system", content: `You are ${coach.name}, a comedy character in a parody app. Write ONE short message (max 25 words) that ${main} could send to ${partner} in this argument. Style: ${coach.style}. Keep it absurd, cartoonish, obviously over the top, PG: no insults about looks, body, identity or mental health, no threats. Same language as the chat. Output only the message.` },
+            { role: "user", content: transcript || "(silence)" },
+          ],
+        }),
+      });
+      const j = await r.json();
+      tokensUsed += j.usage?.total_tokens || 250;
+      const text = j.choices?.[0]?.message?.content?.trim();
+      if (r.ok && text) return { text, source: "ai", detect: classifyOne(text) };
+    } catch (e) {
+      console.error("LLM failed, using offline coach:", e.message);
+    }
+  }
+  const last = [...chat].reverse().find((m) => m.from === "partner")?.text || "";
+  const words = last.match(/\p{L}{4,}/gu) || [];
+  const x = words.sort((a, b) => b.length - a.length)[0] || "fries";
+  const values = { p: partner, q: last.trim().slice(0, 40), x };
+  const text = pick(coach.lines).replace(/\{([pqx])\}/g, (_, key) => values[key]);
+  return { text, source: "offline", detect: classifyOne(text) };
+}
+
 async function playDemo(room, id) {
   const s = SCENARIOS.find((x) => x.id === id) || pick(SCENARIOS);
   if (room.busy) return;
@@ -167,10 +203,18 @@ async function playDemo(room, id) {
   broadcast(room, { type: "reset", title: s.title });
   try {
     await sleep(900);
-    for (const [who, text] of s.lines) {
+    const lastMain = s.lines.map(([who]) => who).lastIndexOf("m");
+    for (const [i, [who, original]] of s.lines.entries()) {
+      let text = original;
+      let coach;
+      if (i === lastMain) {
+        coach = pick(COACHES.filter((c) => c.id !== "sorry"));
+        text = (await coachReply(room, coach)).text;
+      }
       const from = who === "m" ? "main" : "partner";
       broadcast(room, { type: "typing", from });
       await sleep(Math.min(2200, 600 + text.length * 22));
+      if (coach) broadcast(room, { type: "coach_used", coach: coach.name, emoji: coach.emoji }, "main");
       push(room, { from, text });
       await sleep(350);
     }
@@ -196,6 +240,9 @@ const server = http.createServer(async (req, res) => {
       return json(res, { code: room.code, mainKey: room.mainKey });
     }
 
+    if (req.method === "GET" && url.pathname === "/api/coaches")
+      return json(res, COACHES.map(({ id, emoji, name, tag }) => ({ id, emoji, name, tag })));
+
     const room = rooms.get((url.searchParams.get("room") || "").toUpperCase());
     if (!room) return json(res, { error: "Room not found" }, 404);
 
@@ -215,6 +262,12 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       const role = b.key === room.mainKey ? "main" : "partner";
 
+      if (url.pathname === "/api/coach") {
+        if (role !== "main") return json(res, { error: "Main user only" }, 403);
+        const coach = COACHES.find((c) => c.id === b.coach);
+        if (!coach) return json(res, { error: "Coach not found" }, 404);
+        return json(res, await coachReply(room, coach));
+      }
       if (url.pathname === "/api/join") {
         if (role === "partner" && b.name) room.names.partner = clean(b.name, 24);
         broadcast(room, { type: "names" });
@@ -222,7 +275,8 @@ const server = http.createServer(async (req, res) => {
       }
       if (url.pathname === "/api/message") {
         const text = clean(b.text, 500);
-        if (text && !room.busy) push(room, { from: role, text });
+        if (room.busy) return json(res, { error: "The court is busy. Try again shortly." }, 409);
+        if (text) push(room, { from: role, text });
         return json(res, { ok: true });
       }
       if (url.pathname === "/api/bribe" && role === "main") {

@@ -34,6 +34,12 @@ function classify(text) {
   return { probs: scores, known: fs.length };
 }
 
+function classifyOne(text) {
+  const { probs } = classify(text);
+  const [top, conf] = Object.entries(probs).sort((a, b) => b[1] - a[1])[0];
+  return { label: LABELS[top], conf };
+}
+
 function sentiment(text) {
   const v = tok(text).map((w) => model.sent[w]).filter((x) => x !== undefined);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
@@ -112,4 +118,4 @@ function report(a, names) {
   return { main: card(a.cal.main, "main"), partner: card(a.cal.partner, "partner"), model: model.stats };
 }
 
-module.exports = { analyze, report, LABELS, pct, stats: model.stats };
+module.exports = { classifyOne, analyze, report, LABELS, pct, stats: model.stats };

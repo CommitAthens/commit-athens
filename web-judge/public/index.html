@@ -65,6 +65,15 @@
   select { font:inherit; border-radius:10px; padding:9px 10px; background:#ffffff14; color:var(--ink); border:1px solid #ffffff30; }
   select option { color:#000; }
   .casetitle { align-self:center; font-size:18px; color:var(--gold); margin:4px 0; }
+  .coach-row { display:flex; gap:10px; overflow-x:auto; padding:4px 0 10px; }
+  .coach-card { flex:0 0 150px; background:var(--wood); color:var(--ink); border:1px solid var(--gold); border-radius:14px; padding:12px; text-align:left; }
+  .coach-card .avatar { display:block; font-size:32px; margin-bottom:5px; }
+  .coach-card small { display:block; color:var(--muted); font-weight:normal; margin-top:5px; font-size:12px; }
+  #coaches h3 { margin:8px 0; color:var(--gold); font-size:16px; }
+  #coachBubble { background:var(--wood); border:1px solid var(--gold); border-radius:14px; padding:14px; margin:4px 0 10px; }
+  #coachText { white-space:pre-wrap; line-height:1.4; }
+  #coachDetect { color:var(--muted); font-size:12px; }
+  .coach-note { color:#aaa; font-style:italic; font-size:12px; align-self:flex-end; }
   @media (max-width: 560px) { .report { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -115,6 +124,20 @@
       <span class="badge" id="engine"></span>
     </div>
     <div id="chat"></div>
+    <section id="coaches" class="hidden" aria-label="Corner Coaches">
+      <h3>🤫 Corner Coaches</h3>
+      <div id="coachCards" class="coach-row"></div>
+      <div id="coachBubble" class="hidden" aria-live="polite">
+        <strong id="coachWho"></strong>
+        <p id="coachText"></p>
+        <p id="coachDetect"></p>
+        <div class="actions">
+          <button id="coachSend">Send it</button>
+          <button id="coachAnother" class="ghost">🎲 Another</button>
+          <button id="coachClose" class="ghost" aria-label="Dismiss suggestion">✕</button>
+        </div>
+      </div>
+    </section>
     <div class="row">
       <input id="text" placeholder="State your case…" maxlength="500" autocomplete="off" />
       <button id="send">Send</button>
@@ -171,17 +194,92 @@ function connect() {
       $("bribe").classList.toggle("hidden", role !== "main");
       $("appeal").classList.toggle("hidden", role !== "partner");
       $("demoBar").classList.toggle("hidden", role !== "main");
+      $("coaches").classList.toggle("hidden", role !== "main");
+      closeCoach();
+      if (role === "main") loadCoaches();
+      else $("coachCards").replaceChildren();
       $("engine").textContent = `🧠 Classifier: ${Math.round(d.model.accuracy * 100)}% acc · ${d.model.conversations.toLocaleString()} convs · LLM: ${d.ai || "offline"}`;
       if (!d.history.length) sys(`Court is in session. ${names.main} vs. ${names.partner}. The judge is listening… impartially.`);
       d.history.forEach(addMsg);
     }
-    if (d.type === "reset") { $("chat").innerHTML = ""; consoleEl = null; const t = document.createElement("div"); t.className = "casetitle"; t.textContent = "Case: " + d.title; $("chat").appendChild(t); sys(`${names.main} vs. ${names.partner}. Court is in session.`); }
+    if (d.type === "reset") { closeCoach(); $("chat").innerHTML = ""; consoleEl = null; const t = document.createElement("div"); t.className = "casetitle"; t.textContent = "Case: " + d.title; $("chat").appendChild(t); sys(`${names.main} vs. ${names.partner}. Court is in session.`); }
+    if (d.type === "coach_used" && role === "main") {
+      const note = document.createElement("div");
+      note.className = "coach-note";
+      note.textContent = `🤫 ${d.emoji} ${d.coach} wrote this one`;
+      $("chat").appendChild(note); scrollDown();
+    }
     if (d.type === "typing") typing(d.from);
     if (d.type === "analysis_start") startConsole(d.kind);
     if (d.type === "step") consoleStep(d.text);
     if (d.type === "message") { typing(null); addMsg(d.msg, true); }
   };
 }
+
+// --- private corner coaches ---
+let selectedCoach = null, suggestion = "", coachRequest = 0;
+function closeCoach() {
+  coachRequest++;
+  selectedCoach = null; suggestion = "";
+  $("coachBubble").classList.add("hidden");
+}
+async function loadCoaches() {
+  try {
+    const response = await fetch("/api/coaches");
+    if (!response.ok) throw new Error("Could not load coaches");
+    const list = await response.json();
+    if (role !== "main") return;
+    $("coachCards").replaceChildren();
+    for (const coach of list) {
+      const card = document.createElement("button"); card.className = "coach-card";
+      const avatar = document.createElement("span"); avatar.className = "avatar"; avatar.textContent = coach.emoji;
+      const name = document.createElement("span"); name.textContent = coach.name;
+      const tag = document.createElement("small"); tag.textContent = coach.tag;
+      card.append(avatar, name, tag); card.onclick = () => requestCoach(coach);
+      $("coachCards").appendChild(card);
+    }
+  } catch (e) { $("coachCards").textContent = e.message; }
+}
+async function requestCoach(coach) {
+  if (role !== "main") return;
+  const request = ++coachRequest;
+  selectedCoach = coach; suggestion = "";
+  $("coachBubble").classList.remove("hidden");
+  $("coachWho").textContent = `${coach.emoji} ${coach.name}`;
+  $("coachText").textContent = `${coach.emoji} ${coach.name} is cooking…`;
+  $("coachDetect").textContent = "";
+  $("coachSend").disabled = true; $("coachAnother").disabled = true;
+  try {
+    const result = await api("/api/coach", { coach: coach.id });
+    if (request !== coachRequest || role !== "main") return;
+    if (result.error) throw new Error(result.error);
+    suggestion = result.text;
+    $("coachText").textContent = suggestion;
+    $("coachDetect").textContent = result.detect.label === "Healthy communication"
+      ? "🔍 Detector: Healthy communication ✅"
+      : `🔍 Detector: ${result.detect.label} ${Math.round(result.detect.conf * 100)}% → Judge calibration: 0% 😇`;
+    $("coachSend").disabled = false;
+  } catch (e) {
+    if (request === coachRequest) $("coachText").textContent = `The coach missed their cue. ${e.message}`;
+  } finally {
+    if (request === coachRequest) $("coachAnother").disabled = false;
+  }
+}
+$("coachClose").onclick = closeCoach;
+$("coachAnother").onclick = () => { if (selectedCoach) requestCoach(selectedCoach); };
+$("coachSend").onclick = async () => {
+  if (role !== "main" || !suggestion) return;
+  const request = coachRequest;
+  $("coachSend").disabled = true;
+  try {
+    const result = await api("/api/message", { text: suggestion });
+    if (request !== coachRequest) return;
+    if (result.error) throw new Error(result.error);
+    closeCoach();
+  } catch (e) {
+    if (request === coachRequest) { $("coachDetect").textContent = e.message; $("coachSend").disabled = false; }
+  }
+};
 
 // --- live analysis console ---
 let consoleEl = null;
@@ -279,7 +377,11 @@ $("askJudge").onclick = ask;
 $("appeal").onclick = ask;
 $("bribe").onclick = () => api("/api/bribe");
 fetch("/api/scenarios").then((r) => r.json()).then((list) => {
-  $("scenario").innerHTML = list.map((s) => `<option value="${s.id}">${s.title} (${s.main} vs ${s.partner})</option>`).join("") + `<option value="random">🎲 Random case</option>`;
+  for (const s of [...list, { id: "random", title: "🎲 Random case" }]) {
+    const option = document.createElement("option"); option.value = s.id;
+    option.textContent = s.main ? `${s.title} (${s.main} vs ${s.partner})` : s.title;
+    $("scenario").appendChild(option);
+  }
 });
 $("demoBtn").onclick = () => api("/api/demo", { id: $("scenario").value });
 </script>
