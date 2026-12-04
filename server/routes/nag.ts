@@ -140,7 +140,7 @@ nagRouter.post('/', async (req, res) => {
   try {
     const audioBuffer = await synthesizeWithElevenLabs({
       text,
-      voiceId: voiceId?.trim() || config.voiceId,
+      voiceId: config.elevenLabsVoiceId || voiceId || config.voiceId,
       voiceSettings: config.voiceSettings,
     })
 

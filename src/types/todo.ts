@@ -46,6 +46,7 @@ export interface PersonalityConfig {
   id: PersonalityId
   label: string
   voiceName: string
+  elevenLabsVoiceId: string
   icon: string
   iconColorClass: string
   emoji: string
