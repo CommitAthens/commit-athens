@@ -5,4 +5,5 @@ contextBridge.exposeInMainWorld('nuisance', {
   done: () => ipcRenderer.send('done'),
   mouse: (overCharacter) => ipcRenderer.send('mouse', overCharacter),
   poke: () => ipcRenderer.send('poke'),
+  helpAnswer: (answer) => ipcRenderer.send('help-answer', answer),
 });

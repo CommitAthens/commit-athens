@@ -109,3 +109,18 @@ body {
   60% { transform: scale(0.95, 1.05); }
 }
 #character { cursor: pointer; }
+
+/* "Want help?" buttons under the bubble. */
+#help { display: flex; gap: 8px; margin: -4px 0 10px; transition: opacity 200ms ease; }
+#help.hidden { opacity: 0; pointer-events: none; }
+#help button {
+  font: 600 14px -apple-system, system-ui, sans-serif;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 0;
+  background: #f4f4f4;
+  color: #111;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+#help button:active { transform: scale(0.97); }

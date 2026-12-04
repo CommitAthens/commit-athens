@@ -50,7 +50,9 @@ window.nuisance.on('say', ({ line, audio, mime }) => {
   const finish = () => {
     setState('smug');
     window.nuisance.done();
-    bubbleTimer = setTimeout(() => {
+    bubbleTimer = setTimeout(function hide() {
+      // Keep the question up while the Yes/No buttons are showing.
+      if (!document.getElementById('help').classList.contains('hidden')) return void (bubbleTimer = setTimeout(hide, 500));
       bubble.classList.add('hidden');
       setState('idle');
     }, 2500);
@@ -115,3 +117,12 @@ window.nuisance.on('cursor', ({ x, y }) => {
   setTimeout(() => character.classList.remove('blink'), 120);
   setTimeout(blink, 2500 + Math.random() * 4000);
 })();
+
+// "Want help?" Yes and No both lead to the same place.
+const help = document.getElementById('help');
+window.nuisance.on('help', ({ show }) => help.classList.toggle('hidden', !show));
+for (const b of help.querySelectorAll('button')) {
+  b.addEventListener('click', () => window.nuisance.helpAnswer(b.dataset.a));
+}
+help.addEventListener('mouseenter', () => window.nuisance.mouse(true));
+help.addEventListener('mouseleave', () => window.nuisance.mouse(false));

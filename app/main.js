@@ -90,6 +90,11 @@ function waitForAudio() {
 // One roast: filler -> screenshot -> brain -> voice -> speak -> maybe an action.
 async function turn() {
   if (paused || busy) return schedule();
+  // Now and then, a fake CS fact instead of a roast (no brain call, cached voice).
+  if (!switchedTo && Math.random() < Number(process.env.FACT_CHANCE || 0.12)) {
+    await sayFixed(lines.fact());
+    return schedule();
+  }
   busy = true;
   try {
     win.webContents.send('filler');
@@ -123,7 +128,9 @@ async function turn() {
 }
 
 // Say a fixed line (intro, poke) outside the roast loop.
-async function sayFixed(line) {
+// wait: queue behind whatever is speaking instead of skipping (used for answers the human asked for).
+async function sayFixed(line, { wait = false } = {}) {
+  if (wait) for (let i = 0; i < 100 && busy; i++) await new Promise((r) => setTimeout(r, 100));
   if (paused || busy) return;
   busy = true;
   try {
@@ -136,6 +143,28 @@ async function sayFixed(line) {
     lastTurnEnd = Date.now();
   }
 }
+
+// "Looks like you're trying to do something. Want help?" Any answer is no.
+let helpTimer = null;
+async function offerHelp(appName) {
+  if (paused || busy) return;
+  const line = appName ? `Looks like you're trying to do something in ${appName}. Want help?` : "Looks like you're trying to do something. Want help?";
+  win.webContents.send('help', { show: true });
+  await sayFixed(line);
+  clearTimeout(helpTimer);
+  helpTimer = setTimeout(() => {
+    win.webContents.send('help', { show: false });
+    sayFixed(lines.ignored());
+  }, 9000);
+  schedule(); // push the next roast back
+}
+
+ipcMain.on('help-answer', () => {
+  clearTimeout(helpTimer);
+  win.webContents.send('help', { show: false });
+  sayFixed(lines.refusal(), { wait: true });
+  schedule();
+});
 
 ipcMain.on('done', () => resolveDone && resolveDone());
 ipcMain.on('poke', () => {
@@ -166,6 +195,8 @@ function registerHotkeys() {
       runAction(name, win);
     });
   });
+  // ⌃⌥H: offer "help" now.
+  globalShortcut.register('Control+Alt+H', () => frontApp().then(offerHelp));
   // ⌃⌥7: pop a fake ad now.
   globalShortcut.register('Control+Alt+7', () => spawnAd());
   // ⌃⌥Q: quit.
@@ -181,7 +212,8 @@ function checkPermissions() {
 // ACTION_TEST=drag_cursor,shake_cursor runs those actions once at startup (dev only).
 async function actionTest() {
   for (const name of (process.env.ACTION_TEST || '').split(',').filter(Boolean)) {
-    await runAction(name, win);
+    if (name === 'help') await offerHelp('Terminal');
+    else await runAction(name, win);
     await new Promise((r) => setTimeout(r, 800));
   }
 }
@@ -205,6 +237,8 @@ app.whenReady().then(() => {
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
     console.log(`[switch] ${app}`);
+    // About 1 switch in 4: offer "help" instead of a roast.
+    if (!paused && !busy && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
     switchedTo = app;
     if (!paused && !busy && Date.now() - lastTurnEnd > 4000) schedule(1200);
   });
