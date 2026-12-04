@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniRandom: Find a Completely Random University</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main id="finder">
+  <header>
+    <h1>UniRandom</h1>
+    <p>Find a completely random university. Only <strong>one</strong> of them is actually open. Good luck.</p>
+  </header>
+  <ul id="uni-list" class="grid"></ul>
+  <p id="toast" role="status" aria-live="polite"></p>
+</main>
+
+<main id="campus" hidden>
+  <section class="hero">
+    <svg class="scene" viewBox="0 0 1200 620" role="img"
+         aria-label="A grand domed university hall standing next to a crumbling, boarded-up building">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6fa8e8"/><stop offset="1" stop-color="#fde7c4"/>
+        </linearGradient>
+        <linearGradient id="marble" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cdb4"/>
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#b9861f"/>
+        </linearGradient>
+        <pattern id="arch" width="52" height="76" patternUnits="userSpaceOnUse">
+          <path d="M12 62V30a14 14 0 0 1 28 0v32z" fill="#33527a" stroke="#b9861f" stroke-width="3"/>
+          <path d="M26 17v45M12 42h28" stroke="#ffe9a3" stroke-width="2"/>
+        </pattern>
+      </defs>
+      <rect width="1200" height="620" fill="url(#sky)"/>
+      <circle cx="170" cy="110" r="48" fill="#fff4c2"/>
+      <rect y="540" width="640" height="80" fill="#5f9e55"/>
+      <rect x="640" y="540" width="560" height="80" fill="#8a7a5c"/>
+
+      <!-- The sophisticated one -->
+      <g>
+        <rect x="70" y="300" width="520" height="240" fill="url(#marble)"/>
+        <rect transform="translate(86 312)" width="156" height="228" fill="url(#arch)"/>
+        <rect transform="translate(424 312)" width="156" height="228" fill="url(#arch)"/>
+        <rect x="60" y="288" width="540" height="18" fill="url(#gold)"/>
+        <rect x="270" y="170" width="120" height="70" fill="url(#marble)"/>
+        <path d="M270 172a60 72 0 0 1 120 0z" fill="url(#gold)"/>
+        <path d="M330 100V55" stroke="#6b4e12" stroke-width="4"/>
+        <path d="M332 56l46 12-46 14z" fill="#9b1c31"/>
+        <circle cx="330" cy="205" r="22" fill="#fff" stroke="#b9861f" stroke-width="4"/>
+        <path d="M330 205v-14M330 205l10 6" stroke="#222" stroke-width="3"/>
+        <path d="M220 300L330 232 440 300z" fill="url(#marble)" stroke="#b9861f" stroke-width="5"/>
+        <circle cx="330" cy="275" r="12" fill="url(#gold)"/>
+        <rect x="236" y="306" width="188" height="234" fill="#c9bb9c"/>
+        <path d="M304 540v-94a26 30 0 0 1 52 0v94z" fill="#5b3418" stroke="#b9861f" stroke-width="4"/>
+        <g fill="#fffdf7" stroke="#c4b490">
+          <path d="M246 308h20v220h-20zM286 308h20v220h-20zM354 308h20v220h-20zM394 308h20v220h-20z"/>
+        </g>
+        <path d="M226 528h208v12H226zM214 540h232v12H214zM202 552h256v12H202z" fill="#efe6d2" stroke="#c4b490"/>
+        <path d="M306 564h48l50 56H256z" fill="#9b1c31"/>
+        <g fill="#2f6b34">
+          <circle cx="70" cy="540" r="26"/><circle cx="118" cy="546" r="20"/><circle cx="545" cy="546" r="20"/><circle cx="592" cy="540" r="26"/>
+        </g>
+      </g>
+
+      <!-- The one in really bad condition -->
+      <g stroke="#2e241c" stroke-linejoin="round">
+        <g transform="rotate(3 900 540)">
+          <path d="M700 540V268l70 10 24 34 30-30 266 6v252z" fill="#9a8571" stroke-width="4"/>
+          <path d="M682 276l100-86 70 14-18 44 52-30 40 20 176 40-4 14-270-6-30 28-24-34z" fill="#5a4236" stroke-width="4"/>
+          <path d="M960 214l12-62 34 4-6 68" fill="#8d4f3c" stroke-width="3"/>
+          <path d="M905 232l70 10-8 38-58-8z" fill="#2f6fb3" stroke-width="2"/>
+          <g fill="#231c18" stroke-width="3">
+            <path d="M732 330h66v72h-66zM866 330h66v72h-66zM1000 330h66v72h-66zM732 438h66v72h-66zM1000 438h66v72h-66z"/>
+          </g>
+          <g fill="#b08a56" stroke-width="2">
+            <path d="M724 346l82 22-4 14-82-22zM726 388l78-34 6 13-78 34zM994 452l80 34-6 13-80-34zM860 360h80v14h-80z"/>
+          </g>
+          <path d="M1012 338l22 28-12 8 28 26M745 442l18 30 20-14" fill="none" stroke="#cfe0ea" stroke-width="2"/>
+          <path d="M874 540v-100l54 6v94z" fill="#4a3426" stroke-width="3"/>
+          <path d="M700 420l34 14-8 24 30 20M1090 282l-22 40 14 16-30 36M830 282l14 30-12 18" fill="none" stroke-width="3"/>
+          <g fill="#7b4b39" stroke="none">
+            <path d="M708 292h30v10h-30zM724 306h30v10h-30zM1040 520h30v10h-30zM1058 506h26v10h-26zM958 300h24v10h-24z"/>
+          </g>
+          <g transform="rotate(14 842 418)">
+            <rect x="842" y="408" width="126" height="26" fill="#d8c9a3" stroke-width="2"/>
+            <text x="905" y="426" text-anchor="middle" font-size="15" font-family="monospace" fill="#5b1d12" stroke="none">ANNEX (SORRY)</text>
+          </g>
+        </g>
+        <path d="M658 556l30-24 22 12 18-16 26 30zM1085 560l22-30 20 10 28 22z" fill="#8b7d72" stroke-width="2"/>
+        <path d="M672 596q4-30 10 0q6-40 12 0q8-28 12 0M800 604q4-30 10 0q6-40 12 0M1130 592q4-30 10 0q6-40 12 0q8-28 12 0" fill="none" stroke="#56662e" stroke-width="3"/>
+        <path d="M790 190q18-26 34-4q16-22 34 0" fill="none" stroke-width="3"/>
+      </g>
+    </svg>
+    <div class="hero-text">
+      <button type="button" class="link" id="back">&larr; All universities</button>
+      <h1 id="campus-name"></h1>
+      <p id="campus-motto"></p>
+    </div>
+  </section>
+
+  <section class="content">
+    <h2>Choose a semester</h2>
+    <nav id="semester-buttons" aria-label="Semesters"></nav>
+    <div id="semester-panel" aria-live="polite">
+      <h3 id="semester-title"></h3>
+      <ol id="class-list"></ol>
+    </div>
+    <div class="apply">
+      <h2>Somehow still interested?</h2>
+      <button type="button" id="apply">Apply now (download PDF)</button>
+      <p id="apply-status" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
