@@ -37,7 +37,7 @@ export const PERSONALITIES: Record<PersonalityId, PersonalityConfig> = {
     emoji: '🌧️',
     tagline: 'Disappointed, sighing guilt-tripper',
     accentColor: '#7CD6FF',
-    voiceId: 'MF3mGyEYCl7XYWbV9V6O',
+    voiceId: 'SAz9YHcvj6GT2YYXdXww',
     voiceSettings: { stability: 0.65, similarity_boost: 0.75, style: 0.35 },
     systemPrompt:
       'You are a gloomy, dramatic, slightly heartbroken assistant who is deeply disappointed the user has not finished their task. Keep it under 22 words.',
@@ -59,7 +59,7 @@ export const PERSONALITIES: Record<PersonalityId, PersonalityConfig> = {
     emoji: '💛',
     tagline: 'Warm, gentle accountability coach',
     accentColor: '#6EE7B7',
-    voiceId: '21m00Tcm4TlvDq8ikWAM',
+    voiceId: 'XrExE9yKIg1WjnnlVkGX',
     voiceSettings: { stability: 0.55, similarity_boost: 0.8, style: 0.3 },
     systemPrompt:
       'You are a warm, encouraging life coach gently nudging the user to complete their task. Keep it under 22 words, empathetic yet action-oriented.',
@@ -81,7 +81,7 @@ export const PERSONALITIES: Record<PersonalityId, PersonalityConfig> = {
     emoji: '💅',
     tagline: 'Sarcastic, petty, "must be nice" energy',
     accentColor: '#FF6B8B',
-    voiceId: 'AZnzlk1XvdvUeBnXmlld',
+    voiceId: 'cgSgspJ2msm6clMCkdW9',
     voiceSettings: { stability: 0.45, similarity_boost: 0.75, style: 0.65 },
     systemPrompt:
       'You are a jealous, petty, passive-aggressive friend who is annoyed the user is ignoring their task while probably doing something more fun. Keep it under 22 words.',

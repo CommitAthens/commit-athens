@@ -115,3 +115,110 @@
 .animate-crashout-pop {
   animation: crashout-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
 }
+
+/* Mega Crashout Screen */
+.crashout-stage {
+  background: radial-gradient(circle at 50% 42%, #ffd4dc 0%, #ffeff2 48%, #fff8fa 100%);
+}
+
+.mega-crashout-title {
+  font-size: clamp(110px, 21vw, 270px) !important;
+  line-height: 0.78 !important;
+  letter-spacing: 2px;
+  text-shadow: 0 10px 0 #7a1111, 0 22px 36px rgba(196, 43, 86, 0.3);
+}
+
+@keyframes mega-text-slam {
+  0% {
+    transform: translateY(-360px) scale(1.25) rotate(-5deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(48px) scaleX(1.08) scaleY(0.82) rotate(2deg);
+  }
+  74% {
+    transform: translateY(-8px) scaleX(0.97) scaleY(1.04) rotate(-2deg);
+  }
+  90% {
+    transform: translateY(16px) scaleX(1.02) scaleY(0.96) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateY(14px) scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bean-mega-squish {
+  0%, 48% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  56% {
+    transform: translateY(34px) scaleX(1.38) scaleY(0.55);
+  }
+  74% {
+    transform: translateY(-4px) scaleX(0.92) scaleY(1.08);
+  }
+  100% {
+    transform: translateY(16px) scaleX(1.12) scaleY(0.86);
+  }
+}
+
+@keyframes stars-dizzy {
+  0% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(6deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+}
+
+@keyframes stage-shake {
+  0%, 52%, 100% {
+    transform: translate(0, 0);
+  }
+  56% {
+    transform: translate(-10px, 8px);
+  }
+  62% {
+    transform: translate(10px, -6px);
+  }
+  68% {
+    transform: translate(-6px, 5px);
+  }
+  74% {
+    transform: translate(4px, -2px);
+  }
+}
+
+.anim-mega-text {
+  animation: mega-text-slam 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-mega-bean {
+  animation: bean-mega-squish 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-stars {
+  animation: stars-dizzy 2s ease-in-out infinite;
+}
+
+.anim-shake {
+  animation: stage-shake 1.15s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-mega-text,
+  .anim-mega-bean,
+  .anim-stars,
+  .anim-shake {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
