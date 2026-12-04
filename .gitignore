@@ -110,3 +110,6 @@ desktop.ini
 
 # Keep empty directories trackable where needed
 !**/.gitkeep
+
+# generated voice cache
+app/.voice-cache/

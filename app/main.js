@@ -8,7 +8,7 @@ const { captureScreen } = require('./src/capture');
 const { roast } = require('./src/brain');
 const { speak } = require('./src/voice');
 const { runAction, ACTION_NAMES } = require('./src/actions');
-const { watchApps, frontApp, frontWindowTitle } = require('./src/watcher');
+const { watchApps, frontApp, frontWindow } = require('./src/watcher');
 const lines = require('./src/lines');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
@@ -65,7 +65,8 @@ function createWindow() {
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('assets', {
       sprites: assetList('sprites', ['.png', '.gif']),
-      fillers: assetList('fillers', ['.mp3', '.wav']),
+      // Fillers match the active voice: fillers/eleven or fillers/say.
+      fillers: assetList(path.join('fillers', process.env.VOICE === 'eleven' ? 'eleven' : 'say'), ['.mp3', '.wav']),
     });
   });
 }
@@ -92,7 +93,9 @@ async function turn() {
     const switched = switchedTo;
     switchedTo = null;
     // Screenshot, app name and window title in parallel; the title lookup is slow and may come back empty.
-    const [img, app, title] = await Promise.all([captureScreen(), frontApp(), frontWindowTitle()]);
+    const [img, front, quickApp] = await Promise.all([captureScreen(), frontWindow(), frontApp()]);
+    const app = front.app || quickApp;
+    const title = front.title;
     turnCount += 1;
     console.log(`[ctx] #${turnCount} app=${app} title=${title.slice(0, 60)}${switched ? ' (switched)' : ''}`);
     const { line, action } = await roast(img, recent, { app, title, switched: Boolean(switched), turn: turnCount });
@@ -121,7 +124,7 @@ async function sayFixed(line) {
   if (paused || busy) return;
   busy = true;
   try {
-    const voice = await speak(line);
+    const voice = await speak(line, { cache: true });
     console.log(`[say] ${line}`);
     win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
     await waitForAudio();
@@ -178,7 +181,8 @@ async function actionTest() {
 }
 
 app.whenReady().then(() => {
-  if (app.dock) app.dock.hide();
+  // Accessory app: no dock icon, never becomes the frontmost app.
+  if (process.platform === 'darwin') app.setActivationPolicy('accessory');
   checkPermissions();
   createWindow();
   registerHotkeys();

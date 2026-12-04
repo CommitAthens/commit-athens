@@ -18,19 +18,24 @@ async function frontApp() {
   return m ? m[1] : '';
 }
 
-async function frontWindowTitle() {
-  return run(
+// { app, title } of the frontmost app via AppleScript. Slower but more accurate than lsappinfo right after launch.
+async function frontWindow() {
+  const out = await run(
     'osascript',
     [
       '-e', 'tell application "System Events" to set p to first application process whose frontmost is true',
+      '-e', 'set n to name of p',
       '-e', 'try',
-      '-e', 'return name of front window of p',
+      '-e', 'set t to name of front window of p',
       '-e', 'on error',
-      '-e', 'return ""',
+      '-e', 'set t to ""',
       '-e', 'end try',
+      '-e', 'return n & "|" & t',
     ],
     1500
   );
+  const i = out.indexOf('|');
+  return i === -1 ? { app: '', title: '' } : { app: out.slice(0, i), title: out.slice(i + 1) };
 }
 
 // Calls onSwitch(appName) when the frontmost app changes. Ignores our own Electron window.
@@ -47,4 +52,4 @@ function watchApps(onSwitch, intervalMs = 700) {
   return () => clearInterval(id);
 }
 
-module.exports = { watchApps, frontApp, frontWindowTitle };
+module.exports = { watchApps, frontApp, frontWindow };

@@ -31,14 +31,27 @@ function macSay(line) {
   });
 }
 
-// speak(line) -> { audio: Buffer, mime } or null if every voice failed.
-async function speak(line) {
+// Fixed lines (intro, pokes) are cached on disk per voice, so they cost ElevenLabs characters only once.
+const CACHE_DIR = path.join(__dirname, '..', '.voice-cache');
+function cachePath(line, eleven) {
+  const key = require('crypto').createHash('sha1').update(`${eleven ? process.env.ELEVENLABS_VOICE_ID : 'say'}|${line}`).digest('hex');
+  return path.join(CACHE_DIR, `${key}.${eleven ? 'mp3' : 'wav'}`);
+}
+
+// speak(line, { cache }) -> { audio: Buffer, mime } or null if every voice failed.
+async function speak(line, { cache = false } = {}) {
   const t0 = Date.now();
+  const eleven = Boolean(process.env.VOICE === 'eleven' && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID);
+  const file = cache && cachePath(line, eleven);
+  if (file && fs.existsSync(file)) return { audio: fs.readFileSync(file), mime: eleven ? 'audio/mpeg' : 'audio/wav' };
   try {
-    const useEleven = process.env.VOICE === 'eleven' && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID;
-    const out = useEleven ? await elevenLabs(line) : await macSay(line);
-    if (useEleven) console.log(`[voice] ElevenLabs used ${line.length} chars`);
+    const out = eleven ? await elevenLabs(line) : await macSay(line);
+    if (eleven) console.log(`[voice] ElevenLabs used ${line.length} chars`);
     console.log(`[voice] ${Date.now() - t0} ms (${out.mime})`);
+    if (file) {
+      fs.mkdirSync(CACHE_DIR, { recursive: true });
+      fs.writeFileSync(file, out.audio);
+    }
     return out;
   } catch (e) {
     console.error('[voice] failed:', e.message);
