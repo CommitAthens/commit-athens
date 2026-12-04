@@ -23,3 +23,17 @@ export const POLL_INTERVAL_MS = 1_500;
 export const RATE_LIMIT_PER_MINUTE = 20;
 
 export const SESSION_COOKIE = "sb_session";
+
+/** Phase 1: wishes have a strict limit (PRD D9). */
+export const WISH_MAX = 20;
+/** Stored for a player whose wish is still empty when Phase 1 ends (PRD FR17). */
+export const NO_WISH_TEXT = "🤐 (no wish)";
+
+/** Timer choices the host can pick in the lobby (seconds per phase). */
+export const TIMER_OPTIONS_SECONDS = [60, 120, 180, 300];
+/** Default timer per phase (PRD D6). */
+export const DEFAULT_PHASE_SECONDS = 120;
+/** Whether new rooms start with the timer on. The host can turn it off in the lobby. */
+export const TIMER_DEFAULT_ON = true;
+/** Submissions that arrive just after the deadline still count (PRD H12). */
+export const SUBMIT_GRACE_MS = 1_500;

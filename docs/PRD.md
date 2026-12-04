@@ -188,6 +188,6 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 1. **M0, contract:** agree on the catalog type (section 7) and build a stub catalog.
 2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
-3. **M2, phases:** wish and give phases, the optional 2:00 timer, auto-advance, auto-fill, keeping the screen on, pausing while the host is away.
+3. **M2, phases:** wish phase **done** (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away); give phase next.
 4. **M3, polish:** accessibility, mobile QA, swap in the real catalog.
 5. **Later:** what comes after Phase 2 (D1).

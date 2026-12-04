@@ -1,3 +1,4 @@
+import { hydrateRoom } from "../roomDefaults";
 import type { Room, Session } from "../types";
 import type { Store } from "./types";
 
@@ -39,7 +40,7 @@ export class MemoryStore implements Store {
 
   async getRoom(code: string) {
     const raw = this.read(this.rooms, code);
-    return raw ? (JSON.parse(raw) as Room) : null;
+    return raw ? hydrateRoom(JSON.parse(raw)) : null;
   }
 
   async createRoom(room: Room, ttl: number) {

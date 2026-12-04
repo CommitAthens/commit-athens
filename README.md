@@ -5,8 +5,9 @@ A party game in the browser. A host opens a room and shares the code. Each playe
 ## Status
 
 - **Done (M1, lobby):** create a room, join by code or invite link, live player list with online dots, host starts the game (3+ players), room locks at start, host can remove players or close the room, sessions that survive phone locks, refreshes and reopened tabs.
-- **Next (M2):** Phase 1 (wish) and Phase 2 (give), the optional 2:00 timer and auto-fill.
-- **Waiting on:** the emoji gift catalog from the catalog branch (PRD section 7).
+- **Done (Phase 1, wish):** host picks a timer in the lobby (off, 1, 2, 3 or 5 minutes; 2 by default); each player privately writes a wish of up to 20 characters; drafts save as you type; Done shows ✅ to everyone; edit until the phase ends; the phase ends when everyone is done, when time runs out, or when the host ends it; drafts count and empty wishes become "🤐 (no wish)"; the timer freezes while the host is away.
+- **Next (Phase 2, give):** giving emoji gifts to each other player. After Phase 1, players currently see a holding screen with their locked-in wish.
+- **In progress elsewhere:** the gift → emoji matcher (separate session/branch).
 
 ## Run it locally
 
@@ -44,8 +45,12 @@ Creating or joining a room sets an `httpOnly` cookie (`sb_session`) that maps to
 
 ## Layout
 
-- `src/lib/lobby.ts`: game rules for rooms (create, join, view, start, leave, remove)
+- `src/lib/lobby.ts`: room rules (create, join, view, start, leave, remove)
+- `src/lib/phases.ts`: clock-driven phase rules (timer, pause while the host is away, auto-fill)
+- `src/lib/game.ts`: in-game actions (timer settings, save wish, end phase)
 - `src/lib/store/`: storage interface with Redis and in-memory versions
 - `src/app/api/rooms/`: HTTP endpoints
 - `src/app/page.tsx`, `src/app/room/[code]/page.tsx`: pages
-- `src/components/`: client components (forms, live room screen)
+- `src/components/`: client components (forms, live room screen); one file per phase in `src/components/room/`
+
+Timer options, the default length, the wish limit, the "no wish" text and the grace period are all in `src/lib/config.ts`.

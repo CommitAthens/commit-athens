@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis";
+import { hydrateRoom } from "../roomDefaults";
 import type { Room, Session } from "../types";
 import type { Store } from "./types";
 
@@ -31,7 +32,7 @@ export class RedisStore implements Store {
 
   async getRoom(code: string) {
     const raw = await this.redis.get<string>(roomKey(code));
-    return raw ? (JSON.parse(raw) as Room) : null;
+    return raw ? hydrateRoom(JSON.parse(raw)) : null;
   }
 
   async createRoom(room: Room, ttl: number) {

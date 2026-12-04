@@ -1,4 +1,6 @@
 import { MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, ONLINE_WINDOW_MS, ROOM_TTL_SECONDS } from "./config";
+import { phaseDeadline, remainingMs, tick } from "./phases";
+import { defaultSettings } from "./roomDefaults";
 import type { Store } from "./store";
 import { cleanName, graphemeLength, nameKey, normalizeCode, randomCode } from "./text";
 import type { Player, Room, RoomView, Session } from "./types";
@@ -15,6 +17,11 @@ export type ErrorCode =
   | "not_host"
   | "not_enough_players"
   | "player_not_found"
+  | "invalid_settings"
+  | "wrong_phase"
+  | "phase_over"
+  | "empty_wish"
+  | "wish_too_long"
   | "busy";
 
 /** An expected failure with a message that's safe to show the player. */
@@ -37,7 +44,7 @@ function validName(raw: unknown): string {
   return name;
 }
 
-function validCode(raw: unknown): string {
+export function validCode(raw: unknown): string {
   const code = normalizeCode(raw);
   if (!code) throw new GameError("invalid_code", 400, "That doesn't look like a room code.");
   return code;
@@ -47,7 +54,11 @@ function validCode(raw: unknown): string {
  * Applies `change` to the latest copy of the room and saves it, retrying if
  * another request wrote in between. `change` may throw a GameError to abort.
  */
-async function updateRoom(store: Store, code: string, change: (room: Room) => Room): Promise<Room> {
+export async function updateRoom(
+  store: Store,
+  code: string,
+  change: (room: Room) => Room,
+): Promise<Room> {
   for (let attempt = 0; attempt < 20; attempt++) {
     const current = await store.getRoom(code);
     if (!current) throw new GameError("room_not_found", 404, "This room doesn't exist anymore.");
@@ -112,6 +123,10 @@ export async function createRoom(
       hostPlayerId: host.id,
       phase: "lobby",
       players: [host],
+      settings: defaultSettings(),
+      phaseEndsAt: null,
+      pausedAt: null,
+      wishes: {},
       createdAt: now,
       startedAt: null,
       version: 1,
@@ -151,7 +166,7 @@ export async function joinRoom(
   return { room, session: await seat(store, code, player.id) };
 }
 
-async function requireSeat(store: Store, rawCode: unknown, token: string | undefined) {
+export async function requireSeat(store: Store, rawCode: unknown, token: string | undefined) {
   const code = validCode(rawCode);
   const current = await currentSession(store, token);
   if (!current || current.session.code !== code) {
@@ -170,11 +185,23 @@ export async function viewRoom(
   token: string | undefined,
   now = Date.now(),
 ): Promise<RoomView> {
-  const { session, room } = await requireSeat(store, rawCode, token);
+  const seat = await requireSeat(store, rawCode, token);
+  const { session } = seat;
+  let room = seat.room;
   await store.touch(room.code, session.playerId, session.token, ROOM_TTL_SECONDS);
   const seen = await store.lastSeen(room.code);
   seen[session.playerId] = now;
+
+  // Polls drive the clock: pause/resume for the host, and ending a phase when time is up.
+  const hostOnline = isOnline(seen[room.hostPlayerId], now);
+  if (tick(room, hostOnline, now)) {
+    room = await updateRoom(store, room.code, (r) => tick(r, hostOnline, now) ?? r);
+  }
   return toView(room, session.playerId, seen, now);
+}
+
+function isOnline(lastSeen: number | undefined, now: number): boolean {
+  return now - (lastSeen ?? 0) < ONLINE_WINDOW_MS;
 }
 
 /** View for a page render (no presence write; the page's first poll does that). */
@@ -196,10 +223,15 @@ export function toView(
     youAreHost,
     players: room.players.map((p) => ({
       ...p,
-      online: now - (seen[p.id] ?? 0) < ONLINE_WINDOW_MS,
+      online: isOnline(seen[p.id], now),
+      done: !!room.wishes[p.id]?.done,
     })),
     minPlayers: MIN_PLAYERS,
     canStart: youAreHost && room.phase === "lobby" && room.players.length >= MIN_PLAYERS,
+    settings: room.settings,
+    remainingMs: remainingMs(room, now),
+    paused: room.pausedAt !== null,
+    myWish: room.wishes[youId] ?? null,
   };
 }
 
@@ -225,6 +257,9 @@ export async function startGame(
     }
     room.phase = "wish";
     room.startedAt = now;
+    room.wishes = {};
+    room.pausedAt = null;
+    room.phaseEndsAt = phaseDeadline(room.settings, now);
     return room;
   });
 }

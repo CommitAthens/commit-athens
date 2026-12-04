@@ -32,3 +32,15 @@ export function randomCode(): string {
   for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length];
   return code;
 }
+
+/** Cuts text to at most `max` visible characters (never splits an emoji). */
+export function truncateGraphemes(text: string, max: number): string {
+  const parts = Array.from(segmenter.segment(text), (s) => s.segment);
+  return parts.length <= max ? text : parts.slice(0, max).join("");
+}
+
+/** 125000 → "2:05". */
+export function formatClock(ms: number): string {
+  const total = Math.ceil(Math.max(0, ms) / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
