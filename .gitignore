@@ -28,3 +28,7 @@ DerivedData/
 .idea/
 .vscode/
 xcuserdata/
+
+# Local agent briefs and compiled helper
+dev/briefs/
+native/bin/
