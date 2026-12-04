@@ -1,8 +1,8 @@
 # Brief
 
-- **Theme:** _(fill in when announced)_
-- **Idea (one sentence):**
-- **Who uses it in the demo:**
+- **Theme:** Build the most ridiculous thing you can.
+- **Idea (one sentence):** An AI assistant that watches your screen, roasts you out loud, and really doesn't want to help. (Details still being brainstormed.)
+- **Who uses it in the demo:** The presenter, on the big screen. The audience shouts tasks for the presenter to try; the AI roasts each one.
 - **The 30-second wow:**
-- **Stack:**
+- **Stack:** Desktop browser web app: screen capture -> vision model -> ElevenLabs voice. (Proposed, not final.)
 - **Demo script:** _(5 min)_
