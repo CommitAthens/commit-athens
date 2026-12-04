@@ -75,6 +75,7 @@ h3{font-size:12px;letter-spacing:2px;color:var(--green);margin-bottom:9px;font-w
 .intro-film{position:absolute;inset:0;display:grid;place-items:center;
   background:radial-gradient(ellipse at center,#182627,#050809 70%)}
 .intro-film video{display:block;width:min(100%,760px);height:min(100%,665px);object-fit:contain}
+#epilogue-video::cue{color:#fff;background:rgba(0,0,0,.82);font-family:system-ui,sans-serif}
 .intro-portal{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:radial-gradient(circle at center,transparent 11%,rgba(75,255,177,.28) 14%,transparent 34%)}
 /* Στο τέλος η ίδια πύλη ανοίγει από την πίστα προς το βίντεο του δικαστηρίου. */

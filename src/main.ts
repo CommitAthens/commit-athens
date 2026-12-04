@@ -54,6 +54,9 @@ introVideo.src = new URL('./media/intro.mp4', import.meta.url).href;
 const epilogueVideo = $<HTMLVideoElement>('epilogue-video');
 epilogueVideo.src = new URL('./media/courtroom.mp4', import.meta.url).href;
 epilogueVideo.poster = new URL('./media/courtroom.jpg', import.meta.url).href;
+const epilogueSubtitles = $<HTMLTrackElement>('epilogue-subtitles');
+epilogueSubtitles.src = new URL('./media/courtroom.en.vtt', import.meta.url).href;
+epilogueSubtitles.track.mode = 'showing';
 
 function show(name: keyof typeof screens | null, announce?: string): void {
   for (const [k, el] of Object.entries(screens)) el.classList.toggle('hidden', k !== name);
