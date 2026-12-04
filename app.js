@@ -132,12 +132,14 @@ SEMESTERS.forEach((_, i) =>
   $("semester-buttons").append(button(`Semester ${i + 1}`, () => showSemester(i))));
 
 $("apply").addEventListener("click", () => {
-  const bytes = buildApplicationPdf(openUniversity, APPLICATION_QUESTIONS);
+  const answers = Object.fromEntries(
+    Object.entries(APPLICATION_ANSWERS).map(([label, options]) => [label, pick(options)]));
+  const bytes = buildApplicationPdf(openUniversity, APPLICATION_QUESTIONS, answers);
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = "university-application.pdf";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  $("apply-status").textContent = "Your application has been downloaded. Fill it in with confidence.";
+  $("apply-status").textContent = "Your application has been downloaded, already filled in. You are welcome.";
 });

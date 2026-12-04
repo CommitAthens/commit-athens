@@ -1,4 +1,4 @@
-// ChatGPA, the portal's study assistant. Replies come live from server.js.
+// ChatGPA, the portal's study assistant. Replies arrive through server.js.
 const chatHistory = [];
 
 function addBubble(who, text) {

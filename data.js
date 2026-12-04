@@ -107,6 +107,47 @@ const SEMESTERS = [
   },
 ];
 
+// Every application arrives already filled in. One answer per field is picked at
+// random on each download. Latin-1 only, and short enough to fit the boxes.
+const APPLICATION_ANSWERS = {
+  "Full name": ["Sir Reginald Waffle III", "Brenda McSpreadsheet", "Kevin (the other one)"],
+  "Age": ["19, or 74 in pigeon years", "Old enough to know better", "Between 3 and the speed of light"],
+  "Email address": ["definitely.a.student@example.com", "sock.finder99@example.com", "no.reply.ever@example.com"],
+  "High school attended": ["St. Elsewhere Academy for the Mildly Gifted", "The School of Hard Knocks (online)", "Hogwash High"],
+  "Year you graduated": ["Last Tuesday", "2019, but emotionally 2007", "Soon, allegedly"],
+  "Grade you graduated with": ["A solid maybe", "11/10 (self-assessed)", "Purple"],
+  "If you were a kitchen appliance, which one would you be and why?": [
+    "A toaster. I do two things at once and one of them is burnt.",
+    "The mystery drawer under the oven. Nobody knows what I am for.",
+  ],
+  "How many ducks could you realistically supervise at once?": [
+    "Four. Five if one of them is a team player.",
+    "None. I was supervised by a duck once and I am still recovering.",
+  ],
+  "Describe the color seven without using numbers.": [
+    "It is the feeling of a wet sleeve, but confident.",
+    "Like beige, if beige had a secret.",
+  ],
+  "What is your emergency plan if the moon asks for directions?": [
+    "Point at the sun, say 'ask him', and leave quickly.",
+    "Hand it a map of the wrong planet and wish it luck.",
+  ],
+  "Which sock do you put on first, and can you defend that choice?": [
+    "The left one. My lawyer has advised me to say nothing more.",
+    "Whichever one I can find, which is why I am applying.",
+  ],
+  "Name a vegetable you no longer trust.": [
+    "Celery. It knows what it did.",
+    "The courgette. Nobody is that smooth by accident.",
+  ],
+  "You find a door in a sandwich. Do you knock?": [
+    "Twice, politely. The ham may be sleeping.",
+    "No. I eat around it and deny everything.",
+  ],
+  "Signature": ["~ a very convincing squiggle ~", "X (my other X is in the wash)"],
+  "Date": ["The 32nd of Never", "Yesterday, in advance"],
+};
+
 const APPLICATION_QUESTIONS = {
   normal: [
     "Full name",
