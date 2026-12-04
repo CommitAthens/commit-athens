@@ -1,6 +1,6 @@
 # AGENTS.md: rules for every agent on Polychronis
 
-Read `docs/PLAN.md` for the product. Read `docs/TASKS.md` for the current task. This file is the contract.
+Read `docs/PLAN.md` for the product. Read `docs/TASKS.md` for the current task and `docs/WORKFLOW.md` for how the agents work together. This file is the contract.
 
 ## Roles
 
