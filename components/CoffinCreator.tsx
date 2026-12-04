@@ -193,7 +193,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
         </label>
       </div>
 
-      <div className="chunky sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-paper">
+      <div className="chunky flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-paper">
         <span className="flex flex-col leading-tight">
           <span className="hud text-dispatch">Total</span>
           <span className="font-display text-2xl tabular-nums">€{price.toLocaleString("en-US")}</span>

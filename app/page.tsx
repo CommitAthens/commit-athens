@@ -2,6 +2,7 @@
 
 import { LifeMap } from "@/components/LifeMap";
 import { Dialogue } from "@/components/Dialogue";
+import { LifeLine } from "@/components/LifeLine";
 import { useGame, useRespect } from "@/components/game";
 
 const INTRO = [
@@ -37,6 +38,8 @@ export default function Home() {
         tone="gold"
         onDone={() => unlock({ id: "met", title: "Met the concierge", detail: "Said kalimera back." })}
       />
+
+      <LifeLine />
     </main>
   );
 }

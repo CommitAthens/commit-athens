@@ -195,7 +195,42 @@ h3,
 .anim-spin { animation: spin-slow 24s linear infinite; }
 .anim-march { animation: march 1.6s linear infinite; }
 
+/* scroll-driven: the life line draws as you scroll, its stops slide in; static where unsupported */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateX(var(--from, 40px)) scale(0.9) rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes age-par {
+  from { transform: translateY(28px); }
+  to { transform: translateY(-28px); }
+}
+@supports (animation-timeline: view()) {
+  .draw-on-scroll {
+    stroke-dasharray: 1 1;
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: cover 8% cover 70%;
+  }
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+  .age {
+    animation: age-par linear both;
+    animation-timeline: view();
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .draw-on-scroll,
+  .reveal,
+  .age { animation: none !important; stroke-dashoffset: 0; }
+
   *,
   *::before,
   *::after {

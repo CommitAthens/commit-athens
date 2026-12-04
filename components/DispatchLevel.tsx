@@ -8,7 +8,14 @@ import { CoffinCreator } from "./CoffinCreator";
 import { SwipeDeck } from "./SwipeDeck";
 import { Dialogue } from "./Dialogue";
 import { PlaneIcon } from "./icons";
-import { COFFINS, COFFIN_TINT, SOIL, SOIL_LINES } from "./stubs";
+import { coffins, soils } from "@/data/dispatch";
+import { SOIL_LINES } from "./stubs";
+
+const TINTS = ["var(--color-dispatch)", "var(--color-hatch)", "var(--color-match)", "var(--color-gold)", "var(--color-paper-deep)"];
+// images for these land with the photo set; until then the cards show their letter tiles
+const COFFINS = coffins.slice(0, 8).map((i) => ({ ...i, image: "" }));
+const SOIL = soils.find((s) => s.id === "santorini-pumice") ?? soils[0];
+const NOTES = ["pumice", "sea salt", "a hint of oregano"];
 
 const STAGES = [
   { id: "create", label: "Create", calm: "Casket" },
@@ -70,7 +77,7 @@ export function DispatchLevel() {
             </div>
             <SwipeDeck
               items={COFFINS}
-              tintOf={(i) => COFFIN_TINT[i.id] ?? "var(--color-dispatch)"}
+              tintOf={(i) => TINTS[COFFINS.indexOf(i) % TINTS.length]}
               likeLabel={respect ? "Keep" : "Book"}
               passLabel={respect ? "Skip" : "Pass"}
               emptyText={respect ? "That is every casket." : "That's the whole showroom, darling."}
@@ -121,9 +128,9 @@ function Sommelier({ onNext, onPair }: { onNext: () => void; onPair: () => void 
         </div>
         <div className="p-5">
           <h3 className="text-3xl leading-tight text-ink">{SOIL.name}</h3>
-          <p className="mt-1 text-ink-soft">{SOIL.region}</p>
+          <p className="mt-1 text-ink-soft">{SOIL.blurb}</p>
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tasting notes">
-            {SOIL.notes.map((n) => (
+            {NOTES.map((n) => (
               <li key={n} className="chunky rounded-full bg-paper px-3 py-1 text-sm text-ink">
                 {n}
               </li>

@@ -25,7 +25,6 @@ const TONE: Record<NonNullable<Props["tone"]>, string> = {
 export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychronis" }: Props) {
   const respectMode = useRespect();
   const [i, setI] = useState(0);
-  const [shown, setShown] = useState(0);
   const [talking, setTalking] = useState(false);
   const [beat, setBeat] = useState(0);
   const handle = useRef<SpeakHandle | null>(null);
@@ -33,17 +32,19 @@ export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychro
   const raw = respectMode ? lines[i]?.respect ?? "" : lines[i]?.text ?? "";
   const plain = untag(raw);
   const tags = respectMode ? [] : tagsOf(raw);
+
+  // the typed count belongs to one line: a new line, or Respect Mode flipping, starts it at 0
+  const lineKey = `${i}|${respectMode}`;
+  const [typed, setTyped] = useState({ key: lineKey, n: 0 });
+  const shown = typed.key === lineKey ? typed.n : 0;
+  const setShown = (n: number) => setTyped({ key: lineKey, n });
   const typing = shown < plain.length;
 
   useEffect(() => {
-    setShown(0);
-  }, [i, respectMode]);
-
-  useEffect(() => {
     if (!typing) return;
-    const t = window.setTimeout(() => setShown((s) => Math.min(plain.length, s + 2)), 22);
+    const t = window.setTimeout(() => setTyped({ key: lineKey, n: Math.min(plain.length, shown + 2) }), 22);
     return () => window.clearTimeout(t);
-  }, [shown, typing, plain.length]);
+  }, [shown, typing, plain.length, lineKey]);
 
   useEffect(() => () => handle.current?.stop(), []);
 
