@@ -139,6 +139,17 @@ export function RoomClient({ initial }: { initial: RoomView }) {
       )}
       {view.phase === "done" && <DonePhase view={view} />}
       {error && <p className="error center">{error}</p>}
+      {view.phase === "done" && (
+        <button
+          className="btn ghost"
+          onClick={() => {
+            router.push("/");
+            router.refresh();
+          }}
+        >
+          Start a new game
+        </button>
+      )}
       {view.phase === "lobby" && (
         <button className="btn ghost" onClick={leave} disabled={busy}>
           {view.youAreHost ? "Close room" : "Leave room"}

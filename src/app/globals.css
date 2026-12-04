@@ -393,3 +393,11 @@ input:focus {
 .gift-list .tag + .gift {
   margin-left: 0;
 }
+
+/* Start page: the way back to a finished game's results. */
+.last-game {
+  margin-top: 1.25rem;
+}
+.last-game a {
+  color: var(--muted);
+}

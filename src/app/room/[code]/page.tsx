@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { JoinForm } from "@/components/JoinForm";
 import { RoomClient } from "@/components/RoomClient";
 import { readToken } from "@/lib/http";
-import { currentSession, initialView } from "@/lib/lobby";
+import { currentSession, initialView, isFinished } from "@/lib/lobby";
 import { getStore } from "@/lib/store";
 import { normalizeCode } from "@/lib/text";
 
@@ -32,7 +32,8 @@ async function Room({ params }: { params: Promise<{ code: string }> }) {
     return <RoomClient initial={await initialView(store, current.session, current.room)} />;
   }
 
-  if (current) {
+  // Seated in another game still in play. A finished game doesn't stop you joining this one.
+  if (current && !isFinished(current.room)) {
     return (
       <Notice
         title={`You're in room ${current.room.code}`}

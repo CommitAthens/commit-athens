@@ -89,8 +89,26 @@ export async function currentSession(
   return { session, room };
 }
 
+/**
+ * The game is over. A finished game doesn't hold its players: they can start or join
+ * another room from the same browser, and nothing routes them back to this one.
+ */
+export function isFinished(room: Room): boolean {
+  return room.phase === "done";
+}
+
+/** Like currentSession, but only for a game still in play (lobby or a phase), not a finished one. */
+export async function activeSession(
+  store: Store,
+  token: string | undefined,
+): Promise<{ session: Session; room: Room } | null> {
+  const current = await currentSession(store, token);
+  return current && !isFinished(current.room) ? current : null;
+}
+
+/** A finished game doesn't count: the new seat simply replaces its session. */
 async function assertNotSeatedElsewhere(store: Store, token: string | undefined) {
-  const existing = await currentSession(store, token);
+  const existing = await activeSession(store, token);
   if (existing) {
     throw new GameError(
       "already_in_room",

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  activeSession,
   createRoom,
   currentSession,
   GameError,
@@ -7,6 +8,7 @@ import {
   leaveRoom,
   removePlayer,
   startGame,
+  updateRoom,
   viewRoom,
 } from "./lobby";
 import type { Store } from "./store";
@@ -90,6 +92,18 @@ describe.each(stores)("with the %s store", (_kind, makeStore) => {
       const other = await createRoom(store, "Cy");
       await expectError(createRoom(store, "Ana", host.token), "already_in_room");
       await expectError(joinRoom(store, other.room.code, "Ana", host.token), "already_in_room");
+    });
+
+    it("lets a player from a finished game host or join a new room", async () => {
+      const { code, host } = await roomWith(["Ana", "Bo", "Cy"]);
+      await updateRoom(store, code, (r) => ({ ...r, phase: "done" }));
+      expect(await activeSession(store, host.token)).toBeNull();
+      expect((await currentSession(store, host.token))?.room.code).toBe(code); // results stay reachable
+
+      const fresh = await createRoom(store, "Ana", host.token);
+      expect(fresh.room.code).not.toBe(code);
+      const other = await createRoom(store, "Di");
+      await expect(joinRoom(store, other.room.code, "Ana", host.token)).resolves.toBeTruthy();
     });
 
     it("keeps every player when many join at once", async () => {
