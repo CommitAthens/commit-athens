@@ -1,14 +1,12 @@
 import { useShop } from './shop'
 
-export default function Price({ amount }: { amount: number }) {
+export default function Price({ amount, free = false }: { amount: number; free?: boolean }) {
   const { kind } = useShop()
   if (!kind) return null
-  const { one, many, joined } = kind.currency
+  if (free && amount === 0) return <span className="price">Free</span>
   return (
     <span className="price">
-      {amount}
-      {joined ? '' : ' '}
-      {amount === 1 ? one : many}
+      {amount} {amount === 1 ? kind.currency.one : kind.currency.many}
     </span>
   )
 }

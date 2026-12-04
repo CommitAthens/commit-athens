@@ -1,40 +1,23 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { api } from '../api'
 import { useShop } from '../shop'
 import type { Kind } from '../types'
 import Photo from '../Photo'
 
-export default function PickKind() {
+export default function PickKind({ kinds }: { kinds: Kind[] }) {
   const { chooseKind } = useShop()
-  const navigate = useNavigate()
-  const [kinds, setKinds] = useState<Kind[] | null>(null)
-
-  useEffect(() => {
-    api.getKinds().then(setKinds)
-  }, [])
 
   return (
-    <main className="page pick">
-      <h1>Animal Shopping</h1>
-      <p className="muted">First things first. What are you?</p>
-      {!kinds && <p className="muted">Loading…</p>}
+    <main className="pick">
+      <span className="chip">The Unnecessarily Necessary Store</span>
+      <h1>Welcome To SHOP. Who Are You?</h1>
+      <p className="muted">Kindly tell us who is shopping, so we may fetch the right nonsense.</p>
+      {kinds.length === 0 && <p className="muted">Loading…</p>}
       <div className="kinds">
-        {kinds?.map((kind) => (
-          <button
-            key={kind.id}
-            className="kind-card"
-            onClick={() => {
-              chooseKind(kind)
-              navigate('/')
-            }}
-          >
-            <Photo src={kind.photo} alt={kind.name} />
-            <strong>{kind.iAm}</strong>
-            <span className="muted">{kind.tagline}</span>
-            <span className="muted small">
-              Pays in {kind.currency.name.toLowerCase()}
-            </span>
+        {kinds.map((kind) => (
+          <button type="button" key={kind.id} className="kind-card" onClick={() => chooseKind(kind)}>
+            <Photo src={kind.photo} alt="" />
+            <strong>{kind.persona}</strong>
+            <span className="muted">{kind.storeName}</span>
+            <span className="tag">Pays in {kind.currency.name}</span>
           </button>
         ))}
       </div>

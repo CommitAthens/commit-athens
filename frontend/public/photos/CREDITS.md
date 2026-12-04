@@ -4,21 +4,11 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 
 | File | Source | Licence |
 | --- | --- | --- |
-| kind-monkey.jpg | [Macaca fuscata juvenile yawning.jpg](https://commons.wikimedia.org/wiki/File:Macaca_fuscata_juvenile_yawning.jpg) | CC BY-SA 2.0 |
 | kind-cat.jpg | [Mo face.jpg](https://commons.wikimedia.org/wiki/File:Mo_face.jpg) | CC BY 4.0 |
 | kind-dog.jpg | [Fawn and white Welsh Corgi puppy standing on rear legs and sticking out the tongue.jpg](https://commons.wikimedia.org/wiki/File:Fawn_and_white_Welsh_Corgi_puppy_standing_on_rear_legs_and_sticking_out_the_tongue.jpg) | CC0 |
-| kind-car.jpg | [Funny car in Krakow - panoramio.jpg](https://commons.wikimedia.org/wiki/File:Funny_car_in_Krakow_-_panoramio.jpg) | CC BY-SA 3.0 |
-| del-monkey.jpg | [Monkey Relax.jpg](https://commons.wikimedia.org/wiki/File:Monkey_Relax.jpg) | CC BY-SA 4.0 |
 | del-cat.jpg | [Blurry image of cat walking.jpg](https://commons.wikimedia.org/wiki/File:Blurry_image_of_cat_walking.jpg) | CC0 |
 | del-dog.jpg | [Maltipoo dog running to return a tennis ball (12012).jpg](https://commons.wikimedia.org/wiki/File:Maltipoo_dog_running_to_return_a_tennis_ball_(12012).jpg) | CC BY-SA 4.0 |
-| del-car.jpg | [A heavily loaded pickup truck brings in produce to the Siem Reap central market.jpg](https://commons.wikimedia.org/wiki/File:A_heavily_loaded_pickup_truck_brings_in_produce_to_the_Siem_Reap_central_market.jpg) | CC BY 2.0 |
 | empty-cart.jpg | [Abandoned shopping cart in Rotterdam.jpg](https://commons.wikimedia.org/wiki/File:Abandoned_shopping_cart_in_Rotterdam.jpg) | CC BY 4.0 |
-| monkey-rope.jpg | [Hanging in Spotlight.jpg](https://commons.wikimedia.org/wiki/File:Hanging_in_Spotlight.jpg) | CC BY-SA 4.0 |
-| monkey-coconut.jpg | [Monkey with coconut.jpg](https://commons.wikimedia.org/wiki/File:Monkey_with_coconut.jpg) | CC BY-SA 4.0 |
-| monkey-leaf.jpg | [Monkey baby and mother.jpg](https://commons.wikimedia.org/wiki/File:Monkey_baby_and_mother.jpg) | CC BY-SA 4.0 |
-| monkey-cymbals.jpg | [Like a monkey with a miniature cymbal.jpg](https://commons.wikimedia.org/wiki/File:Like_a_monkey_with_a_miniature_cymbal.jpg) | CC BY 2.0 |
-| monkey-comb.jpg | [Grooming monkeys.jpg](https://commons.wikimedia.org/wiki/File:Grooming_monkeys.jpg) | GFDL 1.2 |
-| monkey-mango.jpg | [The Perfect Gift.jpg](https://commons.wikimedia.org/wiki/File:The_Perfect_Gift.jpg) | CC BY-SA 4.0 |
 | cat-box.jpg | [Cats in cardboard boxes Philippines.jpg](https://commons.wikimedia.org/wiki/File:Cats_in_cardboard_boxes_Philippines.jpg) | CC BY-SA 4.0 |
 | cat-yarn.jpg | [Evelyn Mooney Fullonton - Kitten playing with a ball of yarn signed 'E.jpg](https://commons.wikimedia.org/wiki/File:Evelyn_Mooney_Fullonton_-_Kitten_playing_with_a_ball_of_yarn_signed_%27E.jpg) | Public domain |
 | cat-catnip.jpg | [Cat rolling onto its back (M M M (52388186)).jpg](https://commons.wikimedia.org/wiki/File:Cat_rolling_onto_its_back_(M_M_M_(52388186)).jpg) | CC BY 3.0 |
@@ -31,12 +21,6 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | dog-frisbee.jpg | [Australian Shepherd catching a frisbee.jpg](https://commons.wikimedia.org/wiki/File:Australian_Shepherd_catching_a_frisbee.jpg) | CC BY 2.0 |
 | dog-bed.jpg | [Dixie sleeps funny - 2013-07-02 (9245073684).jpg](https://commons.wikimedia.org/wiki/File:Dixie_sleeps_funny_-_2013-07-02_(9245073684).jpg) | CC BY-SA 2.0 |
 | dog-slipper.jpg | [Щенок с тапочкой.jpg](https://commons.wikimedia.org/wiki/File:%D0%A9%D0%B5%D0%BD%D0%BE%D0%BA_%D1%81_%D1%82%D0%B0%D0%BF%D0%BE%D1%87%D0%BA%D0%BE%D0%B9.jpg) | CC BY-SA 4.0 |
-| car-tyre.jpg | [Stack pile batch of old used car and tractor tires.jpg](https://commons.wikimedia.org/wiki/File:Stack_pile_batch_of_old_used_car_and_tractor_tires.jpg) | CC BY-SA 4.0 |
-| car-oil.jpg | [Motor oil refill with funnel.JPG](https://commons.wikimedia.org/wiki/File:Motor_oil_refill_with_funnel.JPG) | CC BY-SA 3.0 |
-| car-wash.jpg | [Mobile Wash partner washing a car.jpg](https://commons.wikimedia.org/wiki/File:Mobile_Wash_partner_washing_a_car.jpg) | CC BY-SA 4.0 |
-| car-battery.jpg | [Battery-boost-whitby.jpg](https://commons.wikimedia.org/wiki/File:Battery-boost-whitby.jpg) | CC BY-SA 4.0 |
-| car-wrench.jpg | [SERVICE STATION MECHANIC ADJUSTS THE ENGINE FOR A YOUNG WOMAN WHOSE VEHICLE HAD FAILED THE EMISSIONS TEST AT AN AUTO... - NARA - 557926.jpg](https://commons.wikimedia.org/wiki/File:SERVICE_STATION_MECHANIC_ADJUSTS_THE_ENGINE_FOR_A_YOUNG_WOMAN_WHOSE_VEHICLE_HAD_FAILED_THE_EMISSIONS_TEST_AT_AN_AUTO..._-_NARA_-_557926.jpg) | Public domain |
-| car-dice.jpg | [1958 Ambassador 4-d hardtop fuzzy dice.jpg](https://commons.wikimedia.org/wiki/File:1958_Ambassador_4-d_hardtop_fuzzy_dice.jpg) | CC BY-SA 4.0 |
 | kind-hercules.jpg | [Herakles Farnese MAN Napoli Inv6001 n01.jpg](https://commons.wikimedia.org/wiki/File:Herakles_Farnese_MAN_Napoli_Inv6001_n01.jpg) | CC BY 2.5 |
 | del-hercules.jpg | [Powis Castle 2016 004.jpg](https://commons.wikimedia.org/wiki/File:Powis_Castle_2016_004.jpg) | CC BY-SA 4.0 |
 | hercules-sandals.jpg | [Men's Leather Grecian Sandals (sandalishop) 1.jpg](https://commons.wikimedia.org/wiki/File:Men%27s_Leather_Grecian_Sandals_(sandalishop)_1.jpg) | CC BY-SA 4.0 |
@@ -45,3 +29,27 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | hercules-lion.jpg | [Panthera leo yawn (Kgalagadi, 2012).jpg](https://commons.wikimedia.org/wiki/File:Panthera_leo_yawn_(Kgalagadi,_2012).jpg) | CC BY-SA 3.0 |
 | hercules-vase.jpg | [Attic black-figure Neck amphora MKG 1917.471.jpg](https://commons.wikimedia.org/wiki/File:Attic_black-figure_Neck_amphora_MKG_1917.471.jpg) | CC BY 3.0 de |
 | hercules-bolt.jpg | [Lightning 14.07.2009 20-42-33.JPG](https://commons.wikimedia.org/wiki/File:Lightning_14.07.2009_20-42-33.JPG) | CC BY-SA 3.0 |
+| kind-gorilla.jpg | [A Gorilla Good Morning (63683883).jpeg](https://commons.wikimedia.org/wiki/File:A_Gorilla_Good_Morning_(63683883).jpeg) | CC BY 3.0 |
+| kind-witch.jpg | [Gems from Mother Goose (1899) (14566447439).jpg](https://commons.wikimedia.org/wiki/File:Gems_from_Mother_Goose_(1899)_(14566447439).jpg) | No restrictions |
+| kind-sedan.jpg | [1960 Ford Fairlane 500 Sedan (22058391895).jpg](https://commons.wikimedia.org/wiki/File:1960_Ford_Fairlane_500_Sedan_(22058391895).jpg) | CC BY 2.0 |
+| del-gorilla.jpg | [Keel-billed toucan flying.jpg](https://commons.wikimedia.org/wiki/File:Keel-billed_toucan_flying.jpg) | CC BY 2.0 |
+| del-witch.jpg | [Owl flying.jpg](https://commons.wikimedia.org/wiki/File:Owl_flying.jpg) | CC BY-SA 4.0 |
+| del-sedan.jpg | [Sailors compete in the NASCAR Pit Crew Challenge (3).jpg](https://commons.wikimedia.org/wiki/File:Sailors_compete_in_the_NASCAR_Pit_Crew_Challenge_(3).jpg) | Public domain |
+| gorilla-phone.jpg | [Old Nokia banana.JPG](https://commons.wikimedia.org/wiki/File:Old_Nokia_banana.JPG) | CC BY-SA 3.0 |
+| gorilla-scratch.jpg | [Back scratcher.jpg](https://commons.wikimedia.org/wiki/File:Back_scratcher.jpg) | Copyrighted free use |
+| gorilla-perfume.jpg | [Perfume set from Sovjetunio cca 1965.jpg](https://commons.wikimedia.org/wiki/File:Perfume_set_from_Sovjetunio_cca_1965.jpg) | CC BY-SA 3.0 |
+| gorilla-tree.jpg | [Havaianas 2012 Australia Day Thong Challenge (6763844443).jpg](https://commons.wikimedia.org/wiki/File:Havaianas_2012_Australia_Day_Thong_Challenge_(6763844443).jpg) | CC BY-SA 2.0 |
+| gorilla-controller.jpg | [Nintendo 64 Controller x3 20220228.jpg](https://commons.wikimedia.org/wiki/File:Nintendo_64_Controller_x3_20220228.jpg) | CC BY-SA 4.0 |
+| gorilla-guard.jpg | [Mosquito closeup.jpg](https://commons.wikimedia.org/wiki/File:Mosquito_closeup.jpg) | CC BY-SA 3.0 |
+| witch-broom.jpg | [Ritual Swan Feather Sweeper.jpg](https://commons.wikimedia.org/wiki/File:Ritual_Swan_Feather_Sweeper.jpg) | CC BY-SA 3.0 |
+| witch-spray.jpg | [Statue of frog in Botanical garden of Faculty of Science MU in Brno, Brno-City District.jpg](https://commons.wikimedia.org/wiki/File:Statue_of_frog_in_Botanical_garden_of_Faculty_of_Science_MU_in_Brno,_Brno-City_District.jpg) | CC BY 3.0 |
+| witch-cauldron.jpg | [Gulyas080.jpg](https://commons.wikimedia.org/wiki/File:Gulyas080.jpg) | CC BY-SA 3.0 |
+| witch-collar.jpg | [Black and white cat sitting on lawn.jpg](https://commons.wikimedia.org/wiki/File:Black_and_white_cat_sitting_on_lawn.jpg) | CC BY-SA 4.0 |
+| witch-dryer.jpg | [HITACHI HAIR DRYER HD-1650.jpg](https://commons.wikimedia.org/wiki/File:HITACHI_HAIR_DRYER_HD-1650.jpg) | CC BY-SA 4.0 |
+| witch-router.jpg | [TP-Link WR841ND WiFi router transparent.png](https://commons.wikimedia.org/wiki/File:TP-Link_WR841ND_WiFi_router_transparent.png) | CC BY 4.0 |
+| sedan-blinker.jpg | [Münster, Beresa, Mercedes-Benz C-Klasse Cabrio -- 2018 -- 1757.jpg](https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Beresa,_Mercedes-Benz_C-Klasse_Cabrio_--_2018_--_1757.jpg) | CC BY-SA 4.0 |
+| sedan-exhaust.jpg | [Flickr - ronsaunders47 - VAUXHALL VICTOR.F SERIES. 1957-61.UK.jpg](https://commons.wikimedia.org/wiki/File:Flickr_-_ronsaunders47_-_VAUXHALL_VICTOR.F_SERIES._1957-61.UK.jpg) | CC BY-SA 2.0 |
+| sedan-horn.jpg | [Caterham Roadsport building - 028 - Horns - Flickr - exfordy.jpg](https://commons.wikimedia.org/wiki/File:Caterham_Roadsport_building_-_028_-_Horns_-_Flickr_-_exfordy.jpg) | CC BY 2.0 |
+| sedan-parking.jpg | [Parked cars - geograph.org.uk - 782301.jpg](https://commons.wikimedia.org/wiki/File:Parked_cars_-_geograph.org.uk_-_782301.jpg) | CC BY-SA 2.0 |
+| sedan-cup.jpg | [Coffee and three chocolate bars aboard a Swedish train.jpg](https://commons.wikimedia.org/wiki/File:Coffee_and_three_chocolate_bars_aboard_a_Swedish_train.jpg) | CC BY-SA 3.0 |
+| sedan-speaker.jpg | [Ferrari 500 (Motor, 2480 cm³), Bj. 1954.jpg](https://commons.wikimedia.org/wiki/File:Ferrari_500_(Motor,_2480_cm%C2%B3),_Bj._1954.jpg) | CC BY-SA 2.0 de |
