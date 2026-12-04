@@ -128,7 +128,8 @@ async function turn() {
     if (paused) return;
     const voice = await speak(line);
     console.log(`[say] ${line}${action ? `  [${action}]` : ''}`);
-    win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
+    // `action` rides along so the renderer can play a matching NudgeBot body state.
+    win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime, action });
     await waitForAudio();
     if (action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
       lastAction = Date.now();

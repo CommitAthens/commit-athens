@@ -1,0 +1,445 @@
+
+    /* =====================================================================
+       NUDGEBOT HYPER-BOUNCY & CLUMSY ANIMATION KEYFRAMES + 5 PERSONALITIES
+       ===================================================================== */
+
+    :root {
+      --annoyance-speed: 1; /* Multiplied dynamically from Clumsiness/Bounce Level 1..10 */
+      --clumsy-tilt: 1;     /* Scales crooked angles, hop heights & wobble intensity */
+      --spring-bounce: cubic-bezier(0.34, 1.85, 0.64, 1);
+      --persona-accent: #F59E0B;
+    }
+
+    /* 1. Bouncy Loco-Spring Idle: rubbery double-hop with squash-and-stretch & off-balance wobble */
+    @keyframes nudge-clumsy-idle {
+      0% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      }
+      10% {
+        /* Anticipation squash before hop */
+        transform: translate(-2px, 5px) rotate(calc(-5deg * var(--clumsy-tilt))) scale(1.16, 0.82);
+      }
+      26% {
+        /* Primary pogo hop peak */
+        transform: translate(-8px, calc(-28px * var(--clumsy-tilt))) rotate(calc(-10deg * var(--clumsy-tilt))) scale(0.86, 1.18);
+      }
+      40% {
+        /* Impact squash on landing */
+        transform: translate(2px, 6px) rotate(calc(6deg * var(--clumsy-tilt))) scale(1.20, 0.78);
+      }
+      54% {
+        /* Elastic double-rebound hop */
+        transform: translate(10px, calc(-17px * var(--clumsy-tilt))) rotate(calc(13deg * var(--clumsy-tilt))) scale(0.90, 1.13);
+      }
+      67% {
+        /* Second squishy landing */
+        transform: translate(6px, 4px) rotate(calc(8deg * var(--clumsy-tilt))) scale(1.12, 0.86);
+      }
+      80% {
+        /* Mini goofy micro-hop */
+        transform: translate(-4px, calc(-8px * var(--clumsy-tilt))) rotate(calc(-6deg * var(--clumsy-tilt))) scale(0.95, 1.06);
+      }
+      90% {
+        transform: translate(1px, 2px) rotate(calc(2deg * var(--clumsy-tilt))) scale(1.05, 0.95);
+      }
+      100% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      }
+    }
+
+    /* 1B. Hyper Bounce State: relentless rubber-ball pogo jumping with violent squash & stretch */
+    @keyframes nudge-hyper-bounce {
+      0%, 100% {
+        transform: translate(0px, 6px) rotate(0deg) scale(1.26, 0.72);
+      }
+      14% {
+        /* Launch stretch */
+        transform: translate(-6px, -22px) rotate(-8deg) scale(0.82, 1.24);
+      }
+      30% {
+        /* High altitude apex */
+        transform: translate(-10px, calc(-46px * var(--clumsy-tilt))) rotate(-14deg) scale(0.88, 1.16);
+      }
+      46% {
+        /* Slam down squash */
+        transform: translate(4px, 8px) rotate(9deg) scale(1.30, 0.68);
+      }
+      62% {
+        /* Second high pogo rebound */
+        transform: translate(11px, calc(-34px * var(--clumsy-tilt))) rotate(15deg) scale(0.84, 1.20);
+      }
+      78% {
+        /* Secondary impact squash */
+        transform: translate(-3px, 5px) rotate(-6deg) scale(1.22, 0.76);
+      }
+      89% {
+        /* Quick bunny hop */
+        transform: translate(2px, -12px) rotate(4deg) scale(0.92, 1.10);
+      }
+    }
+
+    /* Antenna spring whip that boings violently with every bounce */
+    @keyframes antenna-boing-whip {
+      0%, 100% { transform: rotate(-16deg) scaleY(0.88); }
+      25% { transform: rotate(24deg) scaleY(1.16); }
+      48% { transform: rotate(-28deg) scaleY(0.82); }
+      72% { transform: rotate(20deg) scaleY(1.12); }
+      88% { transform: rotate(-10deg) scaleY(0.94); }
+    }
+
+    /* 2. Tripping / Bonk state: slips, slams 46deg, and ricochets 3 times like a rubber ball! */
+    @keyframes nudge-tripping-bonk {
+      0%, 100% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      }
+      12% {
+        transform: translate(-14px, -18px) rotate(-16deg) scale(0.88, 1.14);
+      }
+      26% {
+        /* First floor slam + extreme pancake squish */
+        transform: translate(24px, 18px) rotate(46deg) scale(1.32, 0.66);
+      }
+      39% {
+        /* First rubbery ricochet bounce */
+        transform: translate(16px, -24px) rotate(26deg) scale(0.84, 1.20);
+      }
+      51% {
+        /* Second floor bonk squish */
+        transform: translate(8px, 12px) rotate(18deg) scale(1.22, 0.76);
+      }
+      64% {
+        /* Second smaller ricochet hop */
+        transform: translate(-8px, -16px) rotate(-14deg) scale(0.90, 1.12);
+      }
+      76% {
+        /* Third quick rebound */
+        transform: translate(-10px, 6px) rotate(-10deg) scale(1.14, 0.85);
+      }
+      88% {
+        transform: translate(4px, -6px) rotate(6deg) scale(0.95, 1.06);
+      }
+    }
+
+    /* 3. Over-Eager / Knocking Things Over: lunges forward, crashes into bubble, and springs back */
+    @keyframes nudge-knock-over {
+      0%, 100% {
+        transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
+      }
+      18% {
+        /* Coils backward like a spring */
+        transform: translate(16px, 6px) rotate(16deg) scale(1.18, 0.80);
+      }
+      36% {
+        /* Lunges left into speech bubble! */
+        transform: translate(-38px, -18px) rotate(-28deg) scale(0.82, 1.22);
+      }
+      46% {
+        /* Squashes sideways against the speech bubble */
+        transform: translate(-30px, 4px) rotate(-22deg) scale(1.26, 0.74);
+      }
+      60% {
+        /* Elastic rebound bounce backward */
+        transform: translate(14px, -20px) rotate(16deg) scale(0.88, 1.15);
+      }
+      74% {
+        transform: translate(-12px, 5px) rotate(-10deg) scale(1.12, 0.88);
+      }
+      88% {
+        transform: translate(4px, -6px) rotate(5deg) scale(0.96, 1.05);
+      }
+    }
+
+    /* 4. Thinking / Buffering (Dropped Gears): jerky vertical micro-bounces & uneven stalls */
+    @keyframes nudge-dropped-gears {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+      14% { transform: translateY(-16px) rotate(-14deg) scale(0.88, 1.14); }
+      24% { transform: translateY(6px) rotate(-10deg) scale(1.18, 0.80); }
+      38% { transform: translateY(-12px) rotate(19deg) scale(0.90, 1.12); }
+      48% { transform: translateY(7px) rotate(14deg) scale(1.20, 0.78); }
+      64% { transform: translateY(-22px) rotate(-22deg) scale(0.85, 1.18); }
+      76% { transform: translateY(8px) rotate(-6deg) scale(1.22, 0.76); }
+      88% { transform: translateY(-8px) rotate(6deg) scale(0.94, 1.07); }
+    }
+
+    /* Stuttering uneven antenna spin for Dropped Gears */
+    @keyframes antenna-stutter {
+      0% { transform: rotate(0deg); }
+      20% { transform: rotate(65deg); }
+      32% { transform: rotate(40deg); }
+      55% { transform: rotate(210deg); }
+      68% { transform: rotate(195deg); }
+      85% { transform: rotate(375deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 5. Flinch / Spin-out when poked directly: super-high trampoline launch + double landing bounce */
+    @keyframes nudge-flinch-spinout {
+      0% { transform: translate(0, 6px) rotate(0deg) scale(1.26, 0.72); }
+      22% { transform: translate(14px, -48px) rotate(-160deg) scale(0.80, 1.26); }
+      48% { transform: translate(-16px, -18px) rotate(220deg) scale(0.88, 1.16); }
+      66% { transform: translate(8px, 10px) rotate(350deg) scale(1.28, 0.70); }
+      80% { transform: translate(-4px, -16px) rotate(368deg) scale(0.90, 1.12); }
+      91% { transform: translate(2px, 4px) rotate(358deg) scale(1.10, 0.89); }
+      100% { transform: translate(0, 0) rotate(360deg) scale(1, 1); }
+    }
+
+    /* Juicy elastic boing when speech bubble gets knocked or receives heavy words */
+    @keyframes bubble-heavy-thud {
+      0% { transform: translate(0, 0) rotate(var(--bubble-angle, 0deg)) scale(1, 1); }
+      24% { transform: translate(-10px, 8px) rotate(calc(var(--bubble-angle, 0deg) + 4.5deg)) scale(1.06, 0.90); }
+      52% { transform: translate(6px, -6px) rotate(calc(var(--bubble-angle, 0deg) - 3deg)) scale(0.96, 1.05); }
+      76% { transform: translate(-3px, 3px) rotate(calc(var(--bubble-angle, 0deg) + 1.5deg)) scale(1.02, 0.98); }
+      100% { transform: translate(0, 0) rotate(var(--bubble-angle, 0deg)) scale(1, 1); }
+    }
+
+    @keyframes bubble-pop-in {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) rotate(-7deg) scale(0.76);
+      }
+      55% {
+        opacity: 1;
+        transform: translateY(-9px) rotate(4deg) scale(1.07, 0.94);
+      }
+      78% {
+        opacity: 1;
+        transform: translateY(3px) rotate(-2deg) scale(0.98, 1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--bubble-angle, 0deg)) scale(1, 1);
+      }
+    }
+
+    /* Juicy rubbery button/chip spring squish on click */
+    @keyframes ui-jelly-boing {
+      0% { transform: scale(1, 1); }
+      25% { transform: scale(1.16, 0.82); }
+      52% { transform: scale(0.90, 1.12); }
+      76% { transform: scale(1.05, 0.95); }
+      100% { transform: scale(1, 1); }
+    }
+
+    /* Cartoon bonk spark/dust burst */
+    @keyframes bonk-particle-pop {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.4) rotate(0deg);
+      }
+      60% {
+        opacity: 1;
+        transform: translate(var(--tx), var(--ty)) scale(1.22) rotate(140deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--tx) * 1.4), calc(var(--ty) * 1.4)) scale(0.5) rotate(220deg);
+      }
+    }
+
+    /* =====================================================================
+       PERSONALITY-SPECIFIC CHOREOGRAPHY KEYFRAMES
+       ===================================================================== */
+
+    /* P1: OVER-CAFFEINATED INTERN (Manic rapid-fire micro-hops & jittery espresso vibrations) */
+    @keyframes persona-caffeinated-bounce {
+      0%, 100% { transform: translate(-2px, 4px) rotate(-4deg) scale(1.18, 0.80); }
+      12% { transform: translate(3px, -24px) rotate(6deg) scale(0.84, 1.20); }
+      24% { transform: translate(-4px, 3px) rotate(-5deg) scale(1.16, 0.82); }
+      36% { transform: translate(2px, -32px) rotate(8deg) scale(0.82, 1.24); }
+      48% { transform: translate(-3px, 5px) rotate(-7deg) scale(1.22, 0.76); }
+      60% { transform: translate(4px, -18px) rotate(5deg) scale(0.88, 1.15); }
+      72% { transform: translate(-2px, 2px) rotate(-3deg) scale(1.12, 0.88); }
+      84% { transform: translate(3px, -28px) rotate(7deg) scale(0.85, 1.18); }
+    }
+
+    @keyframes antenna-caffeinated-whir {
+      0% { transform: rotate(0deg) scaleY(1.1); }
+      50% { transform: rotate(180deg) scaleY(0.85); }
+      100% { transform: rotate(360deg) scaleY(1.1); }
+    }
+
+    /* P2: PASSIVE-AGGRESSIVE HR (Slow, heavy double-bounce sighs & smug lean-ins) */
+    @keyframes persona-passive-sigh {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+      18% {
+        /* Dramatic slow inhale upward */
+        transform: translate(-4px, -14px) rotate(-5deg) scale(0.94, 1.08);
+      }
+      34% {
+        /* Heavy condescending sigh squash */
+        transform: translate(2px, 8px) rotate(4deg) scale(1.20, 0.78);
+      }
+      46% {
+        /* Smug little rebound hop */
+        transform: translate(-8px, -10px) rotate(-7deg) scale(0.96, 1.05);
+      }
+      62% {
+        /* Rhythmic judgmental toe-tap bounce 1 */
+        transform: translate(-10px, 3px) rotate(-8deg) scale(1.08, 0.92);
+      }
+      74% {
+        transform: translate(-10px, -6px) rotate(-8deg) scale(0.97, 1.04);
+      }
+      85% {
+        /* Rhythmic judgmental toe-tap bounce 2 */
+        transform: translate(-10px, 3px) rotate(-8deg) scale(1.08, 0.92);
+      }
+    }
+
+    /* P3: CLINGY BESTIE (Eager puppy-dog bouncing + magnetic lunge toward cursor) */
+    @keyframes persona-clingy-puppy {
+      0%, 100% { transform: translate(var(--magnet-x, -10px), calc(4px + var(--magnet-y, 0px))) rotate(-6deg) scale(1.18, 0.80); }
+      20% { transform: translate(calc(var(--magnet-x, -10px) - 8px), calc(-26px + var(--magnet-y, 0px))) rotate(-12deg) scale(0.86, 1.18); }
+      40% { transform: translate(var(--magnet-x, -10px), calc(5px + var(--magnet-y, 0px))) rotate(-4deg) scale(1.20, 0.78); }
+      60% { transform: translate(calc(var(--magnet-x, -10px) - 12px), calc(-22px + var(--magnet-y, 0px))) rotate(-15deg) scale(0.88, 1.15); }
+      80% { transform: translate(var(--magnet-x, -10px), calc(3px + var(--magnet-y, 0px))) rotate(-5deg) scale(1.12, 0.86); }
+    }
+
+    /* P4: CONSPIRACY THEORIST (Paranoid crouched stealth-bounce + sudden startled vertical boings) */
+    @keyframes persona-tinfoil-paranoid {
+      0%, 100% { transform: translate(0, 7px) rotate(-4deg) scale(1.22, 0.76); }
+      18% { transform: translate(-12px, 5px) rotate(-11deg) scale(1.16, 0.82); }
+      34% { transform: translate(12px, 5px) rotate(11deg) scale(1.16, 0.82); }
+      48% {
+        /* SUDDEN STARTLED VERTICAL BOING! */
+        transform: translate(0px, -42px) rotate(0deg) scale(0.80, 1.28);
+      }
+      60% {
+        /* Panicked slam landing */
+        transform: translate(-4px, 10px) rotate(-8deg) scale(1.30, 0.68);
+      }
+      74% {
+        /* Aftershock startled hop */
+        transform: translate(5px, -18px) rotate(9deg) scale(0.90, 1.12);
+      }
+      88% { transform: translate(0px, 6px) rotate(2deg) scale(1.15, 0.84); }
+    }
+
+    @keyframes antenna-radar-twitch {
+      0%, 100% { transform: rotate(-28deg); }
+      25% { transform: rotate(32deg); }
+      40% { transform: rotate(28deg); }
+      65% { transform: rotate(-34deg); }
+      85% { transform: rotate(18deg); }
+    }
+
+    /* P5: BACKSEAT CODER ("Um, actually" smug chin-tilt bounces & keyboard-smash head-bobs) */
+    @keyframes persona-backseat-dev {
+      0%, 100% { transform: translate(0, 4px) rotate(4deg) scale(1.14, 0.84); }
+      18% {
+        /* Smug "Um, actually" chin-tilt upward hop */
+        transform: translate(-6px, -22px) rotate(14deg) scale(0.88, 1.15);
+      }
+      34% {
+        transform: translate(-4px, 5px) rotate(8deg) scale(1.16, 0.82);
+      }
+      50% {
+        /* Fast pedantic keyboard-smashing bob 1 */
+        transform: translate(-14px, -10px) rotate(-14deg) scale(0.94, 1.08);
+      }
+      60% {
+        transform: translate(-14px, 4px) rotate(-10deg) scale(1.12, 0.88);
+      }
+      70% {
+        /* Fast pedantic keyboard-smashing bob 2 */
+        transform: translate(-14px, -10px) rotate(-14deg) scale(0.94, 1.08);
+      }
+      82% {
+        transform: translate(-6px, 4px) rotate(6deg) scale(1.14, 0.85);
+      }
+    }
+
+    .nudge-bot-wrapper {
+      transform-origin: center bottom;
+      transition: filter 0.25s ease;
+    }
+
+    .nudge-bot-wrapper #botAntennaGroup {
+      transform-origin: 70px 24px;
+      animation: antenna-boing-whip calc(0.95s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+
+    /* Personality-driven baseline animations */
+    .persona-caffeinated .state-hyper,
+    .persona-caffeinated .state-idle {
+      animation: persona-caffeinated-bounce calc(0.78s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+    .persona-caffeinated #botAntennaGroup {
+      animation: antenna-caffeinated-whir calc(0.45s / var(--annoyance-speed)) infinite linear;
+    }
+
+    .persona-passive .state-hyper,
+    .persona-passive .state-idle {
+      animation: persona-passive-sigh calc(2.4s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+
+    .persona-clingy .state-hyper,
+    .persona-clingy .state-idle {
+      animation: persona-clingy-puppy calc(1.15s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+
+    .persona-tinfoil .state-hyper,
+    .persona-tinfoil .state-idle {
+      animation: persona-tinfoil-paranoid calc(1.65s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+    .persona-tinfoil #botAntennaGroup {
+      animation: antenna-radar-twitch calc(0.85s / var(--annoyance-speed)) infinite steps(3, end);
+    }
+
+    .persona-backseat .state-hyper,
+    .persona-backseat .state-idle {
+      animation: persona-backseat-dev calc(1.45s / var(--annoyance-speed)) infinite ease-in-out;
+    }
+
+    /* Override states when user explicitly triggers Tripping, Knocking UI, Gears, or Flinch */
+    .state-tripping {
+      animation: nudge-tripping-bonk calc(1.55s / var(--annoyance-speed)) infinite ease-in-out !important;
+    }
+
+    .state-knockover {
+      animation: nudge-knock-over calc(1.35s / var(--annoyance-speed)) infinite ease-in-out !important;
+    }
+
+    .state-gears {
+      animation: nudge-dropped-gears calc(1.25s / var(--annoyance-speed)) infinite ease-in-out !important;
+    }
+
+    .state-gears #botAntennaGroup {
+      transform-origin: 70px 24px;
+      animation: antenna-stutter 0.9s infinite linear !important;
+    }
+
+    .state-flinch {
+      animation: nudge-flinch-spinout 0.85s cubic-bezier(0.34, 1.65, 0.64, 1) 1 !important;
+    }
+
+    .jelly-boing {
+      animation: ui-jelly-boing 0.42s cubic-bezier(0.34, 1.75, 0.64, 1);
+    }
+
+    .speech-bubble-card {
+      transform-origin: bottom right;
+      transform: rotate(var(--bubble-angle, 0deg));
+      transition: transform 0.55s cubic-bezier(0.34, 1.85, 0.64, 1), border-color 0.25s ease;
+    }
+
+    .speech-bubble-anim {
+      animation: bubble-pop-in 0.46s cubic-bezier(0.34, 1.75, 0.64, 1) forwards;
+    }
+
+    .bubble-thud {
+      animation: bubble-heavy-thud 0.38s cubic-bezier(0.34, 1.75, 0.64, 1);
+    }
+
+    .bonk-particle {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      animation: bonk-particle-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    
+/* Scoped: the app also uses .hidden on the speech bubble (opacity fade). */
+#botStageAnchor .hidden{display:none}
+#nudgeBotCharacter{width:128px;height:144px}
+#nudgeBotCharacter svg{width:100%;height:100%;overflow:visible}

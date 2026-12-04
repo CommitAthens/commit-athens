@@ -3,12 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file: data:; style-src 'self' 'unsafe-inline'" />
+    <!-- NudgeBot keyframes are reused as body states on the green blob. -->
+    <link rel="stylesheet" href="nudgebot.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div id="bubble" class="hidden"></div>
     <div id="help" class="hidden"><button data-a="yes">Yes, please</button><button data-a="no">No thanks</button></div>
-    <div id="character" class="idle">
+    <div id="character" class="idle nb-idle">
       <img id="sprite" alt="" />
       <div id="blob">
         <div class="eye left"><div class="pupil"></div><div class="lid"></div></div>

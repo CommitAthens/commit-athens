@@ -1,4 +1,6 @@
 // Renderer: shows the character, plays fillers and roasts.
+// The green CSS blob is the look; NudgeBot keyframes drive its body states.
+// Priority: real sprite PNG -> animated green blob.
 
 const character = document.getElementById('character');
 const sprite = document.getElementById('sprite');
@@ -8,16 +10,44 @@ let sprites = {};
 let fillers = [];
 let current = null;
 let bubbleTimer = null;
+let actionTimer = null;
+let pendingAction = null;
 
-function setState(state) {
+const BODY_STATES = ['idle', 'hyper', 'tripping', 'knockover', 'gears', 'flinch'];
+function setBodyState(state) {
+  for (const s of BODY_STATES) character.classList.remove(`nb-${s}`);
+  character.classList.add(`nb-${state}`);
+}
+setBodyState('idle');
+
+function setAppState(state) {
   character.classList.remove('idle', 'talking', 'smug');
   character.classList.add(state);
-  // Real art if it exists (idle.png / talking.png / smug.png), placeholder blob otherwise.
   const src = sprites[state] || sprites.idle;
   if (src) {
     sprite.src = src;
     character.classList.add('has-sprite');
+  } else {
+    character.classList.remove('has-sprite');
   }
+}
+
+// Actions are owned by the shell; the brain's `action` name rides along in the
+// `say` IPC payload. Each maps to a NudgeBot body state, then returns to idle.
+const ACTION_STATES = {
+  drag_cursor: 'tripping',
+  shake_cursor: 'flinch',
+  scroll: 'gears',
+  block_view: 'knockover',
+  type_and_delete: 'hyper',
+  helpful_search: 'hyper',
+};
+function playAction(action) {
+  const state = ACTION_STATES[action];
+  if (!state || character.classList.contains('has-sprite')) return;
+  clearTimeout(actionTimer);
+  setBodyState(state);
+  actionTimer = setTimeout(() => setBodyState('idle'), 1800);
 }
 
 function play(src, onEnd) {
@@ -35,29 +65,38 @@ window.nuisance.on('assets', (a) => {
   }
   fillers = a.fillers.map((f) => `file://${f}`);
   SFX.enabled = a.sfx;
-  setState('idle');
+  setAppState('idle');
 });
 
 window.nuisance.on('sfx', (name) => SFX.play(name));
 
 window.nuisance.on('filler', () => {
-  setState('smug');
+  setAppState('smug');
+  // Brief hyper twitch while it "looks" at the screen.
+  if (!character.classList.contains('has-sprite')) setBodyState('hyper');
   if (fillers.length) play(fillers[Math.floor(Math.random() * fillers.length)], () => {});
 });
 
-window.nuisance.on('say', ({ line, audio, mime }) => {
+window.nuisance.on('say', ({ line, audio, mime, action }) => {
   clearTimeout(bubbleTimer);
+  clearTimeout(actionTimer);
   bubble.textContent = '';
   bubble.classList.remove('hidden');
-  setState('talking');
+  setAppState('talking');
+  if (!character.classList.contains('has-sprite')) setBodyState('idle');
+  pendingAction = action || null;
   const finish = () => {
-    setState('smug');
+    setAppState('smug');
     window.nuisance.done();
+    if (pendingAction) {
+      playAction(pendingAction);
+      pendingAction = null;
+    }
     bubbleTimer = setTimeout(function hide() {
       // Keep the question up while the Yes/No buttons are showing.
       if (!document.getElementById('help').classList.contains('hidden')) return void (bubbleTimer = setTimeout(hide, 500));
       bubble.classList.add('hidden');
-      setState('idle');
+      setAppState('idle');
     }, 2500);
   };
   if (audio) {
@@ -87,7 +126,7 @@ window.nuisance.on('paused', (paused) => {
   if (paused && current) {
     current.pause();
     bubble.classList.add('hidden');
-    setState('idle');
+    setAppState('idle');
     window.nuisance.done();
   }
 });
