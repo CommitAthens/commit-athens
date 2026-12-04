@@ -1,5 +1,5 @@
 const UNIVERSITIES = [
-  { id: "hardly", name: "Hardly-Ward University", motto: "Veritas, more or less." },
+  { id: "barvard", name: "Barvard University", motto: "Veritas, more or less." },
   { id: "oxfudge", name: "Oxfudge University", motto: "Old, sticky and prestigious." },
   { id: "cambridge", name: "Cambridge-ish College", motto: "Close enough." },
   { id: "stanfraud", name: "Stanfraud University", motto: "Disrupting attendance since last Tuesday." },
