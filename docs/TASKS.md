@@ -27,6 +27,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | N1 | Review fixes: B6 browser audio formats + all review nits | back | B1–B8 | done |
 | A1 | Item images (generated pastel SVGs) + Polychronis avatar | design | B1 | doing |
 | V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | doing |
+| N2 | B10/B11 review nits | back | B10, B11 | doing |
+| B9a | Demo script + recorder (dry run without keys) | back | B4–B11 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -255,3 +257,23 @@ Build:
 - `app/dev/vision/page.tsx`: a bare developer test page (not linked from the app) with a camera button, a photo-upload input, boxes drawn over each face, and the persona plus `auntScore` printed per face. It is a dev tool for the frontend team, minimal styling.
 
 Checks: 1) `npx next build --webpack` passes and the server bundle does not include mediapipe (dynamic import only); 2) `/dev/vision` serves 200 and the model and wasm files are served from `/models/`; 3) persona mapping goes through `personaFromLandmarks`, no duplicate logic; 4) camera stop function stops all tracks; 5) no network call sends image data anywhere (grep for fetch/XHR in browser.ts).
+
+---
+
+## N2: B10/B11 review nits (paths `app/api/eulogy/`, `app/api/dialogue/`, `lib/ai/dialogue.ts`, `lib/ai/eulogy.ts`, may add `lib/ai/providers.ts`)
+
+1. `/api/eulogy` sets `x-ai-mode` on every response, 400s included.
+2. `/api/eulogy` rejects empty or whitespace-only facts (400).
+3. Move the duplicated Anthropic and ElevenLabs fetch code in `app/api/dialogue/route.ts` into small helpers (reuse `lib/ai/llm.ts` and `lib/ai/elevenlabs.ts` where they fit; a new `lib/ai/providers.ts` is fine). Behaviour unchanged.
+
+Checks: 1) eulogy 400 has `x-ai-mode`; 2) `facts: ["a", " ", "c"]` → 400; 3) dialogue json/audio stub outputs are byte-identical before and after the refactor.
+
+## B9a: Demo script and recorder (paths `data/demo.ts`, `scripts/record-demo.mjs`, `public/cache/` README only)
+
+Build:
+- `data/demo.ts`: `demoSteps`, the 3-minute demo from docs/PLAN.md as data. Each step: `{ id, title, calls: DemoCall[] }`, where `DemoCall` is one API request the demo makes: `{ route: "/api/verdict" | "/api/tts" | "/api/sfx" | "/api/music" | "/api/dialogue" | "/api/eulogy" | "/api/voice-design", body: object }`. Cover: hook greeting (tts of `FIRST_MESSAGE` from `lib/agent/prompt.ts`), face-to-voice (voice-design face + tts "what your face sounds like"), Hatch (grandpa verdict line from `data/hatch.ts` + baby-at-30 tts), Match (aunt line tts + heckled speech json and audio), Dispatch (coffin verdict, soil verdict, soil narration tts, eulogy, send-off music, checkout chime sfx), Respect Mode replay of the coffin verdict and eulogy. Use real item ids from `data/`. Include both `respectMode: false` and `true` where the demo flips it.
+- `scripts/record-demo.mjs`: for every call, POSTs to a running server (`--base http://localhost:3000`) with `AI_MODE=live` on that server, and stores the result where the route's cached mode reads it (match each route's existing `cacheKey` usage exactly: read the route code). Default is `--dry-run`: print each call and the cache path it would write, exit 0. `--record` actually calls. Skips files that already exist unless `--force`. Prints a summary table.
+- `npm` script `"demo:record": "node scripts/record-demo.mjs"` (only that line in package.json).
+- `public/cache/README.md`: how to record (set keys in `.env.local`, `AI_MODE=live npm run build && npm start`, then `npm run demo:record -- --record`), and that cached files are committed so the demo works offline.
+
+Checks: 1) every `itemId` in `demoSteps` exists; 2) `--dry-run` lists every call with a cache path and exits 0; 3) the cache path for each route equals what that route's cached mode reads (show the matching code lines in your summary); 4) `npx next build --webpack` and `npm run lint` pass.
