@@ -1,5 +1,6 @@
 "use client";
 
+import { FaceStage } from "@/components/face/FaceStage";
 import { LifeMap } from "@/components/LifeMap";
 import { Dialogue } from "@/components/Dialogue";
 import { LifeLine } from "@/components/LifeLine";
@@ -38,6 +39,8 @@ export default function Home() {
         tone="gold"
         onDone={() => unlock({ id: "met", title: "Met the concierge", detail: "Said kalimera back." })}
       />
+
+      <FaceStage />
 
       <LifeLine />
     </main>
