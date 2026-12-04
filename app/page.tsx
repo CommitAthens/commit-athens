@@ -60,10 +60,19 @@ export default function Home() {
               <a href="#face" className="btn mt-3">Hear my face</a>
             </div>
           </div>
-          <div id="face" className="rv max-w-[46rem] scroll-mt-24">
+          <p className="eyebrow">Scroll through a life</p>
+        </section>
+
+        {/* FACE TO VOICE: the backend's live scanner, given room of its own */}
+        <section id="face" className="relative grid scroll-mt-24 items-center gap-8 py-16 md:grid-cols-[1fr_1.1fr]">
+          <div>
+            <p className="eyebrow rv">Voice Design</p>
+            <h2 className="rv mt-3 text-[clamp(2.2rem,5vw,3.6rem)]">What does your face sound like?</h2>
+            <p className="lead rv mt-4">Smile at the camera. Polychronis reads your face on this device and designs a voice to match</p>
+          </div>
+          <div className="rv mx-auto w-full max-w-md">
             <FaceStage />
           </div>
-          <p className="eyebrow">Scroll through a life</p>
         </section>
 
         {/* HATCH */}

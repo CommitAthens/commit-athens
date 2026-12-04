@@ -103,10 +103,10 @@ export function LifeWalker() {
   }, [path]);
 
   return (
-    <aside ref={box} aria-hidden="true" className="life-walker">
-      <div className="lw-rail" />
-      <div className="lw-fill" />
-      <div className="lw-walker" id="lw-walker">
+    <nav ref={box} aria-label="Life timeline" className="life-walker">
+      <div className="lw-rail" aria-hidden="true" />
+      <div className="lw-fill" aria-hidden="true" />
+      <div className="lw-walker" id="lw-walker" aria-hidden="true">
         <svg viewBox="-50 -200 100 200">
           <ellipse cx="0" cy="0" rx="26" ry="4.5" fill="rgba(0,0,0,.2)" />
           <g className="lw-bob">
@@ -150,7 +150,7 @@ export function LifeWalker() {
         <div className="lw-age" id="lw-age">newborn</div>
       </div>
 
-      <div className="lw-station" data-for="hatch">
+      <a className="lw-station" data-for="hatch" href="#hatch" aria-label="Jump to the baptism">
         <svg viewBox="0 0 100 100" className="lw-bobA">
           <circle cx="50" cy="56" r="30" fill="#ffd9bf" />
           <path d="M20 48a30 26 0 0 1 60 0z" fill="#8fd0ff" />
@@ -164,8 +164,8 @@ export function LifeWalker() {
           <circle cx="70" cy="68" r="5" fill="#ffb3c7" opacity=".7" />
         </svg>
         <span>Baptism</span>
-      </div>
-      <div className="lw-station" data-for="match">
+      </a>
+      <a className="lw-station" data-for="match" href="#match" aria-label="Jump to the wedding">
         <svg viewBox="0 0 100 100" className="lw-tap">
           <path d="M26 90c0-30 10-44 24-44s24 14 24 44z" fill="#fff" />
           <path d="M50 8c-22 0-30 22-30 44 10-6 20-8 30-8s20 2 30 8c0-22-8-44-30-44z" fill="#f7d6e0" opacity=".9" />
@@ -178,9 +178,9 @@ export function LifeWalker() {
           <circle cx="66" cy="62" r="6" fill="#ff9ec4" />
           <path d="M72 74v14" stroke="#4caf50" strokeWidth="3" />
         </svg>
-        <span>Wedding</span>
-      </div>
-      <div className="lw-station" data-for="dispatch">
+        <span>Waiting…</span>
+      </a>
+      <a className="lw-station" data-for="dispatch" href="#dispatch" aria-label="Jump to the send-off">
         <svg viewBox="0 0 100 100" className="lw-wob">
           <path d="M34 8h32l22 24-14 62H26L12 32z" fill="#b9a6e8" />
           <path d="M34 8h32l22 24H12z" fill="#d9ccf2" />
@@ -192,7 +192,7 @@ export function LifeWalker() {
           <text x="77" y="80" fontSize="9" textAnchor="middle" fill="#2b3a55" fontFamily="sans-serif" fontWeight="800">TBD</text>
         </svg>
         <span>Booked</span>
-      </div>
-    </aside>
+      </a>
+    </nav>
   );
 }
