@@ -75,7 +75,8 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
   const figureVars = { "--hairline-hi": finish.hi, "--hairline-lo": finish.lo } as CSSProperties;
 
   return (
-    <section aria-labelledby="creator-title" className="flex flex-col gap-5">
+    <section aria-labelledby="creator-title" className="grid gap-6 md:grid-cols-2 md:items-start md:gap-10">
+      <div className="flex flex-col gap-5 md:sticky md:top-24">
       <div>
         <h2 id="creator-title" className="text-4xl leading-tight text-ink">
           {respect ? "Choose the casket" : "Build your forever trunk"}
@@ -96,7 +97,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
       </div>
 
       {/* RPG stats */}
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-3">
+      <dl className={`grid grid-cols-2 gap-x-5 gap-y-3 ${respect ? "hidden" : ""}`}>
         {(Object.keys(STAT_NAMES) as (keyof Stats)[]).map((k) => (
           <div key={k}>
             <dt className="hud flex justify-between text-ink-soft">
@@ -113,6 +114,8 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
         ))}
       </dl>
 
+      </div>
+      <div className="flex flex-col gap-5">
       <fieldset>
         <legend className="mb-2 font-display text-xl text-ink">Finish</legend>
         <div className="grid grid-cols-4 gap-3">
@@ -182,25 +185,26 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
           />
           <span className="hud text-ink-soft">opens to {lid}°</span>
         </label>
-        <label className="flex flex-col gap-2">
+        <label className="flex min-w-0 flex-col gap-2">
           <span className="font-display text-xl text-ink">Engraving</span>
           <input
             value={engraving}
             maxLength={22}
             onChange={(e) => setEngraving(e.target.value)}
-            className="chunky rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
+            className="chunky w-full min-w-0 rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
           />
         </label>
       </div>
 
       <div className="chunky flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-paper">
         <span className="flex flex-col leading-tight">
-          <span className="hud text-dispatch">Total</span>
+          <span className="hud text-ink-soft">Total</span>
           <span className="font-display text-2xl tabular-nums">€{price.toLocaleString("en-US")}</span>
         </span>
         <button type="button" onClick={book} className="chunky rounded-full bg-gold px-5 py-3 font-medium text-ink">
           {respect ? "Find a casket" : "Match this trunk"}
         </button>
+      </div>
       </div>
     </section>
   );

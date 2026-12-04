@@ -45,14 +45,17 @@ export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     if (startX.current !== null) setDx(e.clientX - startX.current);
   }
-  function onPointerUp() {
+  function onPointerUp(e: PointerEvent<HTMLDivElement>) {
+    if (startX.current === null) return;
+    const delta = e.clientX - startX.current;
     startX.current = null;
     setDragging(false);
-    const decision = swipeDecision(dx);
+    const decision = swipeDecision(delta);
     if (decision) decide(decision);
     else setDx(0);
   }
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") e.preventDefault();
     if (e.key === "ArrowRight") decide("like");
     if (e.key === "ArrowLeft") decide("pass");
   }

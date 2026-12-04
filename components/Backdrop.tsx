@@ -1,24 +1,41 @@
-/** The attract-mode backdrop: the Polychronion hymn's own word, drifting past in rows behind the app. */
-const ROWS = [
-  { word: "Πολυχρόνιον", dur: 90, dir: 1, size: "text-[9rem]", tone: "text-dispatch" },
-  { word: "Many years", dur: 70, dir: -1, size: "text-[6rem]", tone: "text-match" },
-  { word: "Χρόνια πολλά", dur: 110, dir: 1, size: "text-[11rem]", tone: "text-hatch" },
+/** The night behind the app: two slow pastel glows and a quiet field of stars. */
+const STARS = Array.from({ length: 40 }, (_, k) => ({
+  x: (k * 61) % 100,
+  y: (k * 37 + (k % 7) * 11) % 100,
+  s: k % 9 === 0 ? 2 : 1,
+  d: 3 + (k % 5) * 0.8,
+  delay: (k % 10) * 0.5,
+}));
+
+const AURAS = [
+  { c: "var(--color-dispatch)", x: "-25%", y: "-30%", s: "80vmax", dur: 30 },
+  { c: "var(--color-match)", x: "45%", y: "-20%", s: "60vmax", dur: 36 },
 ];
 
 export function Backdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex flex-col justify-around overflow-hidden opacity-70">
-      {ROWS.map((r, k) => (
-        <div key={k} className="flex whitespace-nowrap">
-          <div
-            className={`flex shrink-0 gap-16 pr-16 font-display leading-none ${r.size} ${r.tone}`}
-            style={{ animation: `${r.dir > 0 ? "drift-l" : "drift-r"} ${r.dur}s linear infinite` }}
-          >
-            {Array.from({ length: 6 }, (_, i) => (
-              <span key={i}>{r.word}</span>
-            ))}
-          </div>
-        </div>
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      {AURAS.map((a, k) => (
+        <span
+          key={k}
+          className="absolute block rounded-full"
+          style={{
+            left: a.x,
+            top: a.y,
+            width: a.s,
+            height: a.s,
+            background: `radial-gradient(circle, ${a.c} 0%, transparent 60%)`,
+            opacity: 0.12,
+            animation: `aurora ${a.dur}s ease-in-out ${-k * 9}s infinite alternate`,
+          }}
+        />
+      ))}
+      {STARS.map((s, k) => (
+        <span
+          key={k}
+          className="absolute block rounded-full bg-cream"
+          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s, opacity: 0.6, animation: `twinkle ${s.d}s ease-in-out ${s.delay}s infinite` }}
+        />
       ))}
     </div>
   );

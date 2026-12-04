@@ -94,10 +94,10 @@ export default function HatchPage() {
   const thanks = result ? babyAt30Lines[round % babyAt30Lines.length].replace(/Grandpa/g, `Pappou ${winner}`) : "";
 
   return (
-    <main className="anim-iris flex flex-1 flex-col gap-6">
-      <section className="chunky rounded-[var(--radius-l)] bg-hatch px-5 pb-6 pt-5">
-        <p className="hud text-ink-soft">{respect ? "Baptism" : "World 1"}</p>
-        <h1 className="mt-1 text-[2.6rem] leading-[1.02] text-ink">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
+    <main className="anim-rise mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6">
+      <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
+        <p className="hud text-ink-soft">Hatch, the baptism</p>
+        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
         <p className="mt-2 text-ink-soft">{respect ? "A gentle family comparison." : "Winner names the baby. Loser gets first dibs on the sweets."}</p>
       </section>
 
@@ -192,7 +192,7 @@ function Fighter({ name, score, won, side, disabled, onPhoto }: {
             style={{ transform: `scaleX(${score ?? 0})`, transition: "transform 900ms var(--ease-pop)" }}
           />
         </div>
-        {won && (
+        {won && !respect && (
           <p className="mt-1 font-display text-lg text-ink" style={{ animation: "stamp-in 500ms var(--ease-pop) 400ms both" }}>
             {respect ? "Closest resemblance" : "Wins the name"}
           </p>

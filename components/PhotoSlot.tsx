@@ -18,7 +18,7 @@ export function PhotoSlot({ label, fill, size = "sm", disabled, onPhoto }: Props
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   return (
-    <label htmlFor={id} className="group flex cursor-pointer flex-col items-center gap-2">
+    <label htmlFor={id} className="group flex cursor-pointer flex-col items-center gap-2 rounded-[var(--radius-l)] focus-within:outline focus-within:outline-[2.5px] focus-within:outline-offset-[3px] focus-within:outline-dispatch-deep">
       <span
         className={`chunky relative grid place-items-center overflow-hidden rounded-[var(--radius-l)] ${fill} ${size === "lg" ? "h-36 w-36" : "h-28 w-28"}`}
       >

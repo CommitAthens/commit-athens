@@ -4,30 +4,37 @@
 /* waive 80: the trunk is a hairline figure the user asked for by name */
 @import "tailwindcss";
 
+/* Night: the grand hotel after midnight. The ground is deep aubergine (never black); the locked pastels
+   are the lights. "paper" is the ground, "white" the raised surface, "ink" the text, so every component flips. */
 :root {
-  --color-paper: oklch(0.985 0.012 75);
-  --color-paper-deep: oklch(0.955 0.02 75);
-  --color-ink: oklch(0.26 0.06 305);
-  --color-ink-soft: oklch(0.44 0.05 305);
-  --color-ink-faint: oklch(0.62 0.035 305);
-  --color-hatch: oklch(0.89 0.06 240);
-  --color-hatch-deep: oklch(0.52 0.13 245);
-  --color-match: oklch(0.9 0.045 355);
-  --color-match-deep: oklch(0.55 0.14 0);
-  --color-dispatch: oklch(0.86 0.055 295);
-  --color-dispatch-deep: oklch(0.47 0.13 295);
-  --color-gold: oklch(0.83 0.13 85);
+  --color-cream: #FFF9F2;
+  --color-night: oklch(0.17 0.045 300);
+  --color-paper: oklch(0.17 0.045 300);
+  --color-paper-deep: oklch(0.23 0.06 300);
+  --color-ink: #FFF9F2;
+  --color-ink-soft: oklch(0.84 0.04 300);
+  --color-ink-faint: oklch(0.64 0.06 300);
+  --color-hatch: #BFE3FF;
+  --color-hatch-deep: oklch(0.5 0.13 245);
+  --color-match: #F7D6E0;
+  --color-match-deep: oklch(0.55 0.15 0);
+  --color-dispatch: #D9CCF2;
+  --color-dispatch-deep: oklch(0.48 0.14 295);
+  --color-gold: oklch(0.88 0.07 85);
   --color-gold-deep: oklch(0.58 0.12 70);
-  --color-white: oklch(0.995 0.006 75);
-  --color-shadow: oklch(0.26 0.06 305 / 0.16);
+  --color-white: oklch(0.24 0.06 300);
+  --color-edge: oklch(0.34 0.06 300);
+  --color-shadow: oklch(0.1 0.04 300);
+  --color-glow: oklch(0.86 0.055 295 / 0.35);
 
   --font-display: var(--font-gloock), ui-serif, serif;
   --font-body: var(--font-hanken), ui-sans-serif, sans-serif;
-  --font-hud: var(--font-pixel), ui-monospace, monospace;
+  --font-hud: var(--font-body);
+  --font-gothic: var(--font-blackletter), var(--font-gloock), serif;
 
-  --radius-s: 0.75rem;
-  --radius-m: 1.25rem;
-  --radius-l: 2rem;
+  --radius-s: 0.5rem;
+  --radius-m: 0.875rem;
+  --radius-l: 1.25rem;
   --dur-micro: 140ms;
   --dur-short: 260ms;
   --dur-long: 700ms;
@@ -45,7 +52,9 @@
 
 @theme inline {
   --color-paper: var(--color-paper);
-  --color-cream: var(--color-paper);
+  --color-cream: var(--color-cream);
+  --color-night: var(--color-night);
+  --color-edge: var(--color-edge);
   --color-paper-deep: var(--color-paper-deep);
   --color-ink: var(--color-ink);
   --color-ink-soft: var(--color-ink-soft);
@@ -91,36 +100,94 @@ h3,
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--color-dispatch-deep);
+  outline: 2.5px solid var(--color-gold);
   outline-offset: 3px;
   transition: none;
 }
 
-/* ---------- the game layer: one shadow recipe, one press ---------- */
+/* A pastel light is a lit surface: text and edges on it switch to night ink. */
+.bg-hatch,
+.bg-match,
+.bg-dispatch,
+.bg-gold,
+.bg-ink {
+  --color-ink: var(--color-night);
+  --color-ink-soft: oklch(0.32 0.07 300);
+  --color-ink-faint: oklch(0.45 0.06 300);
+  --color-paper: var(--color-cream);
+  --color-edge: var(--color-night);
+  --hairline-plate: var(--color-cream);
+  --hairline-edge: oklch(0.32 0.07 300);
+  --hairline-mid: oklch(0.55 0.05 300);
+}
+/* "bg-ink" is the inverted chip: a cream light with night text ("text-paper" inside it) */
+.bg-ink {
+  background-color: var(--color-cream);
+  --color-paper: var(--color-night);
+}
+
+/* ---------- the game layer: one shadow recipe, one press, a glow when lit ---------- */
 .chunky {
-  border: 2px solid var(--color-ink);
-  box-shadow: 0 5px 0 var(--color-ink);
-  transition: transform var(--dur-micro) var(--ease-lift), box-shadow var(--dur-micro) var(--ease-lift);
+  border: 1px solid var(--color-edge);
+  box-shadow: 0 18px 40px -24px var(--color-shadow), inset 0 1px 0 oklch(1 0 0 / 0.06);
+  transition: transform var(--dur-micro) var(--ease-lift), box-shadow var(--dur-short) var(--ease-lift), border-color var(--dur-short) var(--ease-lift);
 }
 .chunky:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 7px 0 var(--color-ink);
+  border-color: var(--color-ink-faint);
+  box-shadow: 0 18px 40px -24px var(--color-shadow), 0 0 32px -6px var(--color-glow), inset 0 1px 0 oklch(1 0 0 / 0.06);
 }
 .chunky:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--color-ink);
+  transform: scale(0.985);
 }
 .chunky[aria-disabled="true"],
 .chunky:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   transform: none;
-  box-shadow: 0 5px 0 var(--color-ink);
   cursor: not-allowed;
+}
+.bg-hatch.chunky { --color-glow: oklch(0.89 0.06 240 / 0.45); }
+.bg-match.chunky { --color-glow: oklch(0.9 0.045 355 / 0.45); }
+.bg-gold.chunky { --color-glow: oklch(0.84 0.13 85 / 0.5); }
+
+/* headlines lit like a marquee: champagne into gold, with a slow sheen */
+.shine {
+  background: linear-gradient(100deg, var(--color-cream) 0%, var(--color-dispatch) 40%, var(--color-match) 60%, var(--color-cream) 85%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 8s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* a holographic pass: a band of light sweeps across */
+.holo {
+  position: relative;
+  overflow: hidden;
+}
+.holo::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.35), transparent);
+  transform: translateX(-120%);
+  animation: shimmer 4.5s var(--ease-lift) infinite;
+  pointer-events: none;
 }
 
 .hud {
-  font-family: var(--font-hud);
-  font-size: 0.875rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.wordmark {
+  font-family: var(--font-gothic);
+  font-weight: 400;
   letter-spacing: 0;
 }
 
@@ -183,6 +250,19 @@ h3,
 @keyframes stamp-in {
   0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
   100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(8vw, -6vh, 0) scale(1.25); }
+}
+@keyframes snow {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(var(--drift, 0), 105vh, 0); opacity: 0.2; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 @keyframes march {
   to { stroke-dashoffset: -40; }
