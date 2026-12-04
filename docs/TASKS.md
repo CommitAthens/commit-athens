@@ -29,9 +29,9 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | review |
 | N2 | B10/B11 review nits | back | B10, B11 | done |
 | B9a | Demo script + recorder (dry run without keys) | back | B4–B11 | done |
-| I1 | Integration: Polychronis panel + ElevenLabs voice agent + shared voice | integ | all B | doing |
-| I2 | Integration: Dispatch flow on real data, verdicts, eulogy, clone, send-off | integ | all B | doing |
-| I3 | Integration: Face-to-Voice, Aunt Detector, best man speech, Hatch | integ | all B, V1 | doing |
+| I1 | Integration: Polychronis panel + ElevenLabs voice agent + shared voice | integ | all B | review |
+| I2 | Integration: Dispatch flow on real data, verdicts, eulogy, clone, send-off | integ | all B | review |
+| I3 | Integration: Face-to-Voice, Aunt Detector, best man speech, Hatch | integ | all B, V1 | review |
 | V2 | Vision fixes from browser test: elegance 0, double model load, SVG upload | vision | V1 | doing |
 | D2 | `/demo` stage autopilot page: one button per demo step | integ | B9a | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
