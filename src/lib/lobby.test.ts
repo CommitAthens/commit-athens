@@ -96,7 +96,12 @@ describe.each(stores)("with the %s store", (_kind, makeStore) => {
 
     it("lets a player from a finished game host or join a new room", async () => {
       const { code, host } = await roomWith(["Ana", "Bo", "Cy"]);
-      await updateRoom(store, code, (r) => ({ ...r, phase: "done" }));
+      // Mid-reveal, the game still holds its players.
+      await updateRoom(store, code, (r) => ({ ...r, phase: "done", revealIndex: 1 }));
+      expect((await activeSession(store, host.token))?.room.code).toBe(code);
+      await expectError(createRoom(store, "Ana", host.token), "already_in_room");
+      // On the final scores it's finished.
+      await updateRoom(store, code, (r) => ({ ...r, revealIndex: r.players.length }));
       expect(await activeSession(store, host.token)).toBeNull();
       expect((await currentSession(store, host.token))?.room.code).toBe(code); // results stay reachable
 

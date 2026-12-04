@@ -381,6 +381,12 @@ input:focus {
 .gift-chip .gift-note {
   flex-basis: 100%;
 }
+.gift-list li {
+  flex-wrap: wrap;
+}
+.gift-list .name {
+  flex: none;
+}
 .gift-list .gift,
 .gift-list .gift-missing {
   margin-left: auto;
@@ -504,3 +510,113 @@ input:focus {
 .results tfoot td.winner {
   color: var(--green);
 }
+
+.tag.guess {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+/* Reveal */
+.reveal-in {
+  animation: reveal-in 0.35s ease-out;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-in {
+    animation: none;
+  }
+}
+.reveal-controls {
+  display: flex;
+  gap: 10px;
+}
+.reveal-controls .btn:first-child {
+  flex: 0 0 35%;
+}
+.verdict {
+  flex: none;
+}
+
+/* Phase 2: players on the left, available gifts on the right (stacked above on phones) */
+.give-layout {
+  display: grid;
+  gap: 14px;
+}
+.assign li {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.assign .name {
+  flex: none;
+}
+.pool-list li {
+  flex-wrap: wrap;
+}
+.slot {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1;
+}
+.slot-emoji {
+  font-size: 2rem;
+}
+.slot-n {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pool-list li.sent {
+  opacity: 0.55;
+}
+.pool-status {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--green);
+  font-weight: 600;
+}
+.pool-list li.sent .pool-status {
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (min-width: 820px) {
+  /* Break out of the narrow page column to make room for the side panel. */
+  .give-layout {
+    width: min(900px, calc(100vw - 32px));
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+  .give-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pool-panel {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 16px;
+  }
+}
+.send-to {
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  min-width: 9rem;
+  max-width: 100%;
+}
+.send-to:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+

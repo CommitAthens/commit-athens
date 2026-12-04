@@ -28,6 +28,8 @@ export const SESSION_COOKIE = "sb_session";
 export const WISH_MAX = 20;
 /** Stored for a player whose wish is still empty when Phase 1 ends (PRD FR17). */
 export const NO_WISH_TEXT = "🤐 (no wish)";
+/** How a "no wish" shows in the Phase 2 gift pool, next to its 🤐 emoji. */
+export const NO_WISH_LABEL = "no wish";
 
 /** Timer choices the host can pick in the lobby (seconds per phase). */
 export const TIMER_OPTIONS_SECONDS = [60, 120, 180, 300];
@@ -39,8 +41,6 @@ export const TIMER_DEFAULT_ON = true;
 export const SUBMIT_GRACE_MS = 1_500;
 /* ---- Gift → emoji matcher (src/lib/gift-emoji). Change behavior here, not in the UI. ---- */
 
-/** Max length of a typed gift. Same rule as wishes (D9), counted in graphemes. */
-export const GIFT_MAX = WISH_MAX;
 /** Returned for empty input, or when nothing at all can be matched. */
 export const GIFT_FALLBACK_EMOJI = "🎁";
 /** Fuzzy similarity (0–1) a match needs to count as confident. Below it, the emoji is a guess. */
@@ -49,5 +49,3 @@ export const GIFT_MATCH_THRESHOLD = 0.75;
 export const GIFT_LOW_CONFIDENCE_MESSAGE = "Interesting choice of a gift, no guarantees";
 /** Set to false to hide the message everywhere (the match is still marked not confident). */
 export const GIFT_SHOW_LOW_CONFIDENCE_MESSAGE = true;
-/** How long typing must pause before the emoji preview updates, so it doesn't flicker per letter. */
-export const GIFT_PREVIEW_DELAY_MS = 250;

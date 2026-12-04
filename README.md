@@ -1,14 +1,14 @@
 # Santa Blind
 
-A party game in the browser. A host opens a room and shares the code. Each player secretly wishes for a gift (Phase 1), then types a gift for every other player, which turns into an emoji (Phase 2). See [docs/PRD.md](docs/PRD.md) for the full product requirements.
+A party game in the browser. A host opens a room and shares the code. Each player secretly wishes for a gift (Phase 1). Every wish becomes an emoji gift in a shared pool, and each player guesses who wished for what by sending each gift to a player (Phase 2). One point per right guess. See [docs/PRD.md](docs/PRD.md) for the full product requirements.
 
 ## Status
 
 - **Done (M1, lobby):** a landing page with just Join or Host; join by code, invite link or QR code (shown in the lobby), live player list with online dots, host starts the game (3+ players), room locks at start, host can remove players or close the room, sessions that survive phone locks, refreshes and reopened tabs.
 - **Done (Phase 1, wish):** host picks a timer in the lobby (off, 1, 2, 3 or 5 minutes; 2 by default); each player privately writes a wish of up to 20 characters; drafts save as you type; Done shows ✅ to everyone; edit until the phase ends; the phase ends when everyone is done, when time runs out, or when the host ends it; drafts count and empty wishes become "🤐 (no wish)"; the timer freezes while the host is away.
-- **Done (Phase 2, give):** each player types a gift (up to 20 characters) for every other player and sees the emoji it becomes as they type, with "Interesting choice of a gift, no guarantees" for weak matches; the server works out the emoji itself; drafts save as you type; a progress count; Done/Edit like wishes; the phase ends when everyone is done, when time runs out, or when the host ends it; missing gifts are picked at random (🎲 auto-picked).
-- **Done (results):** everyone sees the same final page: points per giver (one per gift that matches the recipient's wish: same emoji or same wording, rules in `src/lib/results.ts`) and a table of every gift, rows = who received it with their wish, columns = who gave it. "Start a new game" frees the player for a new room.
-- **Next:** a paced, one-player-at-a-time reveal; play again with the same group.
+- **Done (Phase 2, guess):** every wish becomes a gift in a shared pool (emoji from the gift matcher + the wish text); each player gets a copy without their own wish and gives each other player the gift they think that player wished for, using a menu per player, with an Available gifts list beside them (above them on phones); drafts save as you go; Done/Edit; ends when everyone is done, time runs out, or the host ends it; unplaced gifts are placed at random (🎲, never score).
+- **Done (reveal and scores):** one player at a time (their wish and the gift each player sent them, ✅/❌/🎲); the host taps Next or Back; then the final page: the winner, and a table with a row per player and their wish, a column per player who sent gifts, and everyone's points; the host can Restart (same room and players, back to the lobby).
+- **Next:** sharing results.
 
 ## Run it locally
 
@@ -48,8 +48,8 @@ Creating or joining a room sets an `httpOnly` cookie (`sb_session`) that maps to
 
 - `src/lib/lobby.ts`: room rules (create, join, view, start, leave, remove)
 - `src/lib/phases.ts`: clock-driven phase rules (timer, pause while the host is away, auto-fill)
-- `src/lib/results.ts`: end-of-game results and the scoring rule (when a gift counts as correct)
-- `src/lib/game.ts`: in-game actions (timer settings, save wish, save gifts, end phase)
+- `src/lib/game.ts`: in-game actions (timer settings, save wish, save picks, end phase, reveal step, restart)
+- `src/lib/scoring.ts`: the scoring rule (one point per gift sent to the player who wished for it)
 - `src/lib/gift-emoji/`: the gift → emoji matcher (`matchGift`), with curated synonyms in `synonyms.json`; `npm run gen:gift-emoji` regenerates its data from `scripts/gift_emoji.py`
 - `src/lib/store/`: storage interface with Redis and in-memory versions
 - `src/app/api/rooms/`: HTTP endpoints

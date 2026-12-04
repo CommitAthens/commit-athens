@@ -12,11 +12,14 @@ export function GiftEmoji({
   match,
   text,
   variant = "preview",
+  noteStyle = "full",
 }: {
   match: GiftMatch;
   /** What the player typed, shown next to the emoji when given. */
   text?: string;
   variant?: "preview" | "chip";
+  /** "full": the whole message (while typing). "tag": a short badge, full text on hover (lists). */
+  noteStyle?: "full" | "tag";
 }) {
   const note = GIFT_SHOW_LOW_CONFIDENCE_MESSAGE ? match.message : null;
   const label = text ? `Gift: ${text}` : "Gift";
@@ -26,7 +29,12 @@ export function GiftEmoji({
         {match.emoji}
       </span>
       {text && <span className="gift-text">{text}</span>}
-      {note && (
+      {note && noteStyle === "tag" && (
+        <span className="tag guess" title={note}>
+          no guarantees
+        </span>
+      )}
+      {note && noteStyle === "full" && (
         <p className="gift-note" role="status">
           {note}
         </p>

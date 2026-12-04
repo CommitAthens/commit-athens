@@ -1,10 +1,20 @@
 import { MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, ONLINE_WINDOW_MS, ROOM_TTL_SECONDS } from "./config";
-import { phaseDeadline, remainingMs, tick } from "./phases";
+import { phaseDeadline, poolFor, remainingMs, tick } from "./phases";
+import { isCorrect, scoreRoom } from "./scoring";
 import { defaultSettings } from "./roomDefaults";
-import { buildResults } from "./results";
 import type { Store } from "./store";
 import { cleanName, graphemeLength, nameKey, normalizeCode, randomCode } from "./text";
-import type { Player, Room, RoomView, Session } from "./types";
+import type {
+  Player,
+  PoolGift,
+  PoolGiftView,
+  PoolSlot,
+  RevealEntry,
+  RevealView,
+  Room,
+  RoomView,
+  Session,
+} from "./types";
 
 export type ErrorCode =
   | "invalid_name"
@@ -23,9 +33,9 @@ export type ErrorCode =
   | "phase_over"
   | "empty_wish"
   | "wish_too_long"
-  | "invalid_recipient"
-  | "gift_too_long"
-  | "gifts_missing"
+  | "invalid_pick"
+  | "picks_missing"
+  | "invalid_reveal"
   | "busy";
 
 /** An expected failure with a message that's safe to show the player. */
@@ -91,11 +101,13 @@ export async function currentSession(
 }
 
 /**
- * The game is over. A finished game doesn't hold its players: they can start or join
- * another room from the same browser, and nothing routes them back to this one.
+ * The game is over: the reveal has reached the final scores. A finished game doesn't
+ * hold its players: they can start or join another room from the same browser, and
+ * nothing routes them back to this one. During the reveal itself players are still
+ * in the game.
  */
 export function isFinished(room: Room): boolean {
-  return room.phase === "done";
+  return room.phase === "done" && room.revealIndex >= room.players.length;
 }
 
 /** Like currentSession, but only for a game still in play (lobby or a phase), not a finished one. */
@@ -149,7 +161,9 @@ export async function createRoom(
       phaseEndsAt: null,
       pausedAt: null,
       wishes: {},
-      gives: {},
+      pool: [],
+      guesses: {},
+      revealIndex: 0,
       createdAt: now,
       startedAt: null,
       version: 1,
@@ -250,7 +264,7 @@ export function toView(
     players: room.players.map((p) => ({
       ...p,
       online: isOnline(seen[p.id], now),
-      done: room.phase === "wish" ? !!room.wishes[p.id]?.done : !!room.gives[p.id]?.done,
+      done: room.phase === "wish" ? !!room.wishes[p.id]?.done : !!room.guesses[p.id]?.done,
     })),
     minPlayers: MIN_PLAYERS,
     canStart: youAreHost && room.phase === "lobby" && room.players.length >= MIN_PLAYERS,
@@ -258,9 +272,61 @@ export function toView(
     remainingMs: remainingMs(room, now),
     paused: room.pausedAt !== null,
     myWish: room.wishes[youId] ?? null,
-    myGifts: room.gives[youId]?.gifts ?? {},
-    results: isFinished(room) ? buildResults(room) : null,
+    pool: poolSlots(poolFor(room, youId)),
+    myPicks: room.guesses[youId]?.picks ?? {},
+    reveal: room.phase === "done" ? revealView(room) : null,
   };
+}
+
+/** Phase 2 view of a pool: emoji and ID only, with identical emojis numbered 1, 2… */
+function poolSlots(gifts: PoolGift[]): PoolSlot[] {
+  const total = new Map<string, number>();
+  for (const g of gifts) total.set(g.emoji, (total.get(g.emoji) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return gifts.map((g) => {
+    const n = (seen.get(g.emoji) ?? 0) + 1;
+    seen.set(g.emoji, n);
+    return { id: g.id, emoji: g.emoji, n: total.get(g.emoji)! > 1 ? n : null };
+  });
+}
+
+/** A pool gift as the reveal shows it: everything but whose wish it is. */
+function withoutOwner({ id, text, emoji, confident }: PoolGift): PoolGiftView {
+  return { id, text, emoji, confident };
+}
+
+/** The reveal as everyone sees it: players up to the current one, in join order. */
+function revealView(room: Room): RevealView {
+  const total = room.players.length;
+  const index = Math.min(Math.max(0, room.revealIndex), total);
+  const giftById = new Map(room.pool.map((g) => [g.id, g]));
+  const entries = room.players.slice(0, index + 1).flatMap((p): RevealEntry[] => {
+    const wish = room.pool.find((g) => g.ownerId === p.id);
+    if (!wish) return [];
+    return [
+      {
+        playerId: p.id,
+        name: p.name,
+        wish: withoutOwner(wish),
+        wishAutoFilled: !!room.wishes[p.id]?.autoFilled,
+        guesses: room.players.flatMap((from) => {
+          const pick = room.guesses[from.id]?.picks[p.id];
+          const gift = pick && giftById.get(pick.giftId);
+          if (from.id === p.id || !pick || !gift) return [];
+          return [
+            {
+              fromId: from.id,
+              fromName: from.name,
+              gift: withoutOwner(gift),
+              correct: isCorrect(room, p.id, pick),
+              autoPicked: !!pick.autoPicked,
+            },
+          ];
+        }),
+      },
+    ];
+  });
+  return { index, total, entries, scores: index >= total ? scoreRoom(room) : null, maxPoints: total - 1 };
 }
 
 /** Host only. Locks the room and moves to Phase 1. */
@@ -286,7 +352,9 @@ export async function startGame(
     room.phase = "wish";
     room.startedAt = now;
     room.wishes = {};
-    room.gives = {};
+    room.pool = [];
+    room.guesses = {};
+    room.revealIndex = 0;
     room.pausedAt = null;
     room.phaseEndsAt = phaseDeadline(room.settings, now);
     return room;

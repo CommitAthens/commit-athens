@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage, isApiError } from "@/lib/client";
 import { POLL_INTERVAL_MS } from "@/lib/config";
 import type { RoomView } from "@/lib/types";
-import { DonePhase } from "./room/DonePhase";
 import { GivePhase } from "./room/GivePhase";
 import { Lobby } from "./room/Lobby";
+import { RevealPhase } from "./room/RevealPhase";
 import { WishPhase } from "./room/WishPhase";
 import { useWakeLock } from "./useWakeLock";
 
@@ -137,9 +137,16 @@ export function RoomClient({ initial }: { initial: RoomView }) {
           onEndPhase={() => act("end-phase", { phase: "give" })}
         />
       )}
-      {view.phase === "done" && <DonePhase view={view} />}
-      {error && <p className="error center">{error}</p>}
       {view.phase === "done" && (
+        <RevealPhase
+          view={view}
+          busy={busy}
+          onStep={(index) => act("reveal", { index })}
+          onRestart={() => act("restart")}
+        />
+      )}
+      {error && <p className="error center">{error}</p>}
+      {view.phase === "done" && view.reveal && view.reveal.index >= view.reveal.total && (
         <button
           className="btn ghost"
           onClick={() => {

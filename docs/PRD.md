@@ -1,13 +1,13 @@
 # Santa Blind: Product Requirements (Draft v0.5)
 
-> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Gifts in Phase 2 are typed and turned into an emoji by the gift matcher (D11, section 7), which replaces the emoji catalog picker.
+> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Phase 2 is a guessing game: every wish becomes a gift (with an emoji from the gift matcher, section 7) in a shared pool, and players guess who wished for what.
 
 ## Decision log
 
 | # | Topic | Decision (2026-12-04) |
 |---|---|---|
-| D1 | Reveal / what happens after Phase 2 | **A results page** (section 4.4), the same for everyone: points, then a table of every gift. |
-| D2 | Scoring / matching wishes to gifts | **One point to the giver per correct guess.** Loose matching, never exact: same emoji (when the matcher is sure of both) or same wording (section 4.4). |
+| D1 | Reveal / what happens after Phase 2 | **Host-paced reveal, then a results page** (section 4.4): points, then a table of every gift. |
+| D2 | Scoring | **One point per gift given to the player who wished for it.** Players only see emojis, so two wishes with the same emoji are interchangeable (either way round scores). Auto-placed gifts never score. Ties share the win; nobody wins with 0. |
 | D3 | Wishes visible during Phase 2? | **Hidden.** Players don't know each other's wishes. |
 | D4 | Phase 2 size in big groups | **Deferred.** |
 | D5 | Missed submissions on timeout | **Auto-fill:** the game automatically picks a gift for anyone you didn't pick one for, shown visibly (FR17). |
@@ -21,17 +21,19 @@
 | D14 | Same room or remote | **Both.** Every player's own screen shows everything; no shared screen is needed. |
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
-| D11 | Catalog contract | **Replaced by typed gifts.** Givers type a gift; the gift matcher turns it into one emoji (section 7). |
-| D17 | Low-confidence matches | **Allowed.** The emoji is a best guess, shown with "Interesting choice of a gift, no guarantees". The giver can still submit or retype. |
-| D18 | What a recipient sees | **Emoji + the typed word** (e.g. "🚲 bike"), once a reveal exists (D1). |
-| D20 | After a game ends | **Players are free.** The start page stops routing them back to a finished game; they can host or join a new room from the same browser, with a link back to the results. |
-| D19 | Offensive emojis | **Small blocklist** in the matcher (weapons, 💩, 🖕, …). The typed text itself is still unfiltered (D10). |
+| D11 | Catalog contract | **Replaced by the wish pool.** Each wish becomes a gift; the gift matcher gives it an emoji (section 7). |
+| D17 | Low-confidence emojis | **Allowed.** A wish whose emoji is only a best guess is marked "no guarantees" in the pool. |
+| D18 | What the pool shows | **Only the closest emoji** in Phase 2: no wish text and no "no guarantees" note, and the text isn't even sent to the browser. Identical emojis are numbered (🧦 1, 🧦 2). The results page shows emoji + text. |
+| D19 | Offensive emojis | **Small blocklist** in the matcher (weapons, 💩, 🖕, …). The wish text itself is still unfiltered (D10). |
+| D20 | Pool rules | **The total pool, never deduplicated:** every wish is its own gift (two "socks" wishes = two 🧦). Your own wish isn't in your copy; one gift per other player. A missing wish stays in the pool as 🤐. No emoji preview while wishing. |
+| D21 | Restart | **Host only, after the final scores:** same room, code and players go back to the lobby; wishes, guesses and scores are cleared. |
+| D22 | After a game ends | **Players are free.** On the results page the start page stops routing them back; they can host or join a new room from the same browser, with a link back to the results. |
 
 ---
 
 ## 1. Summary
 
-Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Then every player gives each of the others a gift by typing it, and the game turns each typed gift into an emoji. When the game ends, everyone sees what each person wanted next to what the group thought they wanted.
+Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Every wish then goes into a shared gift pool (as an emoji plus the wish text), and each player sends each gift to the player they think wished for it. The reveal shows who wished for what and who guessed right; one point per correct guess, and the top scorer wins.
 
 **Why it exists:** to get people laughing together, and to let each person see how the others see them ("you all think I want a 🧦?").
 
@@ -75,18 +77,19 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - The phase ends when every player has submitted or, if the timer is on, when it runs out (`WISH_SECONDS`).
 - A player can edit their wish until the phase ends (D16).
 
-### 4.3 Phase 2: Give (optionally timed)
-- Each player gives **one gift to every other player** by typing it (up to 20 characters). The gift matcher (section 7) turns the text into one emoji, previewed as they type.
-- **[ASSUMPTION]** Nobody gives a gift to themselves.
-- The same emoji can be given to several people, and a player can receive the same emoji from several givers (D12).
-- The phase ends when everyone is done or, if the timer is on, when it runs out (`GIVE_SECONDS`).
+### 4.3 Phase 2: Who wished for what? (optionally timed)
+- **Almost like charades:** players read each wish only through its emoji and guess whose it is. The words come out on the results page as the punchline. Screen copy: "Each emoji is someone's wish. Give each player the one you think they wished for."
+- When Phase 1 ends, every wish becomes a gift in a **shared pool**, never deduplicated: the closest emoji from the gift matcher and a random ID. Whose wish it is, and the wish text, stay on the server.
+- Every player gets **their own copy** of the pool: every other player's wish, duplicates kept, **leaving their own wish out**, and **gives each other player one gift**: the one they think that player wished for (D20). Gifts show **only their emoji** (D18).
+- Each player row has a "Choose a gift…" menu; picking a gift another player has moves it over (swapping if needed). An **Available gifts** list shows the pool and where each gift has gone: beside the players on wide screens, above them on phones.
+- Picks save as they're made; Done needs every player to have a gift; Edit until the phase ends.
+- The phase ends when everyone is done, when time runs out, or when the host ends it. Unplaced gifts go to random players, marked 🎲, and never score.
 
-### 4.4 Results (D1, D2)
-When Phase 2 ends, every player sees the same results page. Wishes and gifts are sent to browsers only now, never earlier.
-- **Points:** a giver scores one point for each gift that matches what the recipient wished for. The scoreboard lists everyone, best first; the top scorer(s) get a 🏆. Nobody wins if nobody scored.
-- **A gift matches a wish** when it turns into the same emoji and the matcher is sure of both ("a red bicycle" and "bike" are both 🚲), or when the wording is the same (ignoring case, accents and spacing). Matcher guesses ("no guarantees") never match on emoji alone. Gifts the game picked (🎲) and the "no wish" placeholder never score.
-- **The gift table:** one row per recipient, showing their wish; one column per giver; each cell is the gift's emoji and typed text (D18). Correct guesses are highlighted with ✅, auto-picked gifts marked 🎲. A points row under the givers totals each column. On a phone the table scrolls sideways with the names column fixed.
-- **Afterwards:** "Start a new game" takes the player to the start page (D20). The results stay reachable from there until the room expires.
+### 4.4 Reveal and results (D1, D2)
+- After Phase 2, every screen shows **one player at a time**: their wish, then the gift each other player gave them, ✅ when it was their wish, ❌ when not, 🎲 when auto-placed. The **host taps Next** (or Back); everyone follows within about a second.
+- Then the **results page**, the same for everyone: "🎉 Who got what"; a **Points** card, best first, 🏆 for the winner(s) ("Nobody guessed a wish this time" when nobody scored); and an **Everyone's gifts** table: rows are recipients with their wish, columns are givers, each cell the gift's emoji and text (green with ✅ when it was the wish, 🎲 when auto-placed), a Points row under the givers, a sticky name column and sideways scroll on phones.
+- The host can **Restart** (D21); anyone can **Start a new game** (D22). The game counts as finished only on the results page.
+- The server only sends players already revealed, and the scores only on the results page, so nobody can peek ahead.
 
 ## 5. Functional requirements
 
@@ -100,7 +103,7 @@ When Phase 2 ends, every player sees the same results page. Wishes and gifts are
 ### 5.2 Identity
 - FR6: A display name has 1 to 20 characters and must be unique within the room (case-insensitive).
 - FR7: **The session never dies** (D8). The player's session is kept in the browser (a cookie or localStorage token tied to their seat). Locking the phone, switching apps, refreshing or closing the tab and opening the link again all put the player straight back into **their room, in the current phase**, with no code to re-enter and no duplicate player. The session lasts as long as the room (FR2).
-- FR7a: **Picks are saved as they're made.** Every wish edit and every typed gift goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
+- FR7a: **Picks are saved as they're made.** Every wish edit and every gift placement goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
 - FR7b: The timer keeps running while a player is away; only the host being away pauses the room (FR21).
 - FR7c: A session belongs to one browser. A player who switches to a different phone or browser can't get back into their seat. In the lobby, the host can remove the old seat (FR22) so they can join again; after the start, that player is out of luck. **[OPEN]** Is that acceptable?
 - FR22: **In the lobby the host can remove a player** (for example someone who joined twice) and can **close the room**, which sends everyone out. Other players can leave the lobby. Nobody can leave after the game starts.
@@ -111,15 +114,15 @@ When Phase 2 ends, every player sees the same results page. Wishes and gifts are
 - FR10: Profanity filtering is deferred (D10).
 
 ### 5.4 Gift assignment
-- FR11: The interface shows each other player with a text field (20-character limit, like FR8) and a live preview of the emoji the gift matcher picks. A weak match shows the low-confidence message under the emoji (D17).
-- FR12: A progress indicator shows how many of the N−1 players have a gift so far.
-- FR13: The server runs the matcher again on the submitted text and stores both the text and the resulting emoji. It never trusts an emoji sent by the browser, and storing the emoji at submit time means later synonym edits can't change gifts already given.
+- FR11: The interface lists the player's copy of the pool (emoji + wish text, "no guarantees" badge for weak emoji matches), shown as emojis only (numbered when repeated) in an Available gifts panel, with a gift menu per other player.
+- FR12: A progress indicator shows how many of the N−1 gifts are sent so far.
+- FR13: The server checks every pick: the gift must be in the player's copy of the pool, the recipient another player, and each gift used once. Wish emojis are worked out on the server when Phase 1 ends.
 
 ### 5.5 Timers
 - FR14: The **server keeps the official time**. Clients count down from a server deadline (`phaseEndsAt`), not from their own clock.
 - FR15: The timer is **optional** (D6). In the lobby the host turns it on or off. When it's on, each phase gets **2:00** by default (`WISH_SECONDS`=`GIVE_SECONDS`=120). When it's off, a phase ends only once everyone has submitted, and the host can press **End phase** to move on without the stragglers.
 - FR16: The phase advances early once all connected players have submitted.
-- FR17: **Auto-fill on timeout** (D5). A missing wish is stored as "🤐 (no wish)". Each missing gift is filled with a random entry from the matcher's curated gift list and marked "🎲 auto-picked", so every player always ends up with a complete set of gifts.
+- FR17: **Auto-fill on timeout** (D5). A missing wish is stored as "🤐 (no wish)" and stays in the pool. Each unplaced gift goes to a random player still without one, marked "🎲 auto-picked"; auto-picked gifts never score.
 
 ### 5.6 Real-time sync
 - FR18: All clients see lobby changes, phase changes and the "X of N done" count within about 1 s.
@@ -135,7 +138,7 @@ When Phase 2 ends, every player sees the same results page. Wishes and gifts are
 - Accessible emoji: every gift emoji is labelled with the typed text for screen readers and tooltips.
 - Handles at least 12 players per room and many rooms at once.
 
-## 7. Gift matcher (typed gift → emoji)
+## 7. Gift matcher (wish → emoji)
 
 Replaces the catalog contract (D11). The module is `src/lib/gift-emoji/`, ported from a colleague's Python reference (`scripts/gift_emoji.py`).
 
@@ -162,8 +165,8 @@ Room   { code, hostPlayerId, phase: 'lobby'|'wish'|'give'|'done',
          phaseEndsAt, settings: { wishSeconds, giveSeconds }, createdAt }
 Player { id, roomCode, name, sessionToken, connected, isHost }
 Wish   { roomCode, playerId, text }                    // hidden from other players
-Give   { roomCode, fromPlayerId, toPlayerId, text, emoji, confident, autoPicked }  // unique (from, to); hidden from other players
-// As built: room.gives[giverId] = { gifts: { [recipientId]: Gift }, done }
+PoolGift { id, ownerId, text, emoji, confident }  // one per wish, shuffled; ownerId never sent before the reveal
+Guesses  { [playerId]: { picks: { [recipientId]: { giftId, autoPicked? } }, done } }  // hidden from other players
 ```
 
 ## 9. Holes and risks
@@ -186,15 +189,16 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 ## 10. Open decisions (checklist)
 
-- [x] Catalog contract (D11): replaced by typed gifts
+- [x] Catalog contract (D11): replaced by the wish pool
 - [ ] Switching devices mid-game (FR7c)
-- [x] Results page with points (D1, D2)
+- [x] After the final scores: host Restart (D21)
+- [ ] Share the results?
 - [ ] Later: group size (D4), moderation (D10)
 
 ## 11. Proposed milestones
 
-1. **M0, gift matcher (done):** typed gift → emoji module and tests.
+1. **M0, gift matcher (done):** text → emoji module and tests (now used to turn wishes into pool gifts).
 2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
-3. **M2, phases (done):** wish phase (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away) and give phase (a typed gift per other player with a live emoji preview, emoji worked out on the server, drafts that count, progress count, Done/Edit, auto-advance, auto-pick on timeout, host can end it). After Phase 2 everyone sees the results page: points per giver and the table of every gift (D1, D2).
+3. **M2, phases (done):** wish phase (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away) and the guessing phase (shared wish pool with emojis, a gift menu per player and an Available gifts panel, drafts that count, Done/Edit, auto-advance, random placement on timeout, host can end it). Then a host-paced reveal with ✅/❌, the final results table and scores, and Restart (D1, D2, D21).
 4. **M3, polish:** accessibility, mobile QA (including emoji rendering on older phones), synonym tuning from playtests.
-5. **Later:** a paced, one-player-at-a-time reveal (H13), play again with the same group.
+5. **Later:** sharing results.

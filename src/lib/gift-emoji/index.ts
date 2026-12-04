@@ -156,7 +156,7 @@ function result(emoji: string, confident: boolean): GiftMatch {
 }
 
 /**
- * Turns a typed gift into one emoji. Never throws and always returns an emoji.
+ * Turns a gift description (a wish) into one emoji. Never throws and always returns an emoji.
  *
  * - A typed emoji is used as-is (confident).
  * - One word: the reference pipeline, unchanged.
@@ -189,15 +189,4 @@ export function matchGift(text: string, fallback: string = GIFT_FALLBACK_EMOJI):
 /** Just the emoji. */
 export function giftToEmoji(text: string, fallback: string = GIFT_FALLBACK_EMOJI): string {
   return matchGift(text, fallback).emoji;
-}
-
-/**
- * A random gift from the curated list, used when a giver runs out of time (FR17).
- * Every curated emoji is equally likely; the text is its first synonym ("sock").
- */
-export function randomGift(random: () => number = Math.random): { text: string; emoji: string } {
-  const choices = Object.values(synonyms as Record<string, Record<string, string>>).flatMap((group) =>
-    Object.entries(group).map(([emoji, words]) => ({ emoji, text: words.split(/\s+/)[0] })),
-  );
-  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
 }
