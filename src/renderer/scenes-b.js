@@ -81,7 +81,15 @@ async function graffiti(d) {
   let x = stage.w * 0.2;
   for (const job of jobs) {
     await rogue.moveTo(clamp(x + 90, 80, stage.w - 80), { speed: 380 });
-    const g = new Graffiti({ ...job, x, y: stage.ground - rand(300, 380), color: pick(['#ff3b3b', '#ffd23f', '#ff6ad5']), size: 1 });
+    // x, y is the centre of the drawing; size is px (font size for a tag).
+    const g = new Graffiti({
+      ...job,
+      x: clamp(x + 120, 220, stage.w - 220),
+      y: stage.ground - rand(330, 420),
+      color: pick(['#ff3b3b', '#ffd23f', '#ff6ad5']),
+      size: job.kind === 'tag' ? 64 : 170,
+      rotation: rand(-0.08, 0.08),
+    });
     g.progress = 0;
     stage.add(g, Z.GRAFFITI);
     art.push(g);

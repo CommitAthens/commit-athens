@@ -170,6 +170,23 @@ const DIALOGS = {
     step: yoyo(0.4, 0.6, 0.85, 0.1),
     label: (p, d) => (d._dir < 0 ? 'Fire is winning' : 'Extinguishing… with more paper'),
   },
+  magenta: {
+    title: 'Cannot print: Magenta is empty',
+    body: 'You selected Black & White. We need magenta anyway. For reasons we will never explain.',
+    icon: 'warn',
+    buttons: ['Buy magenta ($89)', 'Weep in cyan'],
+    danger: true,
+    step: (d) => (d.progress = 0),
+    label: () => 'Magenta 0% · Cyan 100% · Yellow 100% · Black 100% (irrelevant)',
+  },
+  driver: {
+    title: 'Installing printer driver…',
+    body: '1.4 GB driver for a printer from 2009. Includes 4 toolbars and a "Print Assistant".',
+    icon: 'disk',
+    buttons: ['Cancel', 'Wait forever'],
+    step: crawl(0.25, 0.97),
+    label: (p) => `Step ${3 + Math.floor(p * 9)} of 2 · ${pct(p)} · about ${Math.round(2 + p * 40)} hours left`,
+  },
 };
 export const FAKE_DIALOG_KINDS = Object.keys(DIALOGS);
 

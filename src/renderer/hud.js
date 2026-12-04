@@ -107,7 +107,11 @@ export class FightHud {
   }
 
   draw(ctx) {
-    if (this.slide > 0.001) this._bars(ctx);
+    if (this.slide > 0.001) {
+      ctx.save();
+      this._bars(ctx);
+      ctx.restore();
+    }
     if (this.banner) this._banner(ctx);
   }
 
@@ -539,10 +543,9 @@ const liveToasts = [];
 export function toast(text, opts = {}) {
   for (let i = liveToasts.length - 1; i >= 0; i--) if (liveToasts[i].dead || !stage.entities.includes(liveToasts[i])) liveToasts.splice(i, 1);
   const t = new Toast(text, opts);
-  if (opts.y === undefined) {
-    // stack above toasts that are still showing
-    const busy = liveToasts.filter((o) => o.stackable).length;
-    t.y -= busy * 42;
+  if (opts.y === undefined && opts.x === undefined) {
+    // only one default-position toast at a time: fast-fade the older ones
+    for (const o of liveToasts) if (o.stackable) o.age = Math.max(o.age, o.dur - 0.2);
     t.stackable = true;
   }
   liveToasts.push(t);
