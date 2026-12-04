@@ -10,7 +10,8 @@ const POOL_SIZE = 22; // keep in sync with renderer/ads-data.js
 const open = new Set();
 let lastIndex = -1;
 
-function spawnAd() {
+// opts.sfx: chance (0..1) the ad window plays sounds; 0 = silent.
+function spawnAd(opts = {}) {
   if (open.size >= MAX_OPEN) return;
   let i;
   do i = Math.floor(Math.random() * POOL_SIZE);
@@ -32,9 +33,10 @@ function spawnAd() {
     hasShadow: false,
     resizable: false,
     skipTaskbar: true,
+    webPreferences: { autoplayPolicy: 'no-user-gesture-required' },
   });
   ad.setAlwaysOnTop(true, 'floating');
-  ad.loadFile(path.join(__dirname, '..', 'renderer', 'ad.html'), { query: { i: String(i) } });
+  ad.loadFile(path.join(__dirname, '..', 'renderer', 'ad.html'), { query: { i: String(i), sfx: String(opts.sfx ?? 0) } });
   // Show without stealing focus from the human's app.
   ad.once('ready-to-show', () => ad.showInactive());
   open.add(ad);

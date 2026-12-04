@@ -34,8 +34,11 @@ window.nuisance.on('assets', (a) => {
     sprites[name] = `file://${file}`;
   }
   fillers = a.fillers.map((f) => `file://${f}`);
+  SFX.enabled = a.sfx;
   setState('idle');
 });
+
+window.nuisance.on('sfx', (name) => SFX.play(name));
 
 window.nuisance.on('filler', () => {
   setState('smug');

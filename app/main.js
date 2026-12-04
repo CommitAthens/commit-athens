@@ -18,6 +18,8 @@ const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const AD_MIN = Number(process.env.AD_MIN || 40) * 1000;
 const AD_MAX = Number(process.env.AD_MAX || 80) * 1000;
+const SFX_ON = process.env.SFX !== 'off';
+const SFX_CHANCE = 0.6;
 const WIN_W = 380;
 const WIN_H = 380;
 
@@ -52,7 +54,7 @@ function createWindow() {
     skipTaskbar: true,
     // Never take focus, so type_and_delete lands in the human's app, not ours.
     focusable: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' },
   });
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -71,8 +73,21 @@ function createWindow() {
       sprites: assetList('sprites', ['.png', '.gif']),
       // Fillers match the active voice: fillers/eleven or fillers/say.
       fillers: assetList(path.join('fillers', process.env.VOICE === 'eleven' ? 'eleven' : 'say'), ['.mp3', '.wav']),
+      sfx: SFX_ON,
     });
   });
+}
+
+// Sometimes play a synthesized sound effect in the pet window. SFX=off disables all of them.
+function sfx(name, chance = SFX_CHANCE) {
+  if (SFX_ON && !paused && Math.random() < chance) win.webContents.send('sfx', name);
+}
+const sfxChance = () => (SFX_ON ? SFX_CHANCE : 0);
+
+// Every screen action goes through here so it gets its sound.
+async function doAction(name) {
+  sfx(Math.random() < 0.5 ? 'bonk' : 'denied');
+  await runAction(name, win);
 }
 
 function schedule(delay) {
@@ -117,7 +132,7 @@ async function turn() {
     await waitForAudio();
     if (action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
       lastAction = Date.now();
-      await runAction(action, win);
+      await doAction(action);
     }
   } catch (e) {
     console.error('[turn] failed:', e.message);
@@ -165,6 +180,7 @@ ipcMain.on('help-answer', () => {
   stats.count('help');
   clearTimeout(helpTimer);
   win.webContents.send('help', { show: false });
+  sfx(Math.random() < 0.5 ? 'trombone' : 'denied', 0.8);
   sayFixed(lines.refusal(), { wait: true });
   schedule();
 });
@@ -197,14 +213,14 @@ function registerHotkeys() {
     globalShortcut.register(`Control+Alt+${i + 1}`, () => {
       lastAction = Date.now();
       stats.count('actions');
-      runAction(name, win);
+      doAction(name);
     });
   });
   // ⌃⌥H: offer "help" now.
   globalShortcut.register('Control+Alt+H', () => frontApp().then(offerHelp));
   // ⌃⌥7: pop a fake ad now.
   globalShortcut.register('Control+Alt+7', () => {
-    spawnAd();
+    spawnAd({ sfx: sfxChance() });
     stats.count('ads');
   });
   // ⌃⌥S: spoken surveillance report.
@@ -237,7 +253,7 @@ async function actionTest() {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
     else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
-    else await runAction(name, win);
+    else await doAction(name);
     await new Promise((r) => setTimeout(r, 800));
   }
 }
@@ -255,7 +271,7 @@ app.whenReady().then(() => {
   (function adLoop() {
     setTimeout(() => {
       if (!paused) {
-        spawnAd();
+        spawnAd({ sfx: sfxChance() });
         stats.count('ads');
       }
       adLoop();
