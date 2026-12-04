@@ -131,15 +131,8 @@ for (const university of shuffled(UNIVERSITIES)) {
 SEMESTERS.forEach((_, i) =>
   $("semester-buttons").append(button(`Semester ${i + 1}`, () => showSemester(i))));
 
-$("back").addEventListener("click", () => {
-  $("toast").classList.remove("show");
-  $("toast").textContent = "";
-  $("campus").hidden = true;
-  $("finder").hidden = false;
-});
-
 $("apply").addEventListener("click", () => {
-  const bytes = buildApplicationPdf(openUniversity.name, APPLICATION_QUESTIONS);
+  const bytes = buildApplicationPdf(openUniversity, APPLICATION_QUESTIONS);
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;
