@@ -414,6 +414,21 @@ button { cursor: pointer; }
         padding-top: 10px !important;
         border-top: 1px solid var(--line) !important;
     }
+
+    /* allows the header + Admin Sign In button to wrap cleanly on small phones */
+    .header-inner {
+        height: auto;
+        min-height: 64px;
+        padding-top: 12px !important;
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* keeps file inputs aligned with text inputs */
+    input[type="file"].field {
+        padding: 5px 8px;
+        font-size: 13px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

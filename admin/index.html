@@ -9,9 +9,13 @@
 <body>
 
     <header class="site-header">
-        <div class="container header-inner">
+        <div class="container header-inner" style="align-items: center; padding-top: 0;">
             <h1 class="brand-title">Eshop Manager</h1>
             <p class="brand-subtitle">Manage Products</p>
+            <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+                <span id="authStatus" class="brand-subtitle">Read-only</span>
+                <button type="button" id="authActionBtn" class="btn btn-secondary">Admin Sign In</button>
+            </div>
         </div>
     </header>
 
@@ -21,14 +25,14 @@
         <section class="card">
             <div class="card-head">
                 <h2 class="card-title">New Product</h2>
-                <p class="card-desc">Fill out the details and click add.</p>
+                <p class="card-desc">Fill out the details and click add. Sign in as admin to save changes.</p>
             </div>
 
             <form id="productForm">
                 <div class="form-grid">
                     <div>
                         <label for="prodName" class="field-label">Product Name</label>
-                        <input type="text" id="prodName" class="field" required placeholder="e.g. BLUETOOTH HEADPHONES">
+                        <input type="text" id="prodName" class="field" required placeholder="e.g. Bluetooth Headphones">
                     </div>
 
                     <div>
@@ -42,6 +46,11 @@
                         <label for="prodPrice" class="field-label">Price (€)</label>
                         <input type="number" id="prodPrice" class="field" step="0.01" min="0.01" required placeholder="49.99">
                     </div>
+
+                    <div>
+                        <label for="prodImage" class="field-label">Image (optional, max 5 MB)</label>
+                        <input type="file" id="prodImage" class="field" accept="image/png,image/jpeg,image/gif,image/webp">
+                    </div>
                 </div>
 
                 <div class="form-actions">
@@ -49,7 +58,7 @@
                         <input type="checkbox" id="prodAvailability" checked>
                         <span>Available</span>
                     </label>
-                    <button type="submit" class="btn btn-primary">Add Product</button>
+                    <button type="submit" id="addProductBtn" class="btn btn-primary">Add Product</button>
                 </div>
             </form>
         </section>
@@ -64,6 +73,7 @@
                 </select>
 
                 <div class="toolbar-buttons">
+                    <button type="button" id="refreshBtn" class="btn btn-secondary" title="Reload from API">Refresh</button>
                     <button type="button" id="exportJsonBtn" class="btn btn-secondary" title="Export to JSON file">Export</button>
                     <label class="btn btn-secondary" title="Import from JSON file" style="cursor:pointer;">
                         Import
@@ -89,8 +99,8 @@
             </div>
 
             <div id="emptyState" class="empty-state hidden">
-                <p class="empty-title">No products found</p>
-                <p class="empty-text">Adjust your search or add a new product.</p>
+                <p id="emptyTitle" class="empty-title">No products found</p>
+                <p id="emptyText" class="empty-text">Adjust your search or add a new product.</p>
             </div>
 
             <div class="pagination-bar">
@@ -105,11 +115,32 @@
         <p>Eshop Manager</p>
     </footer>
 
-    <!-- undo delete toast -->
-    <div id="toastNotification" class="toast hidden" role="status">
-        <div class="toast-box">
-            <span id="toastMessage" class="toast-message"></span>
-            <button type="button" id="undoBtn" class="btn-undo">Undo</button>
+    <!-- admin login modal -->
+    <div id="loginModal" class="modal-overlay hidden">
+        <div class="modal-box modal-small" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+            <div class="modal-header">
+                <h3 id="loginModalTitle" class="modal-title">Admin Sign In</h3>
+                <button type="button" id="closeLoginBtn" class="modal-close" title="Close" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="loginForm" class="modal-form">
+                <div>
+                    <label for="loginUsername" class="field-label">Username</label>
+                    <input type="text" id="loginUsername" class="field" autocomplete="username" required placeholder="admin">
+                </div>
+
+                <div>
+                    <label for="loginPassword" class="field-label">Password</label>
+                    <input type="password" id="loginPassword" class="field" autocomplete="current-password" required>
+                </div>
+
+                <p id="loginError" class="modal-text hidden" style="color: var(--danger); margin-top: 0;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelLoginBtn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="submitLoginBtn" class="btn btn-primary">Sign In</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -123,3 +154,586 @@
             </p>
             <div class="modal-actions">
                 <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- edit modal -->
+    <div id="editModal" class="modal-overlay hidden">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+            <div class="modal-header">
+                <h3 id="editModalTitle" class="modal-title">Edit Product <span id="editModalId"></span></h3>
+                <button type="button" id="closeEditBtn" class="modal-close" title="Close" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="editForm" class="modal-form">
+                <input type="hidden" id="editId" value="">
+
+                <div>
+                    <label for="editName" class="field-label">Product Name</label>
+                    <input type="text" id="editName" class="field" required>
+                </div>
+
+                <div>
+                    <label for="editCategory" class="field-label">Category</label>
+                    <select id="editCategory" class="field" required></select>
+                </div>
+
+                <div>
+                    <label for="editPrice" class="field-label">Price (€)</label>
+                    <input type="number" id="editPrice" class="field" step="0.01" min="0.01" required>
+                </div>
+
+                <div>
+                    <label for="editImage" class="field-label">Replace Image (optional, max 5 MB)</label>
+                    <input type="file" id="editImage" class="field" accept="image/png,image/jpeg,image/gif,image/webp">
+                </div>
+
+                <label class="checkbox-label">
+                    <input type="checkbox" id="editAvailability">
+                    <span>Available</span>
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditModalBtn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="saveEditBtn" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product and ProductStore classes -->
+    <script src="logic.js"></script>
+
+    <script>
+        // ---------------------- SETUP ----------------------
+
+        const productStore = new ProductStore();
+
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let currentSort = { column: 'id', direction: 'asc' };
+        let pendingDeleteId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            setupAuth();
+            setupProductForm();
+            setupModals();
+            setupSearchAndFilters();
+            setupSortingHeaders();
+            setupTableActions();
+            setupImportExport();
+            document.getElementById('refreshBtn').addEventListener('click', loadCatalog);
+
+            await loadCatalog();
+        });
+
+        async function loadCatalog() {
+            const emptyTitle = document.getElementById('emptyTitle');
+            const emptyText = document.getElementById('emptyText');
+            try {
+                await productStore.load();
+                fillCategoryOptions();
+                emptyTitle.textContent = 'No products found';
+                emptyText.textContent = 'Adjust your search or add a new product.';
+                renderProductsTable();
+            } catch (err) {
+                emptyTitle.textContent = 'Could not load products';
+                emptyText.textContent = err.message;
+                document.getElementById('productsTableBody').innerHTML = '';
+                document.getElementById('emptyState').classList.remove('hidden');
+            }
+        }
+
+        // fills every category dropdown from the API categories
+        function fillCategoryOptions() {
+            const categories = productStore.getCategories();
+
+            const populate = (selectId, placeholderText, placeholderDisabled) => {
+                const select = document.getElementById(selectId);
+                const previousValue = select.value;
+                select.innerHTML = '';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = placeholderText;
+                if (placeholderDisabled) {
+                    placeholder.disabled = true;
+                    placeholder.selected = true;
+                }
+                select.appendChild(placeholder);
+
+                categories.forEach((cat) => {
+                    const option = document.createElement('option');
+                    option.value = String(cat.id);
+                    option.textContent = cat.name;
+                    select.appendChild(option);
+                });
+
+                if (previousValue && select.querySelector(`option[value="${CSS.escape(previousValue)}"]`)) {
+                    select.value = previousValue;
+                }
+            };
+
+            populate('prodCategory', 'Select a category', true);
+            populate('categoryFilter', 'All categories', false);
+            populate('editCategory', 'Select a category', true);
+        }
+
+        // ---------------------- ADMIN AUTH ----------------------
+
+        function updateAuthUI() {
+            const status = document.getElementById('authStatus');
+            const btn = document.getElementById('authActionBtn');
+            const username = productStore.getAuthUsername();
+
+            if (username) {
+                status.textContent = `Signed in as ${username}`;
+                btn.textContent = 'Sign Out';
+            } else {
+                status.textContent = 'Read-only';
+                btn.textContent = 'Admin Sign In';
+            }
+        }
+
+        function ensureSignedIn() {
+            if (productStore.isAuthenticated()) return true;
+            openModal('loginModal');
+            document.getElementById('loginUsername').focus();
+            return false;
+        }
+
+        function setupAuth() {
+            const authBtn = document.getElementById('authActionBtn');
+            const loginForm = document.getElementById('loginForm');
+            const loginError = document.getElementById('loginError');
+            const submitBtn = document.getElementById('submitLoginBtn');
+
+            authBtn.addEventListener('click', () => {
+                if (productStore.isAuthenticated()) {
+                    productStore.signOut();
+                    updateAuthUI();
+                } else {
+                    loginError.classList.add('hidden');
+                    openModal('loginModal');
+                    document.getElementById('loginUsername').focus();
+                }
+            });
+
+            document.getElementById('closeLoginBtn').addEventListener('click', () => closeModal('loginModal'));
+            document.getElementById('cancelLoginBtn').addEventListener('click', () => closeModal('loginModal'));
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                loginError.classList.add('hidden');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Signing in...';
+
+                try {
+                    await productStore.signIn(
+                        document.getElementById('loginUsername').value,
+                        document.getElementById('loginPassword').value
+                    );
+                    loginForm.reset();
+                    updateAuthUI();
+                    renderProductsTable();
+                    closeModal('loginModal');
+                } catch (err) {
+                    loginError.textContent = err.message;
+                    loginError.classList.remove('hidden');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In';
+                }
+            });
+
+            updateAuthUI();
+        }
+
+        // ---------------------- ADD PRODUCT ----------------------
+
+        function bindValidationMessages(field, getMessage) {
+            field.addEventListener('invalid', () => field.setCustomValidity(getMessage(field.validity)));
+            field.addEventListener('input', () => field.setCustomValidity(''));
+            field.addEventListener('change', () => field.setCustomValidity(''));
+        }
+
+        const priceMessage = (v) => {
+            if (v.valueMissing) return 'Please enter a price.';
+            if (v.badInput) return 'Price must be a number.';
+            if (v.rangeUnderflow) return 'Price must be at least €0.01.';
+            if (v.stepMismatch) return 'Price can have up to 2 decimal places.';
+            return '';
+        };
+
+        function setupProductForm() {
+            const form = document.getElementById('productForm');
+            const submitBtn = document.getElementById('addProductBtn');
+
+            bindValidationMessages(document.getElementById('prodName'), () => 'Please enter the product name.');
+            bindValidationMessages(document.getElementById('prodCategory'), () => 'Please select a category.');
+            bindValidationMessages(document.getElementById('prodPrice'), priceMessage);
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!ensureSignedIn()) return;
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Adding...';
+
+                try {
+                    const imageFile = document.getElementById('prodImage').files[0] || null;
+                    await productStore.add({
+                        name: document.getElementById('prodName').value,
+                        categoryId: Number(document.getElementById('prodCategory').value),
+                        priceCents: eurosToCents(document.getElementById('prodPrice').value),
+                        availability: document.getElementById('prodAvailability').checked,
+                        imageFile
+                    });
+                    form.reset();
+                    document.getElementById('prodAvailability').checked = true;
+                    renderProductsTable();
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Add Product';
+                }
+            });
+        }
+
+        // ---------------------- MODALS ----------------------
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.classList.remove('modal-open');
+        }
+
+        function setupModals() {
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const saveEditBtn = document.getElementById('saveEditBtn');
+
+            // delete
+            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                pendingDeleteId = null;
+                closeModal('deleteModal');
+            });
+
+            confirmDeleteBtn.addEventListener('click', async () => {
+                if (pendingDeleteId === null) return;
+                if (!ensureSignedIn()) return;
+
+                confirmDeleteBtn.disabled = true;
+                confirmDeleteBtn.textContent = 'Deleting...';
+
+                try {
+                    await productStore.delete(pendingDeleteId);
+                    renderProductsTable();
+                    pendingDeleteId = null;
+                    closeModal('deleteModal');
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                } finally {
+                    confirmDeleteBtn.disabled = false;
+                    confirmDeleteBtn.textContent = 'Delete';
+                }
+            });
+
+            // edit
+            document.getElementById('closeEditBtn').addEventListener('click', () => closeModal('editModal'));
+            document.getElementById('cancelEditModalBtn').addEventListener('click', () => closeModal('editModal'));
+
+            document.getElementById('editForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!ensureSignedIn()) return;
+
+                saveEditBtn.disabled = true;
+                saveEditBtn.textContent = 'Saving...';
+
+                try {
+                    const imageFile = document.getElementById('editImage').files[0] || null;
+                    await productStore.update(document.getElementById('editId').value, {
+                        name: document.getElementById('editName').value,
+                        categoryId: Number(document.getElementById('editCategory').value),
+                        priceCents: eurosToCents(document.getElementById('editPrice').value),
+                        availability: document.getElementById('editAvailability').checked,
+                        imageFile
+                    });
+                    renderProductsTable();
+                    closeModal('editModal');
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                } finally {
+                    saveEditBtn.disabled = false;
+                    saveEditBtn.textContent = 'Save';
+                }
+            });
+
+            bindValidationMessages(document.getElementById('editName'), () => 'Please enter a valid product name.');
+            bindValidationMessages(document.getElementById('editCategory'), () => 'Please select a category.');
+            bindValidationMessages(document.getElementById('editPrice'), priceMessage);
+
+            ['loginModal', 'deleteModal', 'editModal'].forEach((modalId) => {
+                document.getElementById(modalId).addEventListener('click', (e) => {
+                    if (e.target.id === modalId) closeModal(modalId);
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('loginModal');
+                    closeModal('deleteModal');
+                    closeModal('editModal');
+                }
+            });
+        }
+
+        function editProduct(id) {
+            if (!ensureSignedIn()) return;
+            const product = productStore.findById(id);
+
+            document.getElementById('editId').value = product.getId();
+            document.getElementById('editModalId').textContent = `#${product.getId()}`;
+            document.getElementById('editName').value = product.getName();
+            document.getElementById('editCategory').value = String(product.getCategoryId() ?? '');
+            document.getElementById('editPrice').value = (product.getPrice() / 100).toFixed(2);
+            document.getElementById('editAvailability').checked = product.getAvailability();
+            document.getElementById('editImage').value = '';
+
+            openModal('editModal');
+            document.getElementById('editName').focus();
+        }
+
+        function deleteProduct(id) {
+            if (!ensureSignedIn()) return;
+            const product = productStore.findById(id);
+
+            pendingDeleteId = product.getId();
+            document.getElementById('deleteProductName').textContent = `"${product.getName()}"`;
+            openModal('deleteModal');
+        }
+
+        // ---------------------- SEARCH, FILTER, SORT ----------------------
+
+        function setupSearchAndFilters() {
+            const onChange = () => {
+                currentPage = 1;
+                renderProductsTable();
+            };
+            document.getElementById('searchInput').addEventListener('input', onChange);
+            document.getElementById('categoryFilter').addEventListener('change', onChange);
+        }
+
+        function setupSortingHeaders() {
+            document.querySelectorAll('th[data-sort]').forEach((th) => {
+                th.addEventListener('click', () => {
+                    const col = th.getAttribute('data-sort');
+                    if (currentSort.column === col) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.column = col;
+                        currentSort.direction = 'asc';
+                    }
+                    renderProductsTable();
+                });
+            });
+        }
+
+        function setupTableActions() {
+            document.getElementById('productsTableBody').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const id = Number(btn.dataset.id);
+                if (btn.dataset.action === 'edit') editProduct(id);
+                if (btn.dataset.action === 'delete') deleteProduct(id);
+            });
+        }
+
+        // ---------------------- TABLE ----------------------
+
+        function renderProductsTable() {
+            const keyword = document.getElementById('searchInput').value;
+            const categoryId = document.getElementById('categoryFilter').value;
+
+            const products = productStore.search(keyword, categoryId);
+
+            products.sort((a, b) => {
+                let valA, valB;
+                switch (currentSort.column) {
+                    case 'name': valA = a.getName().toLowerCase(); valB = b.getName().toLowerCase(); break;
+                    case 'category': valA = a.getCategory().toLowerCase(); valB = b.getCategory().toLowerCase(); break;
+                    case 'price': valA = a.getPrice(); valB = b.getPrice(); break;
+                    default: valA = a.getId(); valB = b.getId();
+                }
+                if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            document.querySelectorAll('th[data-sort]').forEach((th) => {
+                const active = th.getAttribute('data-sort') === currentSort.column;
+                th.classList.toggle('is-sorted', active);
+                th.querySelector('.sort-mark').textContent = active
+                    ? (currentSort.direction === 'asc' ? '▲' : '▼')
+                    : '';
+            });
+
+            const totalItems = products.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const pageProducts = products.slice(startIndex, startIndex + itemsPerPage);
+
+            const tbody = document.getElementById('productsTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            emptyState.classList.toggle('hidden', pageProducts.length !== 0);
+
+            pageProducts.forEach((product) => {
+                const tr = document.createElement('tr');
+                const imgHtml = product.getImageUrl()
+                    ? `<img src="${escapeHtml(product.getImageUrl())}" alt="" style="width:32px;height:32px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:8px;">`
+                    : '';
+
+                tr.innerHTML = `
+                    <td class="cell-id" data-label="ID">#${product.getId()}</td>
+                    <td class="cell-name" data-label="Name">${imgHtml}${escapeHtml(product.getName())}</td>
+                    <td class="cell-category" data-label="Category"><span class="category-tag">${escapeHtml(product.getCategory())}</span></td>
+                    <td class="cell-price" data-label="Price">${formatPrice(product.getPrice())}</td>
+                    <td class="text-center" data-label="Availability">
+                        ${product.getAvailability()
+                            ? '<span class="status status-available">Available</span>'
+                            : '<span class="status status-soldout">Out of stock</span>'}
+                    </td>
+                    <td class="cell-actions">
+                        <button type="button" class="btn-row" data-action="edit" data-id="${product.getId()}">Edit</button>
+                        <button type="button" class="btn-row btn-delete" data-action="delete" data-id="${product.getId()}">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const endDisplay = Math.min(startIndex + itemsPerPage, totalItems);
+            document.getElementById('pageRangeText').textContent =
+                totalItems === 0 ? '0' : `${startIndex + 1}-${endDisplay} of ${totalItems}`;
+
+            renderPaginationControls(totalPages);
+        }
+
+        function renderPaginationControls(totalPages) {
+            const container = document.getElementById('paginationControls');
+            container.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const makeButton = (label, onClick, { active = false, disabled = false } = {}) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `page-btn${active ? ' is-active' : ''}`;
+                btn.textContent = label;
+                btn.disabled = disabled;
+                btn.onclick = onClick;
+                container.appendChild(btn);
+            };
+
+            makeButton('Previous', () => { currentPage--; renderProductsTable(); }, { disabled: currentPage === 1 });
+
+            for (let i = 1; i <= totalPages; i++) {
+                makeButton(String(i), () => { currentPage = i; renderProductsTable(); }, { active: i === currentPage });
+            }
+
+            makeButton('Next', () => { currentPage++; renderProductsTable(); }, { disabled: currentPage === totalPages });
+        }
+
+        // ---------------------- IMPORT / EXPORT JSON ----------------------
+
+        function setupImportExport() {
+            const exportBtn = document.getElementById('exportJsonBtn');
+            const importInput = document.getElementById('importJsonInput');
+
+            exportBtn.addEventListener('click', () => {
+                const json = JSON.stringify(productStore.getAll(), null, 2);
+                const url = 'data:text/json;charset=utf-8,' + encodeURIComponent(json);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `products_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            });
+
+            importInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (!ensureSignedIn()) {
+                    importInput.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        if (!Array.isArray(data)) throw new Error('Invalid file structure.');
+
+                        const categories = productStore.getCategories();
+                        let added = 0;
+                        let skipped = 0;
+
+                        for (const item of data) {
+                            try {
+                                const categoryId = item.category_id
+                                    ?? item.category?.id
+                                    ?? categories.find((c) => c.name.toLowerCase() === String(item.category).toLowerCase())?.id;
+
+                                if (!item.name || !categoryId || item.price === undefined) {
+                                    throw new Error('missing fields');
+                                }
+
+                                const priceCents = Number.isInteger(item.price)
+                                    ? item.price
+                                    : eurosToCents(item.price);
+
+                                await productStore.add({
+                                    name: item.name,
+                                    categoryId: Number(categoryId),
+                                    priceCents,
+                                    availability: item.availability ?? true
+                                });
+                                added++;
+                            } catch {
+                                skipped++;
+                            }
+                        }
+
+                        alert(`Imported ${added} products.` + (skipped ? ` Skipped ${skipped} invalid.` : ''));
+                        renderProductsTable();
+                    } catch (err) {
+                        alert('Error during import: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+                importInput.value = '';
+            });
+        }
+
+        // escapes product text before inserting into HTML
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>

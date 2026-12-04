@@ -1,66 +1,100 @@
-// ---------------------- Helper funcs ----------------------
+//deployed Rails API URL
+const API_URL = 'http://localhost:3000';
 
-// checks if price is a valid number and throws an error if not
-function validatePrice(price) {
-  const numPrice = Number(price); // makes sure price is turned into an actual number ('25' -> 25 or 'abc' -> NaN)
-  if (!Number.isFinite(numPrice) || numPrice <= 0){
-    throw new Error('Η τιμή πρέπει να είναι θετικός αριθμός.');
+// ---------------------- Helpers ----------------------
+
+// Validates an integer price in cents (e.g. 4999 for €49.99)
+function validatePriceCents(cents) {
+  if (!Number.isInteger(cents) || cents < 0) {
+    throw new Error('Price must be a non-negative integer in cents.');
   }
-  return numPrice;
+  return cents;
 }
 
-// removes accents from greek text
+// Converts decimal user input (e.g. "49.99") to integer cents (4999)
+function eurosToCents(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) {
+    throw new Error('Price must be a positive number.');
+  }
+  return validatePriceCents(Math.round(num * 100));
+}
+
+// Formats integer cents for UI display (change currency to "USD" if needed)
+function formatPrice(cents) {
+  return new Intl.NumberFormat('en-IE', {
+    style: 'currency',
+    currency: 'EUR'
+  }).format(cents / 100);
+}
+
+// Removes accents for accent-insensitive search
 function removeAccents(text) {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// ---------------------- API Client ----------------------
+
+class ApiError extends Error {
+  constructor(status, body) {
+    let message = body?.error || `Request failed with status ${status}`;
+    if (status === 401) {
+      message = 'Invalid admin username or password.';
+    } else if (status === 422 && body?.errors) {
+      message = Object.entries(body.errors)
+        .map(([field, msgs]) => (field === 'base' ? msgs.join(', ') : `${field}: ${msgs.join(', ')}`))
+        .join(' | ');
+    }
+    super(message);
+    this.status = status;
+    this.errors = body?.errors || {};
+  }
+}
+
+async function api(path, { method = 'GET', body, auth, signal } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (auth) {
+    headers.Authorization = `Basic ${btoa(`${auth.username}:${auth.password}`)}`;
+  }
+
+  // For FormData, the browser sets the multipart Content-Type header automatically
+  if (body && !(body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(body);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { method, headers, body, signal });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(response.status, data);
+  return data;
 }
 
 // ---------------------- Product ----------------------
 
 class Product {
-
   #id;
   #name;
   #category;
-  #price;
+  #price; // integer in cents
   #availability;
+  #imageUrl;
 
-  constructor(id, name, category, price, availability) {
+  constructor(id, name, category, priceCents, availability, imageUrl = null) {
     this.#id = id;
-    this.#name = name.trim().toUpperCase();
-    this.#category = category.trim().toUpperCase();
-    this.#price = validatePrice(price);
+    this.#name = String(name).trim();
+    this.#category = category || { id: null, name: 'Uncategorized' };
+    this.#price = validatePriceCents(Number(priceCents));
     this.#availability = Boolean(availability);
+    this.#imageUrl = imageUrl;
   }
-
-  // getters
 
   getId() { return this.#id; }
-
   getName() { return this.#name; }
-
-  getCategory() { return this.#category; }
-
-  getPrice() { return this.#price; }
-
+  getCategory() { return this.#category.name; }
+  getCategoryId() { return this.#category.id; }
+  getPrice() { return this.#price; } // returns integer cents
   getAvailability() { return this.#availability; }
-
-  // editors
-
-  editName(newName) { this.#name = newName.trim().toUpperCase(); }
-
-  editCategory(newCategory) { this.#category = newCategory.trim().toUpperCase(); }
-
-  editPrice(newPrice) {
-    this.#price = validatePrice(newPrice);
-  }
-
-  editAvailability(newAvailability) { this.#availability = Boolean(newAvailability); }
-
-  toString() {
-    return `#${this.#id} ${this.#name} (${this.#category}) - €${this.#price} - ${
-      this.#availability ? 'Διαθέσιμο' : 'Μη διαθέσιμο'
-    }`;
-  }
+  getImageUrl() { return this.#imageUrl; }
 
   toJSON() {
     return {
@@ -69,118 +103,138 @@ class Product {
       category: this.#category,
       price: this.#price,
       availability: this.#availability,
+      image_url: this.#imageUrl
     };
   }
 
-   // rebuilds product from a plain object read from localStorage
   static fromJSON(data) {
-    return new Product(data.id, data.name, data.category, data.price, data.availability);
+    return new Product(
+      data.id,
+      data.name,
+      data.category,
+      data.price,
+      data.availability,
+      data.image_url ?? null
+    );
   }
 }
 
 // ---------------------- ProductStore ----------------------
 
 class ProductStore {
-  #idCounter = 1; // keeps track of the next product ID
-  #lastDeleted = null; // holds whatever delete() returns
-
-  static STORAGE_KEY = 'eshop_products';
-
   #products = [];
+  #categories = [];
+  #auth = null; // kept in memory only, never persisted in code/storage
 
-  // helper func to find index of requested id
+  async signIn(username, password) {
+    const candidate = { username: username.trim(), password };
+    // Verify credentials against the protected admin endpoint
+    const productsData = await api('/admin/products', { auth: candidate });
+    this.#auth = candidate;
+    this.#products = productsData.map((item) => Product.fromJSON(item));
+  }
+
+  signOut() {
+    this.#auth = null;
+  }
+
+  getAuthUsername() {
+    return this.#auth ? this.#auth.username : null;
+  }
+
+  isAuthenticated() {
+    return this.#auth !== null;
+  }
+
+  #requireAuth() {
+    if (!this.#auth) {
+      throw new Error('Please sign in as admin first.');
+    }
+    return this.#auth;
+  }
+
   #indexOf(id) {
-    const num = Number(id); // converts id value to number
-    if (!Number.isInteger(num)) return -1;   // if id is not a number
-
+    const num = Number(id);
     return this.#products.findIndex((p) => p.getId() === num);
   }
 
-  constructor() {
-      this.load();
+  async load() {
+    const [categoriesData, productsData] = await Promise.all([
+      api('/categories'),
+      api('/products')
+    ]);
+    this.#categories = categoriesData;
+    this.#products = productsData.map((item) => Product.fromJSON(item));
   }
 
-  load() {
-    try {
-      const raw = localStorage.getItem(ProductStore.STORAGE_KEY);
-      const data = raw ? JSON.parse(raw) : [];
-      this.#products = data.map((item) => Product.fromJSON(item));
-      const length = this.#products.length;
-      if (length === 0){
-        this.#idCounter = 1;
-
-      } else {
-        const ids = this.#products.map((p) => p.getId()); // builds new array with products mapped to the id
-        this.#idCounter = Math.max(...ids) + 1; // finds max id and adds 1.
-      }
-
-    } catch (err) {
-      console.error('Αδύνατη φόρτωση προϊόντων, λίστα κενή:', err);
-      this.#products = [];
-      this.#idCounter = 1;
-    }
-  }
-
-  save() {
-    localStorage.setItem(ProductStore.STORAGE_KEY, JSON.stringify(this.#products));
+  getCategories() {
+    return [...this.#categories];
   }
 
   getAll() {
-    return [...this.#products]; // return array copy to prevent external changes to the actual products array
-  }
-
-  add(name, category, price, availability) {
-    const product = new Product(this.#idCounter, name, category, price, availability);
-    this.#products.push(product);
-    this.#idCounter++;
-    this.save();
-    return product;
+    return [...this.#products];
   }
 
   findById(id) {
-    const index = this.#indexOf(id); // finds index of product with given id in the array
-    if (index === -1) {
-      throw new Error(`Δεν βρέθηκε προϊόν με id '${id}'`);
-    }
-
+    const index = this.#indexOf(id);
+    if (index === -1) throw new Error(`Product #${id} not found.`);
     return this.#products[index];
   }
 
-  update(id, newData) {
-    const product = this.findById(id); // throws if not found
-    if (newData.price !== undefined) product.editPrice(newData.price);
-    if (newData.name !== undefined) product.editName(newData.name);
-    if (newData.category !== undefined) product.editCategory(newData.category);
-    if (newData.availability !== undefined) product.editAvailability(newData.availability);
+  #buildPayload({ name, categoryId, priceCents, availability, imageFile }) {
+    if (priceCents !== undefined) validatePriceCents(priceCents);
 
-    this.save();
-  }
-
-  delete(id) {
-    const product = this.findById(id); // throws if not found
-    const index = this.#products.indexOf(product); // position of that object
-    this.#products.splice(index, 1);
-    this.save();
-
-    this.#lastDeleted = { product: product, index: index };
-    return this.#lastDeleted;
-  }
-
-  undoDelete(){
-    if ( this.#lastDeleted === null ) {
-      throw new Error(`Δεν υπάρχει κανένα προϊόν που να έχει διαγραφεί.`);
+    if (imageFile) {
+      const formData = new FormData();
+      if (name !== undefined) formData.append('product[name]', name.trim());
+      if (categoryId !== undefined) formData.append('product[category_id]', String(categoryId));
+      if (priceCents !== undefined) formData.append('product[price]', String(priceCents));
+      if (availability !== undefined) formData.append('product[availability]', String(Boolean(availability)));
+      formData.append('product[image]', imageFile);
+      return formData;
     }
-    this.#products.splice(this.#lastDeleted.index, 0, this.#lastDeleted.product); // inserts product at index and shifts everything to the right
-    this.#lastDeleted = null;
-    this.save();
+
+    const product = {};
+    if (name !== undefined) product.name = name.trim();
+    if (categoryId !== undefined) product.category_id = Number(categoryId);
+    if (priceCents !== undefined) product.price = priceCents;
+    if (availability !== undefined) product.availability = Boolean(availability);
+    return { product };
   }
 
-  // keyword matches the name
-  search(keyword = '', category = '') {
-    const term = removeAccents(keyword).trim().toUpperCase(); // removes accents, turns to Upper case
+  async add({ name, categoryId, priceCents, availability, imageFile = null }) {
+    const auth = this.#requireAuth();
+    const body = this.#buildPayload({ name, categoryId, priceCents, availability, imageFile });
+    const created = await api('/admin/products', { method: 'POST', auth, body });
+    const product = Product.fromJSON(created);
+    this.#products.push(product);
+    return product;
+  }
+
+  async update(id, { name, categoryId, priceCents, availability, imageFile = null }) {
+    const auth = this.#requireAuth();
+    const body = this.#buildPayload({ name, categoryId, priceCents, availability, imageFile });
+    const updated = await api(`/admin/products/${id}`, { method: 'PATCH', auth, body });
+    const product = Product.fromJSON(updated);
+    const index = this.#indexOf(id);
+    if (index !== -1) this.#products[index] = product;
+    return product;
+  }
+
+  async delete(id) {
+    const auth = this.#requireAuth();
+    const product = this.findById(id);
+    await api(`/admin/products/${id}`, { method: 'DELETE', auth });
+    const index = this.#indexOf(id);
+    this.#products.splice(index, 1);
+    return { product, index };
+  }
+
+  search(keyword = '', categoryId = '') {
+    const term = removeAccents(keyword).trim().toUpperCase();
     return this.#products.filter((p) => {
       const matchesKeyword = term === '' || removeAccents(p.getName()).toUpperCase().includes(term);
-      const matchesCategory = category === '' || p.getCategory() === category.trim().toUpperCase();
+      const matchesCategory = categoryId === '' || String(p.getCategoryId()) === String(categoryId);
       return matchesKeyword && matchesCategory;
     });
   }
