@@ -1,8 +1,15 @@
 # CrashOut — Dumb Ways to Procrastinate
 
-A **Dumb Ways to Die**–inspired To-Do app that nags you out loud with **ElevenLabs** voices if you don't finish your tasks in time. You get **3 Bean Lives**—ignore 3 nags and the app goes into **TOTAL CRASHOUT!**
+A **Dumb Ways to Die**–inspired To-Do app that nags you out loud with **ElevenLabs** voices if you don't finish your tasks in time. You get **3 Bean Lives**—ignore 3 nags and the app goes into **TOTAL CRASHOUT!**. Created as our entry for the Commit Athens hackathon
 
 ---
+## Contributors
+| Name |
+|------|
+| Markos Theocharis |
+| Marilena Kosma |
+| Apostolos Magklaras |
+| Nikos Kollaros |
 
 ## Features
 
