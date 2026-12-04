@@ -61,6 +61,7 @@ export function HairlineFigure({ name, value, onRead, className = "" }: Props) {
       const w = window as HairlineWindow;
       await new Promise<void>((resolve) => {
         w.hairline = (fig: Figure) => {
+          if (cancelled) return resolve();
           const HL = w.HL!;
           HL.inject(document);
           host.setAttribute("data-hairline", fig.name);
@@ -87,7 +88,7 @@ export function HairlineFigure({ name, value, onRead, className = "" }: Props) {
         document.body.appendChild(s);
         s.onload = () => s.remove();
       });
-    });
+    }).catch(() => undefined);
     return () => {
       cancelled = true;
       handle.current?.destroy();

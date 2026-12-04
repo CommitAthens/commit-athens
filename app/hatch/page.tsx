@@ -9,7 +9,7 @@ import { Dialogue } from "@/components/Dialogue";
 import { Confetti, useGame, useRespect } from "@/components/game";
 
 // TODO(F4): personas come from MediaPipe landmarks once FaceScan lands; until then each face is
-// read from its name, so the same family always gets the same verdict.
+// read from its name and the round, so a rematch can go the other way.
 function personaFrom(seed: string): Persona {
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -38,9 +38,9 @@ export default function HatchPage() {
 
   return (
     <main className="anim-iris flex flex-1 flex-col gap-6">
-      <section className="chunky rounded-[var(--radius-l)] bg-hatch px-5 pb-6 pt-5">
+      <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
         <p className="hud text-ink-soft">{respect ? "Baptism" : "World 1"}</p>
-        <h1 className="mt-1 text-[2.6rem] leading-[1.02] text-ink">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
+        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
         <p className="mt-2 text-ink-soft">{respect ? "A gentle family comparison." : "Winner names the baby. Loser gets first dibs on the sweets."}</p>
       </section>
 
@@ -104,6 +104,7 @@ export default function HatchPage() {
 }
 
 function Fighter({ name, score, won, side }: { name: string; score?: number; won?: boolean; side: "left" | "right" }) {
+  const respect = useRespect();
   return (
     <div className={`flex flex-col gap-2 ${side === "right" ? "items-end text-right" : ""}`}>
       <PhotoSlot label={`Pappou ${name}`} fill={side === "left" ? "bg-hatch" : "bg-match"} />
@@ -118,7 +119,7 @@ function Fighter({ name, score, won, side }: { name: string; score?: number; won
             style={{ transform: `scaleX(${score ?? 0})`, transition: "transform 900ms var(--ease-pop)" }}
           />
         </div>
-        {won && (
+        {won && !respect && (
           <p className="mt-1 font-display text-lg text-ink" style={{ animation: "stamp-in 500ms var(--ease-pop) 400ms both" }}>
             Wins the name
           </p>

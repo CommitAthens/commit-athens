@@ -20,9 +20,14 @@ export function tagsOf(text: string): string[] {
 export function speak(text: string, respectMode: boolean, events: SpeakEvents = {}): SpeakHandle {
   let stopped = false;
   let audio: HTMLAudioElement | null = null;
+  let blobUrl: string | null = null;
+  let finished = false;
   let resolveDone: () => void = () => {};
   const done = new Promise<void>((r) => (resolveDone = r));
   const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
     events.onEnd?.();
     resolveDone();
   };
@@ -41,6 +46,7 @@ export function speak(text: string, respectMode: boolean, events: SpeakEvents = 
     };
     u.onend = finish;
     u.onerror = finish;
+    // cancel() fires onerror on the utterance it cuts off; that one belongs to an earlier speak()
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   };
@@ -52,9 +58,9 @@ export function speak(text: string, respectMode: boolean, events: SpeakEvents = 
   })
     .then(async (r) => {
       if (!r.ok || !(r.headers.get("content-type") ?? "").startsWith("audio")) throw new Error("no tts");
-      const url = URL.createObjectURL(await r.blob());
+      blobUrl = URL.createObjectURL(await r.blob());
       if (stopped) return finish();
-      audio = new Audio(url);
+      audio = new Audio(blobUrl);
       audio.onplay = () => events.onStart?.();
       audio.onended = finish;
       audio.onerror = finish;

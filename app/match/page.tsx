@@ -24,6 +24,10 @@ export default function MatchPage() {
   const [scanned, setScanned] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
 
   useEffect(() => {
     if (video.current && stream) video.current.srcObject = stream;
@@ -42,7 +46,8 @@ export default function MatchPage() {
   function scan() {
     setScanned(false);
     setScanning(true);
-    window.setTimeout(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
       setScanning(false);
       setScanned(true);
       unlock({ id: "aunt", title: "Aunt spotted", detail: "Saw her before she saw you." });
@@ -54,9 +59,9 @@ export default function MatchPage() {
 
   return (
     <main className="anim-iris flex flex-1 flex-col gap-6">
-      <section className="chunky rounded-[var(--radius-l)] bg-match px-5 pb-6 pt-5">
+      <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
         <p className="hud text-ink-soft">{respect ? "Wedding" : "World 2"}</p>
-        <h1 className="mt-1 text-[2.6rem] leading-[1.02] text-ink">{respect ? "Welcome every guest." : "The Aunt Detector."}</h1>
+        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">{respect ? "Welcome every guest." : "The Aunt Detector."}</h1>
         <p className="mt-2 text-ink-soft">{respect ? "See who has arrived." : "Point it at the room. Know who will ask before they ask."}</p>
       </section>
 
@@ -113,7 +118,7 @@ export default function MatchPage() {
         <button type="button" onClick={camera} className="chunky rounded-full bg-white px-4 py-3 text-ink">
           {stream ? "Camera on" : "Use camera"}
         </button>
-        <label className="chunky cursor-pointer rounded-full bg-white px-4 py-3 text-center text-ink">
+        <label className="chunky cursor-pointer rounded-full bg-white px-4 py-3 text-center text-ink focus-within:outline focus-within:outline-[2.5px] focus-within:outline-offset-[3px] focus-within:outline-dispatch-deep">
           Add a photo
           <input
             type="file"
@@ -121,7 +126,9 @@ export default function MatchPage() {
             className="sr-only"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) setPhoto(URL.createObjectURL(f));
+              if (!f) return;
+              setStream(null);
+              setPhoto(URL.createObjectURL(f));
             }}
           />
         </label>

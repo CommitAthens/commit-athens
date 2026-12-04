@@ -32,7 +32,7 @@ export function LifeMap() {
   const here = NODES[at];
 
   return (
-    <nav aria-label="Ceremonies" className="relative mx-auto mb-14 aspect-[4/5.6] w-full [container-type:inline-size]">
+    <nav aria-label="Ceremonies" className="relative mx-auto mb-14 mt-12 aspect-[4/5.6] w-full [container-type:inline-size]">
       {/* the road between the three worlds */}
       <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
         <path

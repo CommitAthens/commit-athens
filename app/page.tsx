@@ -23,7 +23,7 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col gap-6">
       <section className="anim-rise">
-        <h1 className="text-[2.75rem] leading-[1.02] text-ink">
+        <h1 className="shine text-[2.9rem] leading-[1.02]">
           {respect ? "Every ceremony, planned with care." : "Your life has three levels."}
         </h1>
         <p className="mt-3 max-w-[22rem] text-lg text-ink-soft">

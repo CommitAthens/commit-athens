@@ -46,7 +46,13 @@ export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychro
     return () => window.clearTimeout(t);
   }, [shown, typing, plain.length, lineKey]);
 
-  useEffect(() => () => handle.current?.stop(), []);
+  // a new line, or Respect Mode flipping, silences whatever was still being said
+  useEffect(() => {
+    return () => {
+      handle.current?.stop();
+      handle.current = null;
+    };
+  }, [lineKey]);
 
   function play() {
     handle.current?.stop();
@@ -94,7 +100,7 @@ export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychro
         <button
           type="button"
           onClick={play}
-          aria-label={talking ? "Polychronis is speaking" : "Hear Polychronis"}
+          aria-label={talking ? `${speaker} is speaking` : `Hear ${speaker}`}
           className={`chunky grid h-11 w-11 shrink-0 place-items-center rounded-full ${talking ? "bg-gold" : "bg-paper"}`}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-ink">
@@ -110,7 +116,7 @@ export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychro
   );
 }
 
-const BARS = Array.from({ length: 22 }, (_, k) => 0.35 + 0.65 * Math.abs(Math.sin(k * 1.7 + 0.4)));
+const BARS = Array.from({ length: 22 }, (_, k) => Math.round((0.35 + 0.65 * Math.abs(Math.sin(k * 1.7 + 0.4))) * 100) / 100);
 
 /** Bars that bounce while the voice talks and kick on every word boundary. */
 export function Waveform({ active, beat = 0 }: { active: boolean; beat?: number }) {
@@ -121,7 +127,7 @@ export function Waveform({ active, beat = 0 }: { active: boolean; beat?: number 
           key={k}
           className="flex h-full flex-1 items-center"
           style={{
-            transform: `scaleY(${active ? 0.45 + h * 0.55 * (((k + beat) % 4) / 4 + 0.25) : 0.14})`,
+            transform: `scaleY(${active ? (0.45 + h * 0.55 * (((k + beat) % 4) / 4 + 0.25)).toFixed(3) : 0.14})`,
             opacity: active ? 1 : 0.35,
             transition: "transform 160ms var(--ease-pop), opacity 260ms var(--ease-lift)",
           }}

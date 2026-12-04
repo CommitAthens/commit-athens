@@ -64,10 +64,10 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
       id: `custom-${finish.id}-${lining.id}-${[...extras].sort().join("-")}`,
       category: "dispatch",
       kind: "coffin",
-      name: `Forever Trunk, ${finish.name.toLowerCase()}`,
+      name: respect ? `Casket, ${finish.name.toLowerCase()}` : `Forever Trunk, ${finish.name.toLowerCase()}`,
       tags: { elegance: stats.elegance / 10, drama: stats.drama / 10, smile: stats.comfort / 10, energy: stats.legroom / 10 },
       image: "",
-      blurb: `${lining.name} lining${extras.length ? `, ${extras.length} extras` : ""}. Engraved: ${engraving || "nothing, very modern"}.`,
+      blurb: `${lining.name} lining${extras.length ? `, ${extras.length} extras` : ""}. Engraved: ${engraving || (respect ? "none" : "nothing, very modern")}.`,
       price,
     });
   }
@@ -96,7 +96,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
       </div>
 
       {/* RPG stats */}
-      <dl className="grid grid-cols-2 gap-x-5 gap-y-3">
+      <dl className={`grid grid-cols-2 gap-x-5 gap-y-3 ${respect ? "hidden" : ""}`}>
         {(Object.keys(STAT_NAMES) as (keyof Stats)[]).map((k) => (
           <div key={k}>
             <dt className="hud flex justify-between text-ink-soft">
@@ -182,20 +182,20 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
           />
           <span className="hud text-ink-soft">opens to {lid}°</span>
         </label>
-        <label className="flex flex-col gap-2">
+        <label className="flex min-w-0 flex-col gap-2">
           <span className="font-display text-xl text-ink">Engraving</span>
           <input
             value={engraving}
             maxLength={22}
             onChange={(e) => setEngraving(e.target.value)}
-            className="chunky rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
+            className="chunky w-full min-w-0 rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
           />
         </label>
       </div>
 
       <div className="chunky flex items-center justify-between gap-3 rounded-full bg-ink py-2 pl-6 pr-2 text-paper">
         <span className="flex flex-col leading-tight">
-          <span className="hud text-dispatch">Total</span>
+          <span className="hud text-ink-soft">Total</span>
           <span className="font-display text-2xl tabular-nums">€{price.toLocaleString("en-US")}</span>
         </span>
         <button type="button" onClick={book} className="chunky rounded-full bg-gold px-5 py-3 font-medium text-ink">

@@ -35,9 +35,9 @@ export function DispatchLevel() {
 
   return (
     <main className="anim-iris flex flex-1 flex-col gap-6">
-      <section className="rounded-[var(--radius-l)] bg-dispatch px-5 pb-6 pt-5 chunky">
+      <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
         <p className="hud text-ink-soft">{respect ? "Farewell planning" : "World 3"}</p>
-        <h1 className="mt-1 text-[2.6rem] leading-[1.02] text-ink">
+        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">
           {respect ? "A farewell, on your terms." : "Your final vacation."}
         </h1>
         <p className="mt-2 text-ink-soft">{respect ? "Planned by you, for you, with care." : "All inclusive. Ocean views. Checkout: never."}</p>
@@ -124,18 +124,18 @@ function Sommelier({ onNext, onPair }: { onNext: () => void; onPair: () => void 
               style={{ background: c, top: a, height: `calc(${b} - ${a})`, clipPath: `polygon(0 ${8 + k * 3}%, 100% 0, 100% 100%, 0 100%)`, animation: `rise 800ms var(--ease-pop) ${k * 90}ms both` }}
             />
           ))}
-          <span className="absolute left-5 top-4 hud rounded-full bg-paper px-3 py-1 text-ink">Vintage 2026</span>
+          {!respect && <span className="absolute left-5 top-4 hud rounded-full bg-paper px-3 py-1 text-ink">Vintage 2026</span>}
         </div>
         <div className="p-5">
           <h3 className="text-3xl leading-tight text-ink">{SOIL.name}</h3>
           <p className="mt-1 text-ink-soft">{SOIL.blurb}</p>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tasting notes">
+          {!respect && (<ul className="mt-4 flex flex-wrap gap-2" aria-label="Tasting notes">
             {NOTES.map((n) => (
               <li key={n} className="chunky rounded-full bg-paper px-3 py-1 text-sm text-ink">
                 {n}
               </li>
             ))}
-          </ul>
+          </ul>)}
         </div>
       </article>
 
@@ -170,7 +170,7 @@ function BoardingPass({ cart, onClear }: { cart: Item[]; onClear: () => void }) 
     <section className="flex flex-col gap-5">
       <h2 className="text-4xl leading-tight text-ink">{respect ? "Your arrangements" : "The Forever Package"}</h2>
 
-      <article className="chunky relative rounded-[var(--radius-l)] bg-white" aria-label="Boarding pass">
+      <article className="holo chunky relative rounded-[var(--radius-l)] bg-white" aria-label="Boarding pass">
         {booked && !respect && <Confetti key="burst" />}
         <div className="rounded-t-[calc(var(--radius-l)-2px)] bg-dispatch px-5 py-4">
           <div className="flex items-end justify-between">

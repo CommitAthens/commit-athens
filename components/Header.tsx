@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppState } from "@/components/app-state";
 import { useGame } from "@/components/game";
+import { FairyLights, SantaHat } from "@/components/Festive";
 
 const LEVEL: Record<string, string> = { "/hatch": "World 1", "/match": "World 2", "/dispatch": "World 3" };
 
@@ -17,8 +18,9 @@ export function Header() {
     <header className="sticky top-0 z-30 -mx-4 mb-4 bg-paper px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="group flex items-center gap-2 rounded-full">
-          <span className="chunky grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-xl text-ink transition-transform group-hover:rotate-[-8deg]">
+          <span className="chunky relative grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-xl text-ink transition-transform group-hover:rotate-[-8deg]">
             Π
+            {!on && <SantaHat className="-right-2 -top-4 h-5 w-7 rotate-12" />}
           </span>
           <span className="font-display text-2xl leading-none text-ink">Polychronis</span>
         </Link>
@@ -43,6 +45,7 @@ export function Header() {
         </button>
       </div>
 
+      {!on && <FairyLights />}
       {!on && (
         <div className="hud mt-2 flex items-center justify-between text-ink-soft">
           <span>{LEVEL[path] ?? "World map"}</span>
