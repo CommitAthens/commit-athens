@@ -17,6 +17,7 @@
 | D12 | Same emoji from several givers | **Allowed.** |
 | D13 | Late join | **Not allowed.** The game starts only once everybody has joined, and then the room locks. |
 | D15 | Starting the game | **The host presses Start** once they see everybody in the player list. |
+| D16 | Editing a wish | **Allowed** until Phase 1 ends. |
 | D14 | Same room or remote | **Both.** Every player's own screen shows everything; no shared screen is needed. |
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
@@ -68,7 +69,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - Each player privately types **a gift they would want**, up to **20 characters**.
 - Other players cannot see wishes (D3). In Phase 2, players guess based on how well they know each other.
 - The phase ends when every player has submitted or, if the timer is on, when it runs out (`WISH_SECONDS`).
-- A player can edit their wish until the phase ends. **[OPEN]**
+- A player can edit their wish until the phase ends (D16).
 
 ### 4.3 Phase 2: Give (optionally timed)
 - Each player gives **one emoji gift to every other player**, chosen from the emoji gift catalog (section 7).
@@ -93,6 +94,8 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 - FR7: **The session never dies** (D8). The player's session is kept in the browser (a cookie or localStorage token tied to their seat). Locking the phone, switching apps, refreshing or closing the tab and opening the link again all put the player straight back into **their room, in the current phase**, with no code to re-enter and no duplicate player. The session lasts as long as the room (FR2).
 - FR7a: **Picks are saved as they're made.** Every wish edit and every gift pick goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
 - FR7b: The timer keeps running while a player is away; only the host being away pauses the room (FR21).
+- FR7c: A session belongs to one browser. A player who switches to a different phone or browser can't get back into their seat. In the lobby, the host can remove the old seat (FR22) so they can join again; after the start, that player is out of luck. **[OPEN]** Is that acceptable?
+- FR22: **In the lobby the host can remove a player** (for example someone who joined twice) and can **close the room**, which sends everyone out. Other players can leave the lobby. Nobody can leave after the game starts.
 
 ### 5.3 Wish input
 - FR8: A strict limit of 20 characters (D9), enforced on both the client and the server. Implementation note: count with `Intl.Segmenter` so the client and server agree if someone types an emoji.
@@ -178,12 +181,13 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 ## 10. Open decisions (checklist)
 
 - [ ] Catalog contract (D11)
+- [ ] Switching devices mid-game (FR7c)
 - [ ] Later: what happens after Phase 2 (D1), group size (D4), moderation (D10)
 
 ## 11. Proposed milestones
 
 1. **M0, contract:** agree on the catalog type (section 7) and build a stub catalog.
-2. **M1, lobby:** create a room and join with code and name, live player list, session restore.
+2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
 3. **M2, phases:** wish and give phases, the optional 2:00 timer, auto-advance, auto-fill, keeping the screen on, pausing while the host is away.
 4. **M3, polish:** accessibility, mobile QA, swap in the real catalog.
 5. **Later:** what comes after Phase 2 (D1).

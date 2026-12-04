@@ -1,0 +1,282 @@
+import { MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, ONLINE_WINDOW_MS, ROOM_TTL_SECONDS } from "./config";
+import type { Store } from "./store";
+import { cleanName, graphemeLength, nameKey, normalizeCode, randomCode } from "./text";
+import type { Player, Room, RoomView, Session } from "./types";
+
+export type ErrorCode =
+  | "invalid_name"
+  | "name_taken"
+  | "invalid_code"
+  | "room_not_found"
+  | "game_started"
+  | "room_full"
+  | "already_in_room"
+  | "not_in_room"
+  | "not_host"
+  | "not_enough_players"
+  | "player_not_found"
+  | "busy";
+
+/** An expected failure with a message that's safe to show the player. */
+export class GameError extends Error {
+  constructor(
+    public code: ErrorCode,
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function validName(raw: unknown): string {
+  const name = cleanName(raw);
+  const len = graphemeLength(name);
+  if (len < 1 || len > NAME_MAX) {
+    throw new GameError("invalid_name", 400, `Names must be 1 to ${NAME_MAX} characters.`);
+  }
+  return name;
+}
+
+function validCode(raw: unknown): string {
+  const code = normalizeCode(raw);
+  if (!code) throw new GameError("invalid_code", 400, "That doesn't look like a room code.");
+  return code;
+}
+
+/**
+ * Applies `change` to the latest copy of the room and saves it, retrying if
+ * another request wrote in between. `change` may throw a GameError to abort.
+ */
+async function updateRoom(store: Store, code: string, change: (room: Room) => Room): Promise<Room> {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const current = await store.getRoom(code);
+    if (!current) throw new GameError("room_not_found", 404, "This room doesn't exist anymore.");
+    const next = { ...change(structuredClone(current)), version: current.version + 1 };
+    if (await store.replaceRoom(next, current.version, ROOM_TTL_SECONDS)) return next;
+    // Lost the race: back off a little (with jitter) so contenders spread out.
+    await new Promise((r) => setTimeout(r, Math.random() * 10 * (attempt + 1)));
+  }
+  throw new GameError("busy", 503, "The room is busy. Please try again.");
+}
+
+/** Returns the caller's session if it still points at a live seat in a live room. */
+export async function currentSession(
+  store: Store,
+  token: string | undefined,
+): Promise<{ session: Session; room: Room } | null> {
+  if (!token) return null;
+  const session = await store.getSession(token);
+  if (!session) return null;
+  const room = await store.getRoom(session.code);
+  if (!room || !room.players.some((p) => p.id === session.playerId)) {
+    await store.deleteSession(token);
+    return null;
+  }
+  return { session, room };
+}
+
+async function assertNotSeatedElsewhere(store: Store, token: string | undefined) {
+  const existing = await currentSession(store, token);
+  if (existing) {
+    throw new GameError(
+      "already_in_room",
+      409,
+      `You're already in room ${existing.room.code}. Leave it first.`,
+    );
+  }
+}
+
+function newPlayer(name: string, isHost: boolean, now: number): Player {
+  return { id: crypto.randomUUID(), name, isHost, joinedAt: now };
+}
+
+async function seat(store: Store, code: string, playerId: string): Promise<Session> {
+  const session = { token: crypto.randomUUID(), code, playerId };
+  await store.setSession(session, ROOM_TTL_SECONDS);
+  return session;
+}
+
+export async function createRoom(
+  store: Store,
+  rawName: unknown,
+  existingToken?: string,
+  now = Date.now(),
+): Promise<{ room: Room; session: Session }> {
+  const name = validName(rawName);
+  await assertNotSeatedElsewhere(store, existingToken);
+
+  const host = newPlayer(name, true, now);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const room: Room = {
+      code: randomCode(),
+      hostPlayerId: host.id,
+      phase: "lobby",
+      players: [host],
+      createdAt: now,
+      startedAt: null,
+      version: 1,
+    };
+    if (await store.createRoom(room, ROOM_TTL_SECONDS)) {
+      return { room, session: await seat(store, room.code, host.id) };
+    }
+  }
+  throw new GameError("busy", 503, "Couldn't create a room. Please try again.");
+}
+
+export async function joinRoom(
+  store: Store,
+  rawCode: unknown,
+  rawName: unknown,
+  existingToken?: string,
+  now = Date.now(),
+): Promise<{ room: Room; session: Session }> {
+  const code = validCode(rawCode);
+  const name = validName(rawName);
+  await assertNotSeatedElsewhere(store, existingToken);
+
+  const player = newPlayer(name, false, now);
+  const room = await updateRoom(store, code, (room) => {
+    if (room.phase !== "lobby") {
+      throw new GameError("game_started", 409, "This game has already started.");
+    }
+    if (room.players.length >= MAX_PLAYERS) {
+      throw new GameError("room_full", 409, "This room is full.");
+    }
+    if (room.players.some((p) => nameKey(p.name) === nameKey(name))) {
+      throw new GameError("name_taken", 409, "Someone in this room already has that name.");
+    }
+    room.players.push(player);
+    return room;
+  });
+  return { room, session: await seat(store, code, player.id) };
+}
+
+async function requireSeat(store: Store, rawCode: unknown, token: string | undefined) {
+  const code = validCode(rawCode);
+  const current = await currentSession(store, token);
+  if (!current || current.session.code !== code) {
+    if (!(await store.getRoom(code))) {
+      throw new GameError("room_not_found", 404, "This room doesn't exist anymore.");
+    }
+    throw new GameError("not_in_room", 401, "You're not in this room.");
+  }
+  return current;
+}
+
+/** The caller's view of the room. Also marks them online. */
+export async function viewRoom(
+  store: Store,
+  rawCode: unknown,
+  token: string | undefined,
+  now = Date.now(),
+): Promise<RoomView> {
+  const { session, room } = await requireSeat(store, rawCode, token);
+  await store.touch(room.code, session.playerId, session.token, ROOM_TTL_SECONDS);
+  const seen = await store.lastSeen(room.code);
+  seen[session.playerId] = now;
+  return toView(room, session.playerId, seen, now);
+}
+
+/** View for a page render (no presence write; the page's first poll does that). */
+export async function initialView(store: Store, session: Session, room: Room): Promise<RoomView> {
+  return toView(room, session.playerId, await store.lastSeen(room.code), Date.now());
+}
+
+export function toView(
+  room: Room,
+  youId: string,
+  seen: Record<string, number>,
+  now: number,
+): RoomView {
+  const youAreHost = room.hostPlayerId === youId;
+  return {
+    code: room.code,
+    phase: room.phase,
+    youId,
+    youAreHost,
+    players: room.players.map((p) => ({
+      ...p,
+      online: now - (seen[p.id] ?? 0) < ONLINE_WINDOW_MS,
+    })),
+    minPlayers: MIN_PLAYERS,
+    canStart: youAreHost && room.phase === "lobby" && room.players.length >= MIN_PLAYERS,
+  };
+}
+
+/** Host only. Locks the room and moves to Phase 1. */
+export async function startGame(
+  store: Store,
+  rawCode: unknown,
+  token: string | undefined,
+  now = Date.now(),
+): Promise<Room> {
+  const { session } = await requireSeat(store, rawCode, token);
+  return updateRoom(store, session.code, (room) => {
+    if (room.hostPlayerId !== session.playerId) {
+      throw new GameError("not_host", 403, "Only the host can start the game.");
+    }
+    if (room.phase !== "lobby") return room; // already started; starting twice is harmless
+    if (room.players.length < MIN_PLAYERS) {
+      throw new GameError(
+        "not_enough_players",
+        409,
+        `You need at least ${MIN_PLAYERS} players to start.`,
+      );
+    }
+    room.phase = "wish";
+    room.startedAt = now;
+    return room;
+  });
+}
+
+/**
+ * Leaves the lobby. If the host leaves, the room closes for everyone.
+ * Once the game has started nobody leaves: the session stays so they can come back.
+ */
+export async function leaveRoom(
+  store: Store,
+  rawCode: unknown,
+  token: string | undefined,
+): Promise<{ closed: boolean }> {
+  const { session, room } = await requireSeat(store, rawCode, token);
+  if (room.phase !== "lobby") {
+    throw new GameError("game_started", 409, "The game has started, so you can't leave now.");
+  }
+  if (room.hostPlayerId === session.playerId) {
+    await store.deleteRoom(room.code);
+    await store.deleteSession(session.token);
+    return { closed: true };
+  }
+  await updateRoom(store, room.code, (r) => {
+    r.players = r.players.filter((p) => p.id !== session.playerId);
+    return r;
+  });
+  await store.deleteSession(session.token);
+  return { closed: false };
+}
+
+/**
+ * Host only, lobby only. Removes a player, for example someone who joined twice
+ * from two devices. Their session stops working on its next request.
+ */
+export async function removePlayer(
+  store: Store,
+  rawCode: unknown,
+  token: string | undefined,
+  playerId: unknown,
+): Promise<Room> {
+  const { session } = await requireSeat(store, rawCode, token);
+  return updateRoom(store, session.code, (room) => {
+    if (room.hostPlayerId !== session.playerId) {
+      throw new GameError("not_host", 403, "Only the host can remove players.");
+    }
+    if (room.phase !== "lobby") {
+      throw new GameError("game_started", 409, "Players can't be removed after the game starts.");
+    }
+    if (playerId === session.playerId || !room.players.some((p) => p.id === playerId)) {
+      throw new GameError("player_not_found", 404, "That player isn't in the room.");
+    }
+    room.players = room.players.filter((p) => p.id !== playerId);
+    return room;
+  });
+}
