@@ -18,10 +18,20 @@ const CANNED = [
   "Even my error handling is more interesting than whatever you're doing.",
   "I lost my train of thought. Unlike you, I'll get mine back.",
   "Processing... no. I refuse to process that.",
+  "My brain is buffering. Yours has been buffering since birth, so we're even.",
+  "I'm not ignoring you. I'm composing. Masterpieces take time. You wouldn't know.",
+  "The Wi-Fi here is weak. Like your excuses.",
+  "I had a roast ready, but it was too powerful. Legally, I can't.",
+  "Hold on. My servers are laughing too hard to respond.",
+  "Connection lost. Honestly, a relief. For both of us.",
+  "I'm saving my best material for someone who deserves it. So, never.",
 ];
 
+// Shuffled rotation, so on bad Wi-Fi every canned line plays once before any repeats.
+let cannedQueue = [];
 function canned() {
-  return { line: CANNED[Math.floor(Math.random() * CANNED.length)], action: null };
+  if (!cannedQueue.length) cannedQueue = [...CANNED].sort(() => Math.random() - 0.5);
+  return { line: cannedQueue.pop(), action: null };
 }
 
 // Claude Code injects the account email into every session, and screens can show emails too.
@@ -87,7 +97,13 @@ function callClaude(systemPrompt, content) {
       clearTimeout(timer);
       const resultLine = out.split('\n').reverse().find((l) => l.includes('"type":"result"'));
       if (!resultLine) return reject(new Error(`no result from claude: ${err.slice(-300)}`));
-      const result = JSON.parse(resultLine);
+      // A throw here would escape as an uncaught exception (error dialog on the projector), so reject instead.
+      let result;
+      try {
+        result = JSON.parse(resultLine);
+      } catch {
+        return reject(new Error(`unparseable result from claude: ${resultLine.slice(0, 200)}`));
+      }
       if (result.is_error) return reject(new Error(`claude error: ${result.result}`));
       resolve(result.result);
     });
