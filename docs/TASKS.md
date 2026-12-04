@@ -14,14 +14,14 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | --- | --- | --- | --- | --- |
 | T1 | Scaffold, types, state, stub AI layer | shared | | done |
 | **Backend** | | | | |
-| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | doing |
-| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | doing |
-| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | doing |
-| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | todo |
-| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | doing |
-| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | todo |
-| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | doing |
-| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | todo |
+| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | review |
+| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | review |
+| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | review |
+| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | review |
+| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | review |
+| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | doing |
+| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | review |
+| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -131,3 +131,47 @@ Build:
 - `.env.example` with `AI_MODE=stub`, `ELEVENLABS_API_KEY=`, `ELEVENLABS_VOICE_ID=`, `ELEVENLABS_TTS_MODEL=` (with your default), `ANTHROPIC_API_KEY=`.
 
 Checks (with `AI_MODE` unset): 1) `curl -X POST localhost:<port>/api/tts -d '{"text":"[gasps] Mahogany!"}'` returns `audio/wav` with `x-ai-mode: stub` and a valid RIFF header; 2) empty text → 400; 3) `respectful("[laughs] Ha [whispers] ok")` → `"[gently] Ha ok"` (single spaces); 4) sfx and music return audio in stub mode; 5) no API key or network is needed in stub mode.
+
+---
+
+## Parallel backend batch 2: B4, B8
+
+Same rules as batch 1: only your folders, never `types/` or `docs/`, no `git commit` (the coordinator commits), verify with `npx next build --webpack` and `npm run lint`.
+
+### B4: `/api/verdict` (folders `app/api/verdict/`, new files `lib/ai/verdict.ts` and `lib/ai/llm.ts`; you may add `@anthropic-ai/sdk` to `package.json`)
+
+Build:
+- `POST /api/verdict { persona: Persona, itemId: string, ceremony: Ceremony, respectMode?: boolean }` → `Verdict` JSON. Look the item up with `itemById` from `@/data`; unknown id or bad persona → 400 `{ error }`.
+- `lib/ai/verdict.ts` (pure): `stubVerdict(item, persona, respectMode): Verdict` (deterministic, built from the item's name and blurb and the persona's strongest trait; Respect Mode → calm and plain, no jokes, no audio tags), `isValidVerdict(v): v is Verdict` (headline ≤ 12 words, tastingNote ≤ 25 words, badge ≤ 3 words, all non-empty strings), `verdictPrompt(item, persona, ceremony, respectMode): { system: string; user: string }` using the Polychronis voice and tone rules from docs/PLAN.md (Respect Mode → gentle, no jokes).
+- `lib/ai/llm.ts`: Claude call with the official `@anthropic-ai/sdk`. Model from `ANTHROPIC_MODEL`, default `claude-opus-5-5`; `output_config: { effort: "low", format: <JSON schema for Verdict> }` for structured JSON (the deprecated `output_format` must not be used); do not send `thinking` or `temperature`. Also send the server-side refusal fallback: `betas: ["server-side-fallback-2026-07-01"]`, `fallbacks: "default"` (on `client.beta.messages.create`). Check `stop_reason` before reading content; a refusal or any error falls back. 8 s timeout. Read the SDK's own types to get names right; do not guess.
+- Modes (`getMode()`): stub → `stubVerdict`; cached → `public/cache/verdict/<cacheKey>.json` (use `cacheKey` from `lib/ai/audio.ts`) else stub; live → Claude, then cached, then stub if the call fails or the result is not `isValidVerdict`. Header `x-ai-mode` = mode actually used.
+- Add `ANTHROPIC_MODEL=claude-opus-5-5` to `.env.example` (you may edit that file).
+
+Checks (no key, `AI_MODE` unset): 1) a valid request returns a Verdict passing `isValidVerdict` with `x-ai-mode: stub`; 2) the same request twice returns the same Verdict; 3) unknown `itemId` → 400; 4) `respectMode: true` returns a Verdict with no `[tags]` and none of the stub's joke phrases; 5) `isValidVerdict` rejects a 13-word headline.
+
+### B8: ElevenLabs voice agent config (new folder `lib/agent/`, `app/api/agent-token/`, `scripts/`)
+
+Build:
+- `lib/agent/prompt.ts`: `POLYCHRONIS_PROMPT` (the system prompt from docs/PLAN.md, with a `{{respect_mode}}` dynamic variable: when "true", no jokes, gentle and brief), `FIRST_MESSAGE` ("[warmly] Kalimera! I'm Polychronis. Which ceremony are we planning today?" or similar, under 20 words).
+- `lib/agent/tools.ts`: `clientTools`, one entry per `ToolName` from `@/lib/state/tools` (import the type, do not redefine it), each with name, description written for the voice model (when to call it) and a JSON-schema `parameters` object matching the args `handleTool` expects. Export a compile-time check that every `ToolName` has exactly one entry.
+- `scripts/setup-agent.mjs`: creates or updates the ElevenLabs conversational agent with the prompt, first message, client tools and `ELEVENLABS_VOICE_ID`, using `ELEVENLABS_API_KEY`; prints the agent id to put in `ELEVENLABS_AGENT_ID`. Check the current ElevenLabs Agents API docs for the endpoints and payload shape (you have network). Without a key it prints what it would send and exits 0. Add `"agent:setup": "node scripts/setup-agent.mjs"` to package.json scripts (only that line).
+- `GET /api/agent-token`: live → fetch a conversation token (or signed URL, whichever ElevenLabs currently recommends for browser clients) for `ELEVENLABS_AGENT_ID` and return `{ mode: "live", token }` (or `signedUrl`); stub/cached or missing key → `{ mode: "stub", token: null }` with 200, so the frontend falls back to text chat. Never return the API key.
+- Add `ELEVENLABS_AGENT_ID=` to `.env.example` (append only that line).
+
+Checks: 1) every ToolName has exactly one client tool (a missing one fails `tsc`); 2) each tool's required params match `handleTool`'s args; 3) `GET /api/agent-token` with no key → 200 `{ mode: "stub", token: null }`; 4) `node scripts/setup-agent.mjs` with no key exits 0 and prints the payload; 5) the prompt has the `{{respect_mode}}` variable and the tone rules.
+
+---
+
+## Backend batch 3: B6
+
+### B6: Voice Design and cloning (folders `app/api/voice-design/`, `app/api/clone/`, new file `lib/ai/voices.ts`)
+
+Same rules as before: only these paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`.
+
+Build:
+- `lib/ai/voices.ts` (pure parts first): `describeVoice(p: Persona): string`, a Voice Design prompt (40–120 words) built from the persona ("a bright, theatrical voice in their 30s, quick to laugh…"); every trait maps to wording, deterministic. Plus fetch helpers for ElevenLabs Voice Design (create previews from a description, then save the chosen preview as a voice) and Instant Voice Cloning (upload a sample, get a voice id). Check the current ElevenLabs docs for endpoints and payloads (you have network). Use `elevenlabs.ts` helpers from B5 where they fit; do not change B5's files except to import from them.
+- `POST /api/voice-design { persona, purpose?: "face" | "aunt" | "baby30" }` → `{ voiceId, previewUrl, description, mode }`. `purpose` tweaks the description (aunt = nosy, warm, a little loud; baby30 = the persona as a 30-year-old thanking a grandpa). Stub: `voiceId: "stub-<purpose>"`, `previewUrl` = `/api/tts`-compatible text preview is fine as `null`, description still real. Cached: `public/cache/voices/<cacheKey>.json`. Live: ElevenLabs, falling back to cached, then stub.
+- `POST /api/clone` multipart with `sample` (audio file, 5 s to 2 min, max 10 MB) and `consent` = `"yes"` → `{ voiceId, mode }`. **Without `consent=yes` → 403**, wrong type or size → 400. Stub returns `voiceId: "stub-clone"`. Live: ElevenLabs Instant Voice Cloning; the sample is sent to ElevenLabs only, never written to disk or logged.
+- Both set `x-ai-mode`.
+
+Checks (no key): 1) `describeVoice` returns 40–120 words and differs for opposite personas; 2) voice-design returns 200 with `mode: "stub"` for each purpose; 3) clone without consent → 403; 4) clone with consent and a small WAV → 200 `stub-clone`; 5) bad persona → 400.

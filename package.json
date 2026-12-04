@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "agent:setup": "node scripts/setup-agent.mjs",
     "build": "next build --webpack",
     "lint": "eslint ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@astryxdesign/core": "^0.7.18",
     "@astryxdesign/theme-neutral": "^0.7.18",
     "@stylexjs/stylex": "^0.19.2",
