@@ -30,6 +30,8 @@ Why this idea: strongest fit for the theme, a laugh within seconds, the ElevenLa
 - Long silences or long delays on stage.
 
 ## Constraints
+- **Language: English.** The room is bilingual and the event runs in English.
+- **Demo machine: Philip's MacBook (macOS).** Build, grant permissions, and rehearse on this exact machine.
 - About 3 hours of build time, 5 people, venue wifi.
 - Both API calls need the internet. No offline fallback planned (see Risks).
 - macOS permissions: **Screen Recording** and **Accessibility** must be granted to the app before the demo.
