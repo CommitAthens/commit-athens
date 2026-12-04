@@ -7,7 +7,6 @@
     "agent:setup": "node scripts/setup-agent.mjs",
     "images": "node scripts/gen-images.mjs",
     "demo:record": "node scripts/record-demo.mjs",
-
     "build": "next build --webpack",
     "lint": "eslint . --ignore-pattern 'public/models/wasm/**'",
     "vision:assets": "node scripts/copy-mediapipe.mjs",
