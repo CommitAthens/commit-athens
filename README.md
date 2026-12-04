@@ -15,7 +15,7 @@ Open **http://localhost:5173** on the laptop. The QR code points phones at the t
 
 ## How it fits together
 
-- **Phone** `/capture?s=<id>`: records a video, extracts 6 frames, `POST /api/sessions/:id/frames`.
+- **Phone** `/capture?s=<id>`: opening the QR link is the "scan"; it calls `POST /api/sessions/:id/frames` (no recording for now).
 - **Dashboard** `/`: QR → "Reconstructing…" (4 s) → 3D viewer + hand tracking + game.
 - **3D model is cached**: `public/models/powerbank.glb` (for now Khronos' WaterBottle sample, CC0; replace with the real scan).
 - **Laptop on localhost, phone through the tunnel**: the QR automatically uses the `npm run tunnel` URL. Open `http://localhost:5173`, not the tunnel link.
