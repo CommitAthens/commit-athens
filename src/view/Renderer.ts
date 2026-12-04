@@ -3,15 +3,15 @@
  * Δεν αποφασίζει τίποτα για το παιχνίδι (αναθέσεις 06 · 13 · 14 · 18).
  */
 import * as THREE from 'three';
-import { CONFIG, laneX, type ObstacleKind } from '../core/Config.ts';
+import { CONFIG, OBSTACLES, laneX, obstacleX, type ObstacleKind } from '../core/Config.ts';
 import type { Sim, SimEvent } from '../sim/Sim.ts';
 import {
   createHero, createWife, createLin, poseRig, spinFans, PALETTE, type Rig
 } from './Characters.ts';
+import { loadAssets, buildHeroRig, instance, type Assets } from './Assets.ts';
 import {
   ZONE_LOOK, MATS, TILE_LEN, createFloorTile, createObstacle, createChip,
-  createCatwalk, createTargetMarker, createGrapple, createOfficeChair,
-  createPhone, createCase
+  createCatwalk, createTargetMarker, createGrapple, createOfficeChair
 } from './Worlds.ts';
 
 interface PoolItem { obj: THREE.Group; inUse: boolean; }
@@ -21,13 +21,17 @@ export interface RenderOptions {
   quality: 'low' | 'high';
 }
 
-const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;
+const FACE_CAMERA_LAYER = 1;
+
 
 export class Renderer {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   readonly renderer: THREE.WebGLRenderer;
 
+  private readonly faceCamera = new THREE.PerspectiveCamera(36, 1, 0.1, 4);
+  private readonly faceTarget = new THREE.Vector3();
+  private readonly viewportSize = new THREE.Vector2();
   private hero: Rig;
   private wife: Rig;
   private lin: Rig;
@@ -36,11 +40,9 @@ export class Renderer {
   private marker = createTargetMarker();
   private grapple = createGrapple();
   private chair = createOfficeChair();
-  private phone = createPhone();
   private beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.14, 1, 6),
     new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.5 }));
-  private suitcase = createCase();
 
   private tiles: THREE.Group[][] = [[], [], []];
   private activeTiles: { obj: THREE.Group; z: number; zone: number }[] = [];
@@ -52,6 +54,7 @@ export class Renderer {
   private sun: THREE.DirectionalLight;
   private hemi: THREE.HemisphereLight;
   private rim: THREE.DirectionalLight;
+  private keyFront: THREE.DirectionalLight;
 
   private camX = 0; private camShake = 0; private camImpact = 0; private camKick = 0;
   private zone = 0;
@@ -61,8 +64,11 @@ export class Renderer {
   private chairHeld = false;
 
   opts: RenderOptions = { reducedMotion: false, quality: 'high' };
-  /** Ένταση του κουνήματος κάμερας (το slow motion του τέλους το μηδενίζει). */
-  shakeScale = 1;
+  /** Μοντέλα του χρήστη· όσο λείπουν, χρησιμοποιούνται τα διαδικαστικά. */
+  assets: Assets | null = null;
+  private readonly gpuThrowMesh = this.createGpuThrowMesh();
+  private readonly floralChasers: THREE.Group[] = [];
+  private wifeModel: THREE.Group | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -78,7 +84,7 @@ export class Renderer {
     this.scene.fog = new THREE.Fog(ZONE_LOOK[0].fog, 26, 125);
     this.scene.background = new THREE.Color(ZONE_LOOK[0].fog);
 
-    this.hemi = new THREE.HemisphereLight(0xa8bcd8, 0x1a222c, 1.35);
+    this.hemi = new THREE.HemisphereLight(0xc3d4e8, 0x242c36, 1.5);
     this.scene.add(this.hemi);
     this.sun = new THREE.DirectionalLight(0xffffff, 2.3);
     this.sun.position.set(-8, 16, 6);
@@ -89,14 +95,24 @@ export class Renderer {
     this.sun.shadow.bias = -0.0012;
     this.sun.shadow.normalBias = 0.03;
     this.scene.add(this.sun, this.sun.target);
-    this.rim = new THREE.DirectionalLight(PALETTE.green, 1.25);
+    this.rim = new THREE.DirectionalLight(PALETTE.green, 0.62);
     this.rim.position.set(6, 5, -12);
     this.scene.add(this.rim);
+    // διακριτικό φως μπροστά από τον ήρωα: χωρίς αυτό γίνεται σιλουέτα
+    this.keyFront = new THREE.DirectionalLight(0xfff0dc, 1.05);
+    this.keyFront.position.set(1.5, 3.2, -6);
+    this.scene.add(this.keyFront, this.keyFront.target);
+
+    this.faceCamera.layers.set(FACE_CAMERA_LAYER);
+    for (const light of [this.hemi, this.sun, this.rim, this.keyFront]) {
+      light.layers.enable(FACE_CAMERA_LAYER);
+    }
 
     this.hero = createHero();
+    this.hero.root.traverse(part => part.layers.enable(FACE_CAMERA_LAYER));
     this.wife = createWife();
     this.lin = createLin();
-    this.scene.add(this.hero.root, this.wife.root);
+    this.scene.add(this.hero.root, this.wife.root, this.gpuThrowMesh);
     this.linRoot.add(this.catwalk, this.lin.root);
     this.lin.root.position.y = 0.12;
     this.scene.add(this.linRoot);
@@ -105,14 +121,12 @@ export class Renderer {
     this.marker.visible = false;
     this.grapple.visible = false;
     this.chair.visible = false;
-    this.phone.visible = false;
-    this.suitcase.visible = false;
     this.beam.visible = false;
     this.scene.add(this.beam);
-    this.scene.add(this.marker, this.grapple, this.chair, this.phone, this.suitcase);
+    this.scene.add(this.marker, this.grapple, this.chair);
 
     // δεξαμενές
-    for (const kind of ['cart', 'crate', 'rack', 'arm'] as ObstacleKind[]) {
+    for (const kind of Object.keys(OBSTACLES) as ObstacleKind[]) {
       for (let zone = 0; zone < 3; zone++) {
         this.obstaclePools.set(`${kind}:${zone}`, []);
       }
@@ -135,6 +149,66 @@ export class Renderer {
       t.visible = false;
       this.scene.add(t);
       this.trail.push(t);
+    }
+  }
+
+  /**
+   * Φορτώνει τα μοντέλα GLB και αντικαθιστά ό,τι υπάρχει. Ό,τι λείψει μένει
+   * στη διαδικαστική του μορφή, ώστε το παιχνίδι να μη σταματά ποτέ.
+   */
+  async loadModels(onProgress?: (p: number) => void): Promise<void> {
+    const a = await loadAssets(onProgress);
+    this.assets = a;
+
+    if (a.hero && a.heroRig) {
+      const rig = buildHeroRig(a.hero, a.heroRig);
+      if (rig) {
+        this.scene.remove(this.hero.root);
+        this.hero = rig;
+        rig.root.traverse(part => part.layers.enable(FACE_CAMERA_LAYER));
+        this.scene.add(rig.root);
+      }
+    }
+
+    // ό,τι είχε μπει στις δεξαμενές πριν φορτώσουν τα μοντέλα πετιέται,
+    // ώστε να ξαναχτιστεί με τα νέα σχήματα
+    for (const [, pool] of this.obstaclePools) {
+      for (const it of pool) this.scene.remove(it.obj);
+      pool.length = 0;
+    }
+    this.liveObstacles.clear();
+    if (a.chip) {
+      for (const it of this.chipPool) this.scene.remove(it.obj);
+      this.chipPool.length = 0;
+      this.liveChips.clear();
+      for (let i = 0; i < 70; i++) {
+        const c = instance(a.chip);
+        c.visible = false;
+        this.scene.add(c);
+        this.chipPool.push({ obj: c, inUse: false });
+      }
+    }
+
+    if (a.floralChaser) {
+      for (const _ of CONFIG.chase.reinforcementTimes) {
+        const chaser = instance(a.floralChaser);
+        chaser.visible = false;
+        chaser.rotation.y = Math.PI;
+        this.floralChasers.push(chaser);
+        this.scene.add(chaser);
+      }
+    }
+
+    if (a.wife) {
+      // το μοντέλο της συζύγου δεν έχει σκελετό: μπαίνει ως ένα κομμάτι και
+      // παίρνει κίνηση από ταλάντωση και κλίση
+      this.scene.remove(this.wife.root);
+      const holder = new THREE.Group();
+      const model = instance(a.wife);
+      holder.add(model);
+      this.wife.root = holder;
+      this.wifeModel = model;
+      this.scene.add(holder);
     }
   }
 
@@ -163,10 +237,11 @@ export class Renderer {
     this.liveChips.clear();
     for (const t of this.activeTiles) t.obj.visible = false;
     this.activeTiles.length = 0;
+    this.gpuThrowMesh.visible = false;
+    for (const chaser of this.floralChasers) chaser.visible = false;
     this.camX = 0; this.camShake = 0; this.camImpact = 0; this.camKick = 0;
     this.marker.visible = false; this.grapple.visible = false; this.beam.visible = false;
     this.chair.visible = false; this.chairHeld = false;
-    this.phone.visible = false; this.suitcase.visible = false;
     this.hero.root.rotation.y = 0;
     this.linRoot.visible = false;
     for (const s of this.sparks) s.mesh.visible = false;
@@ -183,12 +258,35 @@ export class Renderer {
     if (pool) { const item = pool.find(p => p.obj === g); if (item) item.inUse = false; }
   }
 
+  /** Φτιάχνει εμπόδιο από μοντέλο του χρήστη, αν υπάρχει για τον τύπο. */
+  private modelObstacle(kind: ObstacleKind): THREE.Group | null {
+    const srv = this.assets?.server;
+    if (!srv) return null;
+    const holder = new THREE.Group();
+    const m = instance(srv);
+    if (kind === 'rack') {
+      // όρθιο rack: η όψη με τους δίσκους και τις λυχνίες κοιτά τον παίκτη,
+      // που έρχεται από το θετικό Z
+      m.rotation.y = 0;
+      holder.add(m);
+      return holder;
+    }
+    if (kind === 'cart') {
+      // πεσμένο rack: γίνεται εμπόδιο ύψους 1,18 που πηδιέται
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, 0.02, 0);
+      holder.add(m);
+      return holder;
+    }
+    return null;
+  }
+
   private acquireObstacle(kind: ObstacleKind, zone: number): THREE.Group {
     const key = `${kind}:${zone}`;
     const pool = this.obstaclePools.get(key)!;
     let item = pool.find(p => !p.inUse);
     if (!item) {
-      const obj = createObstacle(kind, zone);
+      const obj = this.modelObstacle(kind) ?? createObstacle(kind, zone);
       obj.userData.poolKey = key;
       this.scene.add(obj);
       item = { obj, inUse: false };
@@ -202,7 +300,7 @@ export class Renderer {
   private acquireChip(): THREE.Group {
     let item = this.chipPool.find(p => !p.inUse);
     if (!item) {
-      const obj = createChip();
+      const obj = this.assets?.chip ? instance(this.assets.chip) : createChip();
       this.scene.add(obj);
       item = { obj, inUse: false };
       this.chipPool.push(item);
@@ -268,7 +366,7 @@ export class Renderer {
       else if (e.t === 'hit') this.camShake = 0.8;
       else if (e.t === 'chip') this.burstChip(p.x, p.y + 1.0, p.z);
       else if (e.t === 'oc-on') this.camKick = 0.5;
-      else if (e.t === 'destroy') this.burstDestroy(laneX(e.lane), e.z);
+      else if (e.t === 'destroy') this.burstDestroy(e.x, e.z);
       else if (e.t === 'zone') this.applyZone(e.index, false);
       else if (e.t === 'lin-miss') this.chairHeld = true;
       else if (e.t === 'lin-repel') this.camShake = 0.45;
@@ -283,11 +381,19 @@ export class Renderer {
     if (sim.track.zoneAt(p.z) !== this.zone) this.applyZone(sim.track.zoneAt(p.z), false);
 
     this.syncTiles(p.z, sim);
+    const gpu = sim.gpuThrow;
+    this.gpuThrowMesh.visible = gpu !== null && sim.phase !== 'over';
+    if (gpu) {
+      this.gpuThrowMesh.position.set(gpu.x, gpu.y, gpu.z);
+      this.gpuThrowMesh.rotation.z = Math.sin(gpu.remaining * 0.48) * 0.26;
+    }
     this.syncObstacles(sim);
     this.syncChips(sim, dt);
 
     // ---- ήρωας ----
     this.hero.root.position.set(p.x, p.y, p.z);
+    // Η πίστα προχωρά προς -Z. Τα μοντέλα έχουν πρόσοψη προς +Z.
+    this.hero.root.rotation.y = Math.PI;
     const speed01 = (sim.speed - CONFIG.player.speed) /
                     (CONFIG.player.maxSpeed - CONFIG.player.speed);
     let pose: Parameters<typeof poseRig>[1] = 'run';
@@ -295,7 +401,7 @@ export class Renderer {
     else if (!p.grounded) pose = 'jump';
     else if (p.sliding) pose = 'slide';
     else if (sim.invuln > 0.45) pose = 'stumble';
-    poseRig(this.hero, pose, dt, Math.max(0, Math.min(1, speed01)), true);
+    poseRig(this.hero, pose, dt, Math.max(0, Math.min(1, speed01)), !!this.hero.gpu);
     spinFans(this.hero, dt, sim.ocActive ? 1 : 0);
     // κλίση στην αλλαγή λωρίδας
     const tilt = (laneX(p.lane) - p.x) / CONFIG.lanes.width;
@@ -306,19 +412,30 @@ export class Renderer {
     (MATS.green as THREE.MeshStandardMaterial).emissiveIntensity = glow;
 
     // ---- σύζυγος ----
-    // Όσο πλησιάζει, μετατοπίζεται προς την άκρη: πρέπει να απειλεί χωρίς να
-    // κρύβει τη μεσαία λωρίδα και το επόμενο εμπόδιο.
-    const near01 = Math.max(0, Math.min(1,
-      (CONFIG.chase.farGap - sim.chaseGap) / (CONFIG.chase.farGap - CONFIG.chase.nearGap)));
-    const sideOff = (p.lane >= 0 ? -1 : 1) * near01 * 2.4;
-    const wz = p.z + sim.chaseGap;
-    this.wife.root.position.set(p.x * 0.5 + sideOff, 0, wz);
-    this.wife.root.visible = sim.chaseGap < CONFIG.chase.farGap + 3;
-    poseRig(this.wife, sim.phase === 'over' && sim.chase === 'caught' ? 'idle' : 'run',
-            dt, 1, false);
-    if (sim.phase === 'over' && sim.chase === 'caught') {
-      this.wife.root.position.set(p.x, 0, p.z + 1.6);
-      this.wife.root.visible = true;
+    const caught = sim.phase === 'over' && sim.chase === 'caught';
+    this.wife.root.position.set(p.x, 0, p.z + (caught ? 1.6 : sim.chaseGap));
+    this.wife.root.visible = sim.chasersVisible;
+    this.wife.root.rotation.y = Math.PI;
+    if (this.wifeModel) {
+      const t = performance.now() * 0.012;
+      this.wifeModel.position.y = Math.abs(Math.sin(t)) * 0.085;
+      this.wifeModel.rotation.z = Math.sin(t) * 0.055;
+      this.wifeModel.rotation.x = 0.1;
+    } else {
+      poseRig(this.wife, caught ? 'idle' : 'run', dt, 1, false);
+    }
+
+    for (const [i, chaser] of this.floralChasers.entries()) {
+      chaser.visible = i < sim.reinforcementCount;
+      if (!chaser.visible) continue;
+      const stride = sim.time * 17 - i * 1.35;
+      const run = !this.opts.reducedMotion && !caught;
+      chaser.position.set(
+        p.x, run ? Math.abs(Math.sin(stride)) * 0.10 : 0,
+        this.wife.root.position.z + (i + 1) * CONFIG.chase.reinforcementSpacing
+      );
+      chaser.rotation.x = run ? -0.07 : 0;
+      chaser.rotation.z = run ? Math.sin(stride) * 0.074 : 0;
     }
 
     // ---- Agent Lin ----
@@ -334,12 +451,73 @@ export class Renderer {
     this.sun.target.position.set(p.x, 0, p.z - 6);
     this.sun.target.updateMatrixWorld();
     this.rim.position.set(p.x + 6, 5, p.z - 14);
+    this.keyFront.position.set(p.x + 1.5, 3.4, p.z - 7);
+    this.keyFront.target.position.set(p.x, 1.0, p.z);
+    this.keyFront.target.updateMatrixWorld();
 
     this.renderer.render(this.scene, this.camera);
-    (window as unknown as { __renderStats: unknown }).__renderStats = {
+    const stats = {
       calls: this.renderer.info.render.calls,
       tris: this.renderer.info.render.triangles
     };
+    if (sim.phase === 'running') {
+      this.renderHeroFace();
+      stats.calls += this.renderer.info.render.calls;
+      stats.tris += this.renderer.info.render.triangles;
+    }
+    (window as unknown as { __renderStats: unknown }).__renderStats = stats;
+  }
+
+  /** Κοντινό πλάνο του προσώπου στη γωνία, με την πίστα στο κύριο κάδρο. */
+  private renderHeroFace(): void {
+    const { x: width, y: height } = this.renderer.getSize(this.viewportSize);
+    const size = Math.min(140, Math.round(width * 0.25), Math.round(height * 0.22));
+    const x = width - size - 16;
+    const y = height - size - 70;
+    this.hero.head.getWorldPosition(this.faceTarget);
+    this.faceTarget.y += 0.12;
+    this.faceCamera.position.copy(this.faceTarget);
+    this.faceCamera.position.x += 0.07;
+    this.faceCamera.position.y += 0.05;
+    this.faceCamera.position.z -= 1.05;
+    this.faceCamera.lookAt(this.faceTarget);
+
+    // Το κυρίως κάδρο έχει ήδη ενημερώσει τον χάρτη σκιών.
+    const shadowsAutoUpdate = this.renderer.shadowMap.autoUpdate;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.setViewport(x, y, size, size);
+    this.renderer.setScissor(x, y, size, size);
+    this.renderer.setScissorTest(true);
+    this.renderer.render(this.scene, this.faceCamera);
+    this.renderer.setScissorTest(false);
+    this.renderer.setViewport(0, 0, width, height);
+    this.renderer.shadowMap.autoUpdate = shadowsAutoUpdate;
+  }
+
+  private createGpuThrowMesh(): THREE.Group {
+    const gpu = new THREE.Group();
+    gpu.visible = false;
+    gpu.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.66, 0.24), MATS.darker));
+    const canvas = document.createElement('canvas');
+    canvas.width = 384;
+    canvas.height = 160;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#142125';
+    ctx.fillRect(0, 0, 384, 160);
+    ctx.strokeStyle = '#7cf065';
+    ctx.lineWidth = 9;
+    ctx.strokeRect(8, 8, 368, 144);
+    ctx.fillStyle = '#e0ffce';
+    ctx.font = 'bold 100px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('5090', 192, 83);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.60), new THREE.MeshBasicMaterial({ map }));
+    label.position.z = 0.125;
+    gpu.add(label);
+    return gpu;
   }
 
   private syncObstacles(sim: Sim): void {
@@ -352,7 +530,10 @@ export class Renderer {
         g = this.acquireObstacle(o.kind, o.zone);
         this.liveObstacles.set(o.id, g);
       }
-      g.position.set(laneX(o.lane), 0, o.z);
+      const x = obstacleX(o.kind, o.lane, o.z, sim.player.z);
+      g.position.set(x, 0, o.z);
+      if (o.kind === 'slipper') g.rotation.y = (x - laneX(o.lane)) * 3.8;
+      if (o.kind === 'forklift') g.rotation.y = Math.PI * 0.31;
     }
     for (const [id, g] of [...this.liveObstacles]) {
       if (!seen.has(id)) { this.release(g); this.liveObstacles.delete(id); }
@@ -368,7 +549,9 @@ export class Renderer {
       let g = this.liveChips.get(c.id);
       if (!g) { g = this.acquireChip(); this.liveChips.set(c.id, g); }
       g.position.set(laneX(c.lane), c.y, c.z);
-      g.rotation.y += dt * 3.2;
+      g.rotation.x = -0.85;              // γέρνει προς την κάμερα
+      g.rotation.z += dt * 2.6;
+      g.scale.setScalar(1.25);
     }
     for (const [id, g] of [...this.liveChips]) {
       if (!seen.has(id)) {
@@ -503,14 +686,19 @@ export class Renderer {
   }
 
   /* ---------------- κάμερα ---------------- */
+  /** Παγώνει την κάμερα· χρησιμοποιείται μόνο από τα εργαλεία ελέγχου. */
+  freezeCam = false;
+
   private updateCamera(sim: Sim, dt: number): void {
+    if (this.freezeCam) return;
     const p = sim.player;
     const portrait = this.camera.aspect < 1;
     // δύο κάδρα: στο portrait χρειάζεται μεγαλύτερο ύψος για να φαίνονται
     // και οι τρεις λωρίδες μαζί με το επόμενο εμπόδιο
-    const dist = portrait ? 9.4 : 8.4;
-    const height = portrait ? 5.1 : 4.2;
-    const ahead = portrait ? 14 : 13;
+    const framing = Math.min(1, sim.time / CONFIG.chase.reinforcementTimes[0]);
+    const dist = (portrait ? 9.4 : 8.4) + framing * 5.2;
+    const height = (portrait ? 5.1 : 4.2) + framing * 1.35;
+    const ahead = (portrait ? 14 : 13) - framing * 9;
     const baseFov = portrait ? 70 : 60;
     const maxFov = portrait ? 78 : 69;
 
@@ -524,94 +712,17 @@ export class Renderer {
     // υστέρηση στην αλλαγή λωρίδας: η κάμερα ακολουθεί, δεν κολλάει
     this.camX += (p.x * 0.62 - this.camX) * Math.min(1, dt * 7);
 
-    const sh = this.opts.reducedMotion ? 0 : this.camShake * this.shakeScale;
+    const sh = this.opts.reducedMotion ? 0 : this.camShake;
     this.camera.position.set(
       this.camX + (Math.random() - 0.5) * sh * 0.3,
       height + p.y * 0.42 - this.camImpact * 0.5 + (Math.random() - 0.5) * sh * 0.2,
       p.z + dist + this.camImpact * 0.6 - this.camKick * 1.2
     );
-    this.camera.lookAt(p.x * 0.4, 1.75 + p.y * 0.45, p.z - ahead);
+    this.camera.lookAt(p.x * 0.4, 1.75 - framing * 0.9 + p.y * 0.45, p.z - ahead);
 
     const fov = baseFov + (maxFov - baseFov) * speed01 + this.camKick * 4;
     this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 3);
     this.camera.updateProjectionMatrix();
-  }
-
-  /* ---------------- εισαγωγή ---------------- */
-  /** Τοποθετεί τους χαρακτήρες για τα τρία πλάνα της εισαγωγής. */
-  stageIntro(shot: number, t: number): void {
-    const p = this.hero.root;
-    this.applyZone(0, true);
-    this.syncTilesStatic();
-    this.wife.root.visible = shot === 1;
-    this.linRoot.visible = shot === 2;
-    this.phone.visible = shot <= 1;
-    this.suitcase.visible = shot === 2;
-    this.chair.visible = false;
-
-    p.position.set(0, 0, 0);
-    p.rotation.y = Math.PI;                 // κοιτά την κάμερα στα δύο πρώτα πλάνα
-    poseRig(this.hero, 'idle', 0.016, 0, true);
-
-    if (shot === 0) {
-      // 1 · κοντινό στο κινητό· στα γυαλιά του πέφτει το φως της οθόνης
-      this.hero.chest.rotation.x = 0.3;
-      this.hero.head.rotation.x = 0.34;
-      // ο ήρωας κοιτά προς +Z, άρα «μπροστά» του είναι θετικό z
-      this.hero.armL.rotation.x = -1.35;
-      this.hero.foreL.rotation.x = -0.95;
-      this.phone.position.set(0.3, 1.33, 0.56);
-      this.phone.rotation.set(-0.42, -0.3, 0.05);
-      const k = Math.min(1, t / 2.4);
-      this.camera.position.set(0.1 - k * 0.14, 1.72, 2.62 - k * 0.26);
-      this.camera.lookAt(0.3, 1.36, 0.5);
-      this.camera.fov = 30;
-
-    } else if (shot === 1) {
-      // 2 · η σύζυγος διαβάζει πάνω από τον ώμο του
-      this.hero.chest.rotation.x = 0.22;
-      this.hero.head.rotation.x = 0.1;
-      this.hero.armL.rotation.x = -1.3;
-      this.hero.foreL.rotation.x = -0.95;
-      this.phone.position.set(0.3, 1.32, 0.56);
-      this.phone.rotation.set(-0.4, -0.3, 0.05);
-      // η σύζυγος στέκεται πίσω από τον ώμο του και διαβάζει
-      this.wife.root.position.set(-0.78, 0, -0.46);
-      this.wife.root.rotation.y = Math.PI + 0.42;
-      poseRig(this.wife, 'idle', 0.016, 0, false);
-      this.wife.head.rotation.y = -0.5;
-      this.wife.chest.rotation.x = 0.18;
-      this.camera.position.set(1.95, 2.08, 3.45);
-      this.camera.lookAt(-0.2, 1.42, 0.05);
-      this.camera.fov = 42;
-      // οι ανεμιστήρες παίρνουν μπρος στην απόλυτη ησυχία
-      spinFans(this.hero, 0.016, t > 1.2 ? 1 : 0);
-
-    } else {
-      // 3 · η Lin ανοίγει τη βαλίτσα, μετά η κάμερα γλιστρά πίσω από τον ήρωα
-      this.linRoot.position.set(-4.6, 0, -9);
-      this.linRoot.rotation.y = 0.5;
-      this.lin.root.rotation.y = 0.2;
-      poseRig(this.lin, 'aim', 0.016, 0, false);
-      this.suitcase.position.set(-4.0, 0.5, -8.2);
-      this.suitcase.rotation.y = 0.5;
-      const k = Math.min(1, Math.max(0, (t - 0.9) / 1.4));
-      if (k <= 0) {
-        this.camera.position.set(-3.0, 1.5, -6.6);
-        this.camera.lookAt(-4.2, 0.75, -8.4);
-        this.camera.fov = 40;
-      } else {
-        // επιστροφή στον ήρωα: ένα βήμα μπροστά και η κάμερα πάει πίσω του
-        p.rotation.y = 0;
-        poseRig(this.hero, 'run', 0.016, 0.15, true);
-        this.camera.position.set(
-          lerpN(-3.0, 0, k), lerpN(1.5, 4.2, k), lerpN(-6.6, 8.4, k));
-        this.camera.lookAt(0, lerpN(0.9, 1.75, k), lerpN(-8, -13, k));
-        this.camera.fov = lerpN(40, 60, k);
-      }
-    }
-    this.camera.updateProjectionMatrix();
-    this.renderer.render(this.scene, this.camera);
   }
 
   private syncTilesStatic(): void {
@@ -645,14 +756,6 @@ export class Renderer {
   }
 
   /** Μετρήσεις για τη λειτουργία εντοπισμού σφαλμάτων. */
-  /** Θέση του ήρωα στην οθόνη (0..1), για το zoom της cutscene τέλους. */
-  heroOnScreen(sim: Sim): { x: number; y: number } {
-    const p = sim.player;
-    const v = new THREE.Vector3(p.x, p.y + 1.2, p.z).project(this.camera);
-    const c = (n: number) => Math.max(0.15, Math.min(0.85, n));
-    return { x: c((v.x + 1) / 2), y: c((1 - v.y) / 2) };
-  }
-
   stats(): { calls: number; tris: number; objects: number } {
     return {
       calls: this.renderer.info.render.calls,

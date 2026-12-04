@@ -30,24 +30,8 @@ export class Audio {
 
   setMuted(m: boolean): void {
     this.muted = m;
-    if (this.master) {
-      this.master.gain.cancelScheduledValues(this.master.context.currentTime);
-      this.master.gain.value = m ? 0 : 0.9;
-    }
+    if (this.master) this.master.gain.value = m ? 0 : 0.9;
   }
-
-  /** Ομαλό σβήσιμο όλου του ήχου του παιχνιδιού (cutscene τέλους). */
-  fadeOut(seconds: number): void {
-    if (!this.ctx || !this.master) return;
-    const g = this.master.gain, now = this.ctx.currentTime;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(g.value, now);
-    // εκθετική προσέγγιση: στο ~2% της έντασης μέσα στον ζητούμενο χρόνο
-    g.setTargetAtTime(0, now, seconds / 4);
-  }
-
-  /** Επαναφορά της έντασης μετά από fadeOut, σεβόμενο τη σίγαση. */
-  restore(): void { this.setMuted(this.muted); }
 
   private buildNoise(): void {
     if (!this.ctx) return;
@@ -143,6 +127,10 @@ export class Audio {
     setTimeout(() => this.hiss(0.08, 0.12, 170, 1.2), 150);
   }
   hit(): void { this.hiss(0.26, 0.26, 240, 0.6); this.tone(90, 0.3, 'sawtooth', 0.16, -40); }
+  forklift(): void {
+    this.tone(910, 0.10, 'square', 0.065);
+    setTimeout(() => this.tone(910, 0.10, 'square', 0.065), 220);
+  }
   destroy(): void { this.hiss(0.2, 0.2, 1200, 0.5); this.tone(180, 0.16, 'square', 0.1, -90); }
   over(): void {
     [392, 330, 262, 196].forEach((f, i) => setTimeout(() => this.tone(f, 0.34, 'triangle', 0.14), i * 150));

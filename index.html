@@ -55,9 +55,9 @@
     <div class="card wide-card">
       <h3>Τι να προσέχεις</h3>
       <ul>
-        <li>Τα <b>rack</b> δεν πηδιούνται. Άλλαξε λωρίδα.</li>
-        <li>Ο <b>βραχίονας</b> θέλει γλίστρημα, το <b>καρότσι</b> άλμα.</li>
-        <li>Δέκα chips ανάβουν το <b>OVERCLOCK</b>: σπάει εμπόδια και απωθεί την αρπάγη.</li>
+        <li>Τα όρθια <b>rack</b> δεν πηδιούνται. Άλλαξε λωρίδα.</li>
+        <li>Ο <b>βραχίονας</b> θέλει γλίστρημα. Τα <b>πεσμένα server</b> πηδιούνται.</li>
+        <li>Δέκα chips ανάβουν το <b>OVERCLOCK</b>: εκτοξεύει μια 5090 που σπάει εμπόδια μπροστά σου και απωθεί την αρπάγη.</li>
         <li>Η <b>αρπάγη</b> κλειδώνει μια λωρίδα και μένει ακίνητη πριν πέσει. Φύγε έγκαιρα.</li>
         <li>Ένα χτύπημα φέρνει τη σύζυγο κοντά. Δεύτερο μέσα σε οκτώ δευτερόλεπτα σε προλαβαίνει.</li>
       </ul>
@@ -85,7 +85,10 @@
 
 <!-- ================= ΕΙΣΑΓΩΓΗ ================= -->
 <section class="screen intro hidden" id="screen-intro">
-  <div class="intro-text" id="intro-text"></div>
+  <div class="intro-film" id="intro-film">
+    <video id="intro-video" playsinline preload="auto" aria-label="Βίντεο εισαγωγής"></video>
+  </div>
+  <div class="intro-portal" aria-hidden="true"></div>
   <button class="btn ghost skip" id="btn-skip">ΠΑΡΑΛΕΙΨΗ</button>
 </section>
 
@@ -123,6 +126,15 @@
     </div>
   </div>
 </section>
+
+<!-- ================= ΔΙΚΑΣΤΗΡΙΟ ================= -->
+<section class="screen intro hidden" id="screen-epilogue">
+  <div class="intro-film">
+    <video id="epilogue-video" playsinline preload="auto" aria-label="Σατιρική σκηνή στο δικαστήριο"></video>
+  </div>
+  <button class="btn ghost skip" id="btn-epilogue-skip">ΠΑΡΑΛΕΙΨΗ</button>
+</section>
+<div class="intro-portal outro-portal" aria-hidden="true"></div>
 
 <!-- ================= ΑΠΟΤΕΛΕΣΜΑΤΑ ================= -->
 <section class="screen hidden" id="screen-over">

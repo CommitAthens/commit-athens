@@ -200,7 +200,7 @@ export function createHero(): Rig {
   return rig;
 }
 
-/** Η σύζυγος: κεχριμπαρένιο παλτό, μονοκόμματη σιλουέτα, πάντα μπροστά. */
+/** Η σύζυγος: κεχριμπαρένιο παλτό, μονοκόμματη σιλουέτα. */
 export function createWife(): Rig {
   const rig = buildRig({
     jacket: PALETTE.amber, jacketHi: PALETTE.amberDeep, pants: 0x3a2a16,

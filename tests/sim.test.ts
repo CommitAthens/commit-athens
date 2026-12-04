@@ -144,6 +144,9 @@ test('09 · δύο χτυπήματα μέσα στο παράθυρο φέρν�
   run(s, 1.2);
   assert.equal(s.chase, 'near');
   assert.equal(s.phase, 'running', 'το πρώτο χτύπημα δεν τελειώνει την παρτίδα');
+  run(s, 0.6);
+  assert.ok(s.chaseGap < 3, 'η σύζυγος πλησιάζει σε λιγότερο από τρία μέτρα');
+  assert.ok(s.chaseGap >= CONFIG.chase.nearGap, 'η σύζυγος μένει πίσω από τον ήρωα');
   s.track.obstacles.push({ id: 2, kind: 'rack', lane: 0, z: s.player.z - 40, destroyed: false, consumed: false, zone: 0 });
   run(s, 2.5);
   assert.equal(s.phase, 'over');
@@ -152,18 +155,48 @@ test('09 · δύο χτυπήματα μέσα στο παράθυρο φέρν�
 
 test('09 · μετά από οκτώ καθαρά δευτερόλεπτα η σύζυγος απομακρύνεται', () => {
   const s = fresh();
+  s.time = 26;
+  s.linNextAt = Infinity;
   s.track.obstacles = [{ id: 1, kind: 'rack', lane: 0, z: s.player.z - 14, destroyed: false, consumed: false, zone: 0 }];
   s.track.chips = [];
   run(s, 1.2);
   assert.equal(s.chase, 'near');
   s.track.obstacles = [];
+  const nearGap = s.chaseGap;
+  assert.equal(s.reinforcementCount, 2);
   run(s, CONFIG.chase.hitWindow + 0.3);
   assert.equal(s.chase, 'far');
+  assert.ok(s.chaseGap > nearGap);
+  run(s, 1);
+  assert.equal(s.chasersVisible, false);
+  assert.equal(s.reinforcementCount, 0);
   // νέο χτύπημα μετά την ανάκαμψη ξαναφέρνει την κατάσταση near, όχι σύλληψη
   s.track.obstacles = [{ id: 3, kind: 'rack', lane: 0, z: s.player.z - 30, destroyed: false, consumed: false, zone: 0 }];
   run(s, 2.0);
   assert.equal(s.chase, 'near');
   assert.equal(s.phase, 'running');
+  assert.equal(s.chasersVisible, true);
+  assert.equal(s.reinforcementCount, 0);
+});
+
+test('09 · η καταδίωξη ενισχύεται όσο τρέχει ο παίκτης', () => {
+  const s = fresh();
+  assert.equal(s.reinforcementCount, 0);
+  const gaps: number[] = [];
+  for (const [i, time] of CONFIG.chase.reinforcementTimes.entries()) {
+    s.time = time + 0.1;
+    s.chase = 'far';
+    s.linNextAt = Infinity;
+    s.invuln = 10;
+    run(s, 1.5);
+    assert.equal(s.reinforcementCount, i + 1);
+    gaps.push(s.chaseGap);
+  }
+  assert.ok(gaps.every((gap, i) => i === 0 || gap < gaps[i - 1]));
+  assert.ok(gaps.every(gap => gap >= CONFIG.chase.pressureGap));
+  s.reset();
+  assert.equal(s.reinforcementCount, 0);
+  assert.equal(s.chaseGap, CONFIG.chase.farGap);
 });
 
 test('09 · η προστασία μετά το χτύπημα καλύπτει επικαλυπτόμενα εμπόδια', () => {
@@ -189,11 +222,16 @@ test('11 · δέκα chips γεμίζουν τη μπάρα και το OVERCLOC
   assert.equal(s.ocReady, true);
   assert.ok(s.events.some(e => e.t === 'charge-full'));
 
-  s.track.obstacles = [{ id: 7, kind: 'crate', lane: 0, z: s.player.z - 24, destroyed: false, consumed: false, zone: 0 }];
+  s.track.obstacles = [
+    { id: 7, kind: 'rack', lane: 0, z: s.player.z - 24, destroyed: false, consumed: false, zone: 0 },
+    { id: 8, kind: 'forklift', lane: 0, z: s.player.z - 30, destroyed: false, consumed: false, zone: 0 },
+    { id: 9, kind: 'slipper', lane: 1, z: s.player.z - 24, destroyed: false, consumed: false, zone: 0 }
+  ];
   assert.equal(s.tryOverclock(), true);
   assert.equal(s.charge, 0);
-  run(s, 1.6);
-  assert.ok(s.track.obstacles[0].destroyed, 'το καταστρέψιμο εμπόδιο σπάει');
+  run(s, 0.45);
+  assert.ok(s.player.z > s.track.obstacles[0].z + 10, 'η 5090 χτυπά πριν φτάσει ο παίκτης');
+  assert.deepEqual(s.track.obstacles.map(o => o.destroyed), [true, true, false]);
   assert.equal(s.phase, 'running');
 });
 
@@ -204,13 +242,13 @@ test('11 · δεύτερη εντολή ενεργοποίησης δεν κάν
   assert.equal(s.tryOverclock(), false);
 });
 
-test('11 · το OVERCLOCK απορροφά το rack χωρίς να το καταστρέφει', () => {
+test('11 · το OVERCLOCK απορροφά το rack που είναι πέρα από την εμβέλεια της 5090', () => {
   const s = fresh();
   s.track.chips = [];
   s.charge = CONFIG.chips.perCharge;
   s.tryOverclock();
-  s.track.obstacles = [{ id: 8, kind: 'rack', lane: 0, z: s.player.z - 20, destroyed: false, consumed: false, zone: 0 }];
-  run(s, 1.5);
+  s.track.obstacles = [{ id: 8, kind: 'rack', lane: 0, z: s.player.z - 60, destroyed: false, consumed: false, zone: 0 }];
+  run(s, 3.5);
   assert.equal(s.phase, 'running', 'δεν χτυπά');
   assert.equal(s.track.obstacles[0].destroyed, false, 'το rack μένει όρθιο');
 });

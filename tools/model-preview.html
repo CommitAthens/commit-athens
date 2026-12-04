@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#11161d;font:12px system-ui;color:#cfe}
+#grid{display:grid;grid-template-columns:repeat(4,1fr)}
+div.cell{position:relative}canvas{display:block}
+span{position:absolute;left:6px;top:4px;background:#000a;padding:2px 6px;border-radius:4px}
+</style></head><body><div id="grid"></div>
+<script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+import { GLTFLoader } from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+const models = ['hero','chip','server','wife'];
+const views = [[0,0,1],[1,0,0.6]];
+const grid = document.getElementById('grid');
+const loader = new GLTFLoader();
+let done = 0;
+for (const name of models) {
+  for (const [vi, v] of views.entries()) {
+    const cell = document.createElement('div'); cell.className='cell';
+    const label = document.createElement('span'); label.textContent = name + (vi?' πλάι':' μπρος');
+    cell.appendChild(label); grid.appendChild(cell);
+    const r = new THREE.WebGLRenderer({antialias:true}); r.setSize(360,420);
+    cell.appendChild(r.domElement);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x1a2028);
+    sc.add(new THREE.HemisphereLight(0xcfe0ff, 0x203040, 2.0));
+    const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(3,6,4); sc.add(d);
+    const d2 = new THREE.DirectionalLight(0x6fe0a0, 1.0); d2.position.set(-4,2,-3); sc.add(d2);
+    const cam = new THREE.PerspectiveCamera(35, 360/420, 0.01, 100);
+    const gltf = await loader.loadAsync(`/models/${name}.glb`);
+    const obj = gltf.scene;
+    obj.traverse(o => { if (o.isMesh && (!o.material || !o.material.color)) o.material = new THREE.MeshStandardMaterial({color:0xb9c2cc, roughness:.7}); });
+    sc.add(obj);
+    const box = new THREE.Box3().setFromObject(obj);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const maxd = Math.max(size.x,size.y,size.z);
+    cam.position.set(c.x + v[0]*maxd*2.1, c.y + maxd*0.25, c.z + v[2]*maxd*2.1);
+    cam.lookAt(c);
+    // πλέγμα αναφοράς στο έδαφος
+    const g = new THREE.GridHelper(Math.ceil(maxd*2), Math.ceil(maxd*2), 0x4ade80, 0x334);
+    sc.add(g);
+    r.render(sc, cam);
+    done++;
+  }
+}
+window.__ready = true;
+</script></body></html>

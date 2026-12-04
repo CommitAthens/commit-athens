@@ -3,7 +3,7 @@
  * τρέχει αυτούσια στα tests. Ο renderer, το HUD και ο ήχος διαβάζουν αυτή
  * την κατάσταση — δεν υπάρχει δεύτερη προσομοίωση πουθενά.
  */
-import { CONFIG, LANES, OBSTACLES, laneX, type Intent, type Lane } from '../core/Config.ts';
+import { CONFIG, LANES, OBSTACLES, laneX, obstacleX, type Intent, type Lane } from '../core/Config.ts';
 import { Rng } from '../core/Rng.ts';
 import { Track } from './Track.ts';
 
@@ -17,7 +17,8 @@ export type SimEvent =
   | { t: 'jump' } | { t: 'land'; hard: boolean } | { t: 'slide' }
   | { t: 'lane'; dir: -1 | 1 }
   | { t: 'hit'; cause: string; lane: Lane }
-  | { t: 'destroy'; kind: string; lane: Lane; z: number }
+  | { t: 'destroy'; kind: string; lane: Lane; z: number; x: number }
+  | { t: 'forklift-beep' }
   | { t: 'oc-on' } | { t: 'oc-off' }
   | { t: 'lin-appear' } | { t: 'lin-lock'; lane: Lane }
   | { t: 'lin-strike'; lane: Lane } | { t: 'lin-miss'; lane: Lane }
@@ -63,6 +64,8 @@ export class Sim {
   // καταδίωξη
   chase: ChaseState = 'far';
   chaseGap: number = CONFIG.chase.farGap;
+  private chaseRetreatAt: number | null = null;
+  private chaseStartedAt = 0;
   hitWindow: number = 0;
   invuln: number = 0;
 
@@ -77,6 +80,7 @@ export class Sim {
 
   // OVERCLOCK
   ocTime: number = 0;
+  gpuThrow: { x: number; y: number; z: number; remaining: number } | null = null;
   get ocActive(): boolean { return this.ocTime > 0; }
   get ocReady(): boolean { return this.charge >= CONFIG.chips.perCharge; }
 
@@ -134,10 +138,13 @@ export class Sim {
       grounded: true, sliding: false, slideT: 0, height: CONFIG.player.standHeight
     };
     this.chase = 'far'; this.chaseGap = CONFIG.chase.farGap;
+    this.chaseRetreatAt = null;
+    this.chaseStartedAt = 0;
     this.hitWindow = 0; this.invuln = 0;
     this.linPhase = 'idle'; this.linTimer = 0; this.linLane = 0;
     this.linNextAt = CONFIG.lin.firstAttackAt; this.linMissedOnce = false;
     this.linVisible = false;
+    this.gpuThrow = null;
     this.ocTime = 0; this.cause = ''; this.causeLane = 0;
     this.events.length = 0; this.queued.length = 0;
     this.jumpBuffer = 0; this.coyote = 0; this.acc = 0;
@@ -185,6 +192,7 @@ export class Sim {
     this.stepPlayer(dt);
     this.track.ensureAhead(this.player.z);
     this.stepLin(dt);
+    this.stepGpuThrow(dt);
     this.stepChips(prevZ);
     this.stepCollisions(prevZ);
     this.stepChase(dt);
@@ -240,6 +248,8 @@ export class Sim {
     if (!this.ocReady || this.ocActive) return false;
     this.charge = 0;
     this.ocTime = CONFIG.overclock.duration;
+    const p = this.player;
+    this.gpuThrow = { x: p.x, y: p.y + 1.15, z: p.z - 0.5, remaining: CONFIG.overclock.throwRange };
     this.events.push({ t: 'oc-on' });
     return true;
   }
@@ -393,6 +403,28 @@ export class Sim {
   }
 
   /* ---------------- συγκρούσεις ---------------- */
+  private destroyObstacle(o: Track['obstacles'][number], x: number): void {
+    o.destroyed = true;
+    this.events.push({ t: 'destroy', kind: o.kind, lane: o.lane, z: o.z, x });
+  }
+
+  private stepGpuThrow(dt: number): void {
+    const gpu = this.gpuThrow;
+    if (!gpu) return;
+    const prevZ = gpu.z;
+    const distance = Math.min(gpu.remaining, CONFIG.overclock.throwSpeed * dt);
+    gpu.z -= distance;
+    gpu.remaining -= distance;
+    for (const o of this.track.obstacles) {
+      if (o.destroyed || o.consumed || o.z >= this.player.z) continue;
+      const halfLength = OBSTACLES[o.kind].length / 2;
+      if (prevZ < o.z - halfLength || gpu.z > o.z + halfLength) continue;
+      const x = obstacleX(o.kind, o.lane, o.z, this.player.z);
+      if (Math.abs(gpu.x - x) <= 1.45) this.destroyObstacle(o, x);
+    }
+    if (gpu.remaining <= 0) this.gpuThrow = null;
+  }
+
   private stepCollisions(prevZ: number): void {
     const p = this.player;
     const halfW = CONFIG.player.width / 2;
@@ -401,12 +433,17 @@ export class Sim {
     for (const o of this.track.obstacles) {
       if (o.destroyed || o.consumed) continue;
       const spec = OBSTACLES[o.kind];
+      if (o.kind === 'forklift' && !o.beeped && p.z >= o.z && p.z - o.z < 24) {
+        o.beeped = true;
+        this.events.push({ t: 'forklift-beep' });
+      }
+      const x = obstacleX(o.kind, o.lane, o.z, p.z);
       const oNear = o.z + spec.length / 2;
       const oFar = o.z - spec.length / 2;
       // έλεγχος διαδρομής ανάμεσα στα δύο βήματα, ώστε να μη χάνεται λεπτό εμπόδιο
       const enter = prevZ + halfD, exit = p.z - halfD;
       if (enter < oFar || exit > oNear) continue;
-      if (Math.abs(laneX(o.lane) - p.x) > halfW + 1.05) continue;
+      if (Math.abs(x - p.x) > halfW + 1.05) continue;
 
       const bottom = p.y;
       const top = p.y + p.height;
@@ -422,8 +459,7 @@ export class Sim {
       if (this.ocActive) {
         this.immune.add(o.id);
         if (spec.destructible) {
-          o.destroyed = true;
-          this.events.push({ t: 'destroy', kind: o.kind, lane: o.lane, z: o.z });
+          this.destroyObstacle(o, x);
         }
         continue;
       }
@@ -452,31 +488,48 @@ export class Sim {
       this.endRun(cause, lane);
       return;
     }
+    if (this.chaseRetreatAt !== null) {
+      this.chaseRetreatAt = null;
+      this.chaseStartedAt = this.time;
+    }
     this.chase = 'near';
     this.hitWindow = CONFIG.chase.hitWindow;
     this.events.push({ t: 'wife-near' });
   }
 
+  get chasersVisible(): boolean {
+    return this.chaseRetreatAt === null || this.chaseGap < CONFIG.chase.farGap - 2;
+  }
+
+  get reinforcementCount(): number {
+    if (!this.chasersVisible) return 0;
+    const elapsed = (this.chaseRetreatAt ?? this.time) - this.chaseStartedAt;
+    return CONFIG.chase.reinforcementTimes.filter(time => elapsed >= time).length;
+  }
+
   private stepChase(dt: number): void {
     if (this.chase === 'near') {
       this.hitWindow -= dt;
-      this.chaseGap += (CONFIG.chase.nearGap - this.chaseGap) * Math.min(1, dt * 3.2);
+      this.chaseGap += (CONFIG.chase.nearGap - this.chaseGap) * Math.min(1, dt * CONFIG.chase.approachRate);
       if (this.hitWindow <= 0) {
         this.chase = 'far';
+        this.chaseRetreatAt = this.time;
         this.events.push({ t: 'wife-far' });
       }
+    } else if (this.chaseRetreatAt !== null) {
+      this.chaseGap += (CONFIG.chase.farGap - this.chaseGap) * Math.min(1, dt * 3);
     } else if (this.chase === 'far') {
-      this.chaseGap += (CONFIG.chase.farGap - this.chaseGap) * Math.min(1, dt * 1.1);
+      const times = CONFIG.chase.reinforcementTimes;
+      const elapsed = this.time - this.chaseStartedAt;
+      const early = Math.min(1, elapsed / times[0]);
+      const late = Math.min(1, Math.max(0, (elapsed - times[0]) / (times[3] - times[0])));
+      const joiningGap = 5.4;
+      const target = CONFIG.chase.farGap - (CONFIG.chase.farGap - joiningGap) * early
+        - (joiningGap - CONFIG.chase.pressureGap) * late;
+      this.chaseGap += (target - this.chaseGap) * Math.min(1, dt * 2.2);
     } else {
       this.chaseGap += (1.6 - this.chaseGap) * Math.min(1, dt * 6);
     }
-  }
-
-  /** Μόνο για δοκιμές (πλήκτρο G): η σύζυγος σε προλαβαίνει αμέσως. */
-  debugCatch(): void {
-    if (this.phase !== 'running') return;
-    this.chase = 'caught';
-    this.endRun('debug', this.player.lane);
   }
 
   private endRun(cause: string, lane: Lane): void {
@@ -491,8 +544,10 @@ export class Sim {
     const where = LANE_NAMES[this.causeLane];
     switch (this.cause) {
       case 'grapple': return `Σε πρόλαβε η αρπάγη στη ${where}`;
+      case 'slipper': return `Σε βρήκε η παντόφλα στη ${where}`;
+      case 'forklift': return `Σε πρόλαβε το κλαρκ στη ${where}`;
       case 'rack':    return `Καρφώθηκες σε rack στη ${where}`;
-      case 'cart':    return `Σε σταμάτησε το καρότσι στη ${where}`;
+      case 'cart':    return `Σκόνταψες σε πεσμένο server στη ${where}`;
       case 'crate':   return `Βρήκες κιβώτιο στη ${where}`;
       case 'arm':     return `Σε χτύπησε ο βραχίονας στη ${where}`;
       default:        return 'Σε πρόλαβαν';

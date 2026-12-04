@@ -21,6 +21,7 @@ export interface Obstacle {
   lane: Lane;
   z: number;
   destroyed: boolean;
+  beeped?: boolean;
   /** Το ίδιο εμπόδιο δεν χτυπά δύο φορές στην ίδια διέλευση. */
   consumed: boolean;
   zone: number;
@@ -150,11 +151,17 @@ export class Track {
     this.addObstacle('rack', -1, -131);           // αριστερά κλειστά, λίγο πιο πίσω
     this.pushRow(-118, ['rack', 'cart', null]);
 
+    this.addObstacle('slipper', -1, -177);
+    this.pushRow(-177, ['slipper', null, null]);
+
     // 10–17 s: βραχίονας ψηλά, chips κοντά στο έδαφος
     this.addObstacle('arm', 0, -222);
     this.addObstacle('arm', 1, -222);
     for (let i = 0; i < 6; i++) this.addChip(0, -214 - i * 4, 0.62);
     this.pushRow(-222, [null, 'arm', 'arm']);
+
+    this.addObstacle('forklift', 1, -300);
+    this.pushRow(-300, [null, null, 'forklift']);
 
     // 17–24 s: γεμάτη σειρά chips για τα δέκα, μετά καταστρέψιμο κιβώτιο
     for (let i = 0; i < 6; i++) this.addChip(-1, -356 - i * 4.5);
@@ -242,9 +249,9 @@ export class Track {
 
     // παλέτα ανά περιοχή: αλλάζει το ύφος χωρίς να αλλάζει ο κανόνας
     const palette: ObstacleKind[] =
-      zone === 0 ? ['cart', 'cart', 'crate', 'arm', 'rack']
-      : zone === 1 ? ['rack', 'rack', 'arm', 'crate', 'cart']
-      : ['crate', 'arm', 'cart', 'rack', 'arm'];
+      zone === 0 ? ['cart', 'slipper', 'crate', 'arm', 'rack', 'forklift']
+      : zone === 1 ? ['rack', 'forklift', 'arm', 'crate', 'cart', 'slipper']
+      : ['crate', 'arm', 'slipper', 'rack', 'forklift'];
 
     let placed = 0;
     for (const idx of order) {

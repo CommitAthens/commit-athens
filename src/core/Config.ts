@@ -31,7 +31,11 @@ export const CONFIG = {
     hitWindow: 8.0,         // δεύτερο χτύπημα μέσα σε αυτό = σύλληψη
     invuln: 0.9,            // προστασία μετά από χτύπημα
     farGap: 14,
-    nearGap: 5.2
+    nearGap: 2.4,
+    approachRate: 7,
+    reinforcementTimes: [10, 25, 40, 55] as const,
+    reinforcementSpacing: 0.96,
+    pressureGap: 3.1
   },
   lin: {
     firstAttackAt: 24,      // δευτερόλεπτα παιχνιδιού
@@ -46,7 +50,9 @@ export const CONFIG = {
     score: 10
   },
   overclock: {
-    duration: 5.0
+    duration: 5.0,
+    throwSpeed: 76,
+    throwRange: 42
   },
   zones: {
     length: 780,            // μήκος κάθε περιοχής σε μέτρα
@@ -73,6 +79,7 @@ export type ObstacleKind =
   | 'cart'      // χαμηλό καρότσι GPU — άλμα, καταστρέψιμο
   | 'crate'     // κιβώτιο — άλμα, καταστρέψιμο
   | 'rack'      // rack διακομιστών — μόνο αλλαγή λωρίδας, άθραυστο
+  | 'slipper' | 'forklift'
   | 'arm';      // βραχίονας ψηλά — γλίστρημα από κάτω
 
 export interface ObstacleSpec {
@@ -85,8 +92,19 @@ export interface ObstacleSpec {
 }
 
 export const OBSTACLES: Record<ObstacleKind, ObstacleSpec> = {
-  cart:  { height: 1.02, length: 2.0, destructible: true,  solve: 'jump' },
+  // πεσμένο rack διακομιστών: χαμηλό, πηδιέται
+  cart:  { height: 1.20, length: 2.5, destructible: true,  solve: 'jump' },
   crate: { height: 1.26, length: 1.6, destructible: true,  solve: 'jump' },
-  rack:  { height: 3.40, length: 3.2, destructible: false, solve: 'none' },
+  // όρθιο rack: 2,5 μ, πολύ ψηλό για άλμα (κορυφή άλματος 1,78 μ)
+  rack:  { height: 2.50, length: 1.3, destructible: false, solve: 'none' },
+  slipper: { height: 0.9, length: 1.8, destructible: true, solve: 'none' },
+  forklift: { height: 2.45, length: 2.6, destructible: true, solve: 'none' },
   arm:   { height: 3.00, gapBottom: 1.34, length: 1.4, destructible: false, solve: 'slide' }
 };
+
+/** Η κίνηση περιορίζεται στο πλάτος της λωρίδας που δεσμεύει ο generator. */
+export function obstacleX(kind: ObstacleKind, lane: Lane, z: number, playerZ: number): number {
+  const approach = Math.min(1, Math.max(0, (25 - (playerZ - z)) / 22));
+  const sweep = kind === 'slipper' ? 0.8 : kind === 'forklift' ? -0.55 : 0;
+  return laneX(lane) + sweep * (2 * approach - 1);
+}

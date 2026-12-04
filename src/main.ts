@@ -9,14 +9,12 @@ import { Sim } from './sim/Sim.ts';
 import { CONFIG, type Intent } from './core/Config.ts';
 import { Renderer } from './view/Renderer.ts';
 import { Audio } from './audio/Audio.ts';
-import { Cutscene } from './view/Cutscene.ts';
-import { IntroVideo } from './view/IntroVideo.ts';
 
 /* ---------------- αποθήκευση με άμυνα ---------------- */
 interface Save { best: number; bestMeters: number; bestChips: number;
-                 sound: boolean; motion: boolean; quality: 'low' | 'high'; seenIntro: boolean; }
+                 sound: boolean; motion: boolean; quality: 'low' | 'high'; }
 const DEFAULTS: Save = { best: 0, bestMeters: 0, bestChips: 0,
-                         sound: true, motion: false, quality: 'high', seenIntro: false };
+                         sound: true, motion: false, quality: 'high' };
 const KEY = 'gpurun.v1';
 let storageWorks = true;
 
@@ -30,7 +28,7 @@ function loadSave(): Save {
     return {
       best: num(p.best, 0), bestMeters: num(p.bestMeters, 0), bestChips: num(p.bestChips, 0),
       sound: bool(p.sound, true), motion: bool(p.motion, false),
-      quality: p.quality === 'low' ? 'low' : 'high', seenIntro: bool(p.seenIntro, false)
+      quality: p.quality === 'low' ? 'low' : 'high'
     };
   } catch { return { ...DEFAULTS }; }
 }
@@ -47,14 +45,15 @@ const canvas = $('scene') as unknown as HTMLCanvasElement;
 const live = $('live');
 const screens = {
   title: $('screen-title'), how: $('screen-how'), settings: $('screen-settings'),
-  intro: $('screen-intro'), pause: $('screen-pause'), over: $('screen-over'),
+  intro: $('screen-intro'), epilogue: $('screen-epilogue'), pause: $('screen-pause'), over: $('screen-over'),
   error: $('screen-error')
 };
 const hud = $('hud');
-
-/** Πλήκτρο G = άμεσο game over. Μόνο στο `npm run dev` ή με ?debug στη διεύθυνση. */
-const DEBUG = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
-const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const introVideo = $<HTMLVideoElement>('intro-video');
+introVideo.src = new URL('./media/intro.mp4', import.meta.url).href;
+const epilogueVideo = $<HTMLVideoElement>('epilogue-video');
+epilogueVideo.src = new URL('./media/courtroom.mp4', import.meta.url).href;
+epilogueVideo.poster = new URL('./media/courtroom.jpg', import.meta.url).href;
 
 function show(name: keyof typeof screens | null, announce?: string): void {
   for (const [k, el] of Object.entries(screens)) el.classList.toggle('hidden', k !== name);
@@ -75,10 +74,11 @@ try {
   throw err;
 }
 
+// τα μοντέλα φορτώνονται πριν ανοίξει το μενού
+void renderer.loadModels().catch(e => console.warn('[GPU RUN] μοντέλα:', e));
+
 const audio = new Audio();
 const sim = new Sim();
-const cine = new Cutscene(canvas, hud);
-const introVideo = new IntroVideo();
 renderer.opts.reducedMotion = save.motion;
 renderer.setQuality(save.quality);
 audio.setMuted(!save.sound);
@@ -158,7 +158,6 @@ addEventListener('keydown', (e) => {
   const action = KEYS[e.code];
   if (!action) {
     if (e.code === 'F2') { debugOn = !debugOn; elDebug.classList.toggle('hidden', !debugOn); }
-    if (e.code === 'KeyG' && DEBUG && state === 'running' && !e.repeat) sim.debugCatch();
     return;
   }
   // το Space δεν πρέπει να πατά ταυτόχρονα και το εστιασμένο κουμπί
@@ -218,7 +217,7 @@ document.addEventListener('touchmove', (e) => {
 const on = (id: string, fn: () => void) => {
   $(id).addEventListener('click', (e) => { e.preventDefault(); audio.unlock(); audio.click(); fn(); });
 };
-on('btn-play', () => startRun(true));     // από το μενού παίζει πάντα το βίντεο εισαγωγής
+on('btn-play', () => startRun(true));
 on('btn-how', () => show('how', 'Οδηγίες'));
 on('btn-how-back', () => show('title', 'Αρχική οθόνη'));
 on('btn-settings', () => { renderSettings(); show('settings', 'Ρυθμίσεις'); });
@@ -230,6 +229,30 @@ on('btn-menu', () => toMenu());
 on('btn-menu2', () => toMenu());
 on('btn-again', () => startRun(false));
 on('btn-skip', () => endIntro());
+introVideo.addEventListener('ended', endIntro);
+introVideo.addEventListener('error', endIntro);
+$('intro-film').addEventListener('animationend', (event) => {
+  if (event.target !== event.currentTarget || state !== 'transform') return;
+  screens.intro.classList.remove('transforming');
+  beginPlay();
+});
+on('btn-epilogue-skip', endEpilogue);
+epilogueVideo.addEventListener('ended', endEpilogue);
+epilogueVideo.addEventListener('error', endEpilogue);
+screens.epilogue.addEventListener('animationend', (event) => {
+  if (event.target !== screens.epilogue || state !== 'outro') return;
+  state = 'epilogue';
+  screens.epilogue.classList.remove('transforming');
+  screens.epilogue.inert = false;
+  live.textContent = 'Σατιρική σκηνή στο δικαστήριο';
+  $('btn-epilogue-skip').focus();
+  if (epilogueVideo.error) { endEpilogue(); return; }
+  void epilogueVideo.play().catch(() => {
+    if (state !== 'epilogue') return;
+    epilogueVideo.muted = true;
+    return epilogueVideo.play().catch(endEpilogue);
+  });
+});
 elOc.addEventListener('click', (e) => { e.preventDefault(); send('overclock'); elOc.blur(); });
 
 function renderSettings(): void {
@@ -252,30 +275,13 @@ on('opt-quality', () => {
 });
 
 /* ---------------- καταστάσεις ---------------- */
-type State = 'title' | 'movie' | 'intro' | 'running' | 'paused' | 'ending' | 'over';
+type State = 'title' | 'intro' | 'transform' | 'running' | 'paused' | 'outro' | 'epilogue' | 'over';
 let state: State = 'title';
 let debugOn = false;
-let introShot = 0, introT = 0;
 let titleT = 0;
 let restartGuard = 0;
 
-const INTRO: { text: string; dur: number }[] = [
-  { text: '<span class="who">AGENT LIN</span>Τα λέμε τα μεσάνυχτα. Φέρε τη NOVA-9 😉', dur: 2.6 },
-  { text: '<span class="who">Η ΣΥΖΥΓΟΣ</span>Ποια είναι η Νόβα;', dur: 2.3 },
-  { text: 'Στην άλλη άκρη του εργοστασίου, μια βαλίτσα με αφρώδες υλικό.<br>Το κενό έχει ακριβώς το σχήμα της κάρτας.', dur: 2.4 }
-];
-
-/** Όλα τα εφέ της cutscene πίσω στην αρχική τους κατάσταση. */
-function resetEnding(): void {
-  introVideo.reset();
-  cine.reset();
-  audio.restore();
-  renderer.shakeScale = 1;
-  screens.over.classList.remove('cine-enter', 'cine-in', 'reduced');
-}
-
 function toMenu(): void {
-  resetEnding();
   state = 'title';
   sim.reset();
   renderer.reset();
@@ -294,8 +300,6 @@ function startRun(withIntro: boolean): void {
   restartGuard = now;
 
   audio.unlock();
-  resetEnding();
-  cine.prime();                         // μέσα στο click: ξεκλειδώνει το βίντεο σε Safari
   sim.reset(Math.floor(Math.random() * 1e9));
   renderer.reset();
   hintIndex = 0; hintUntil = 0;
@@ -309,37 +313,18 @@ function startRun(withIntro: boolean): void {
   elWarn.classList.add('hidden');
 
   if (withIntro) {
-    // Βίντεο εισαγωγής. Ξεκινά μέσα σε αυτό το click, ώστε να έχει ήχο.
-    // Από πίσω ο renderer δείχνει ήδη το πρώτο καρέ της παρτίδας.
-    state = 'movie';
-    show(null, 'Εισαγωγή');
-    hud.classList.add('cine-hide');
-    introVideo.start({
-      reducedMotion: save.motion || prefersReducedMotion.matches,
-      sound: save.sound,
-      onReveal: () => {
-        if (state !== 'movie') return;
-        state = 'intro';
-        endIntro();
-        hud.classList.remove('cine-hide');   // το HUD μπαίνει με fade
-      },
-      onFail: () => { if (state === 'movie') startTextIntro(); }
-    });
+    state = 'intro';
+    introVideo.currentTime = 0;
+    introVideo.muted = !save.sound;
+    show('intro', 'Βίντεο εισαγωγής');
+    $('btn-skip').focus();
+    void introVideo.play().catch(endIntro);
   } else {
     beginPlay();
   }
 }
 
-/** Η παλιά εισαγωγή με κείμενο, όταν το βίντεο δεν μπορεί να παίξει. */
-function startTextIntro(): void {
-  hud.classList.remove('cine-hide');
-  state = 'intro'; introShot = 0; introT = 0;
-  $('intro-text').innerHTML = INTRO[0].text;
-  show('intro', 'Εισαγωγή');
-}
-
 function beginPlay(): void {
-  cine.preload();                       // το βίντεο τέλους φορτώνει από τώρα
   sim.start();
   state = 'running';
   show(null, 'Η παρτίδα ξεκίνησε');
@@ -348,9 +333,11 @@ function beginPlay(): void {
 
 function endIntro(): void {
   if (state !== 'intro') return;
-  save.seenIntro = true;
-  persist(save);
-  beginPlay();
+  state = 'transform';
+  introVideo.pause();
+  renderer.update(sim, 0, []);
+  screens.intro.classList.toggle('reduced-motion', save.motion);
+  screens.intro.classList.add('transforming');
 }
 
 function togglePause(): void {
@@ -373,24 +360,9 @@ addEventListener('resize', () => renderer.resize());
 addEventListener('orientationchange', () => setTimeout(() => renderer.resize(), 220));
 
 /* ---------------- τέλος παρτίδας ---------------- */
-/** Η σύλληψη μόλις έγινε: slow motion, zoom, βίντεο, και μετά τα αποτελέσματα. */
-function beginEnding(): void {
-  state = 'ending';                     // από εδώ και πέρα κανένα πλήκτρο δεν κινεί τον ήρωα
+function finishRun(): void {
+  state = 'outro';
   audio.setFan(0, false, false);
-  recordResults();
-  const reduced = save.motion || prefersReducedMotion.matches;
-  cine.start({
-    origin: renderer.heroOnScreen(sim),
-    reducedMotion: reduced,
-    sound: save.sound,
-    onMusicFade: () => audio.fadeOut(0.8),
-    onShowResults: () => showResults(reduced)
-  });
-}
-
-/** Το ρεκόρ σώζεται αμέσως, πριν από οποιοδήποτε εφέ. */
-let lastWasBest = false;
-function recordResults(): void {
   const isBest = sim.score > save.best;
   save.best = Math.max(save.best, sim.score);
   save.bestMeters = Math.max(save.bestMeters, Math.floor(sim.distance));
@@ -404,20 +376,20 @@ function recordResults(): void {
   $('over-cause').textContent = sim.causeText();
   $('over-line').textContent = sim.endingLine();
   $('screen-over').querySelector('h2')!.textContent = isBest ? 'ΝΕΟ ΡΕΚΟΡ' : 'ΣΕ ΠΡΟΛΑΒΑΝ';
-  lastWasBest = isBest;
+  epilogueVideo.currentTime = 0;
+  epilogueVideo.muted = !save.sound;
+  screens.epilogue.inert = true;
+  screens.epilogue.classList.toggle('reduced-motion', save.motion);
+  screens.epilogue.classList.add('transforming');
+  show('epilogue');
 }
 
-/** Fade-in με ελαφρύ slide από κάτω (CSS transition). */
-function showResults(reduced: boolean): void {
+function endEpilogue(): void {
+  if (state !== 'epilogue') return;
+  epilogueVideo.pause();
   state = 'over';
-  const el = screens.over;
-  el.classList.remove('cine-in');
-  el.classList.add('cine-enter');
-  el.classList.toggle('reduced', reduced);
-  show('over', `Τέλος. ${sim.causeText()}. Σκορ ${sim.score}.${lastWasBest ? ' Νέο ρεκόρ.' : ''}`);
-  void el.offsetWidth;                  // ώστε το transition να ξεκινήσει από την αρχική τιμή
-  el.classList.add('cine-in');
-  setTimeout(() => $('btn-again').focus(), 60);
+  show('over', `Τέλος. ${sim.causeText()}. Σκορ ${sim.score}.`);
+  $('btn-again').focus();
 }
 
 /* ---------------- ο βρόχος ---------------- */
@@ -430,15 +402,7 @@ function frame(now: number): void {
   if (state === 'title') {
     titleT += dt;
     renderer.stageTitle(titleT, dt);
-  } else if (state === 'intro') {
-    introT += dt;
-    renderer.stageIntro(introShot, introT);
-    if (introT >= INTRO[introShot].dur) {
-      introShot++; introT = 0;
-      if (introShot >= INTRO.length) { endIntro(); }
-      else $('intro-text').innerHTML = INTRO[introShot].text;
-    }
-  } else {
+  } else if (state !== 'intro' && state !== 'transform' && state !== 'epilogue') {
     if (state === 'running') sim.advance(dt);
     const events = sim.drain();
     for (const e of events) {
@@ -453,6 +417,7 @@ function frame(now: number): void {
         case 'lin-repel': audio.repel(); break;
         case 'wife-near': audio.steps(); break;
         case 'hit': audio.hit(); break;
+        case 'forklift-beep': audio.forklift(); break;
         case 'destroy': audio.destroy(); break;
         case 'zone': audio.zone(); break;
         case 'oc-on': audio.chargeFull(); break;
@@ -460,22 +425,13 @@ function frame(now: number): void {
         default: break;
       }
     }
-    if (state === 'ending') {
-      // slow motion: ο renderer τρέχει με χρόνο που πέφτει στο μηδέν· όσο
-      // το βίντεο καλύπτει την οθόνη δεν σχεδιάζεται τίποτα από πίσω
-      renderer.shakeScale = cine.timeScale;
-      if (cine.gameVisible) renderer.update(sim, dt * cine.timeScale, events);
-    } else {
-      renderer.update(sim, state === 'running' ? dt : 0, events);
-    }
-    if (cine.active) cine.tick(dt);
-    if (introVideo.active) introVideo.tick(dt);
+    renderer.update(sim, state === 'running' || state === 'outro' ? dt : 0, events);
     if (state === 'running') {
       const s01 = (sim.speed - CONFIG.player.speed) / (CONFIG.player.maxSpeed - CONFIG.player.speed);
       audio.setFan(Math.max(0, Math.min(1, s01)), sim.ocActive, true);
       syncHud();
       syncHints();
-      if (sim.phase === 'over') beginEnding();
+      if (sim.phase === 'over') finishRun();
     }
   }
 
@@ -496,8 +452,7 @@ function frame(now: number): void {
 (window as unknown as { __gpurun: unknown }).__gpurun = {
   get sim() { return sim; },
   get state() { return state; },
-  get cine() { return cine.debugState; },
-  get intro() { return introVideo.debugState; }
+  get renderer() { return renderer; }
 };
 
 toMenu();

@@ -239,6 +239,51 @@ export function createObstacle(kind: ObstacleKind, zone: number): THREE.Group {
   const g = new THREE.Group();
   const accent = zone === 2 ? MATS.copper : MATS.green;
 
+  if (kind === 'slipper' || kind === 'forklift') {
+    const box = (w: number, h: number, d: number, x: number, y: number, z: number, mat: THREE.Material) => {
+      const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      part.position.set(x, y, z);
+      g.add(part);
+    };
+    if (kind === 'slipper') {
+      const sole = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), MATS.dark);
+      sole.scale.set(0.52, 0.15, 0.95);
+      sole.position.y = 0.21;
+      g.add(sole);
+      const footbed = sole.clone();
+      footbed.material = MATS.copper;
+      footbed.position.y = 0.34;
+      g.add(footbed);
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.115, 8, 18, Math.PI), MATS.copper);
+      strap.scale.z = 2.4;
+      strap.position.set(0, 0.42, -0.22);
+      g.add(strap);
+      box(0.20, 0.035, 0.18, 0, 0.91, -0.22, MATS.gold);
+    } else {
+      box(1.34, 0.54, 1.65, 0, 0.48, 0.21, MATS.gold);
+      box(1.22, 0.12, 0.98, 0, 1.95, 0.26, MATS.dark);
+      box(0.54, 0.33, 0.49, 0, 0.96, 0.37, MATS.dark);
+      for (const x of [-0.5, 0.5]) {
+        box(0.11, 1.24, 0.11, x, 1.35, 0.64, MATS.dark);
+        box(0.15, 1.68, 0.16, x, 1.04, -0.42, MATS.metal);
+        box(0.14, 0.10, 0.96, x, 0.21, -0.87, MATS.metal);
+        box(0.18, 0.12, 0.04, x, 0.66, 1.05, MATS.copper);
+        for (const z of [-0.39, 0.75]) {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.23, 12), MATS.dark);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(x * 1.34, 0.28, z);
+          g.add(wheel);
+        }
+      }
+      for (let level = 0; level < 3; level++) {
+        const y = 0.48 + 0.38 * level;
+        box(0.92, 0.35, 0.72, 0, y, -0.83, MATS.darker);
+        box(0.58, 0.09, 0.02, 0, y, -0.462, MATS.green);
+      }
+    }
+    return mergeStatic(g);
+  }
+
   if (kind === 'cart') {
     // καρότσι μεταφοράς με κάρτες: χαμηλό, πηδιέται
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.6, 1.8), MATS.darker);
@@ -429,46 +474,5 @@ export function createOfficeChair(): THREE.Group {
     leg.rotation.y = -a;
     g.add(leg);
   }
-  return g;
-}
-
-/** Το κινητό του ήρωα — εμφανίζεται μόνο στην εισαγωγή. */
-export function createPhone(): THREE.Group {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.82, 0.05),
-    std(0x1b1e24, { metalness: 0.7, roughness: 0.3 }));
-  g.add(body);
-  const screen = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.72, 0.012),
-    std(0xdff6e6, { emissive: 0x7fe0a4, emissiveIntensity: 1.9, roughness: 0.2 }));
-  screen.position.z = 0.032;
-  g.add(screen);
-  // «συνομιλία»: δύο φυσαλίδες, η μία πράσινη
-  for (let i = 0; i < 3; i++) {
-    const bub = new THREE.Mesh(new THREE.BoxGeometry(0.2 + (i % 2) * 0.07, 0.09, 0.006),
-      std(i === 2 ? 0x2fbd6a : 0xb9c6d6));
-    bub.position.set(i % 2 ? 0.05 : -0.05, 0.2 - i * 0.14, 0.04);
-    g.add(bub);
-  }
-  return g;
-}
-
-/** Η μεταλλική βαλίτσα της Lin, με κενό στο σχήμα της κάρτας. */
-export function createCase(): THREE.Group {
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.22, 1.0), MATS.metal);
-  g.add(base);
-  const foam = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.12, 0.86),
-    std(0x24282f, { roughness: 1 }));
-  foam.position.y = 0.1;
-  g.add(foam);
-  // το κενό: ακριβώς το σχήμα της κάρτας
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.14, 0.34),
-    std(0x07090c, { roughness: 1 }));
-  slot.position.set(0, 0.12, 0);
-  g.add(slot);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 1.0), MATS.metal);
-  lid.position.set(0, 0.62, -0.5);
-  lid.rotation.x = -1.15;
-  g.add(lid);
   return g;
 }
