@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Commit Athens 2 — The Desktop Nuisance</title>
+  <desc id="desc">A retro terminal banner. A smug green blob in the corner of a screen says “I could help. I won't.”</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b110e"/>
+      <stop offset="1" stop-color="#060a08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="48%" r="52%">
+      <stop offset="0" stop-color="#1b4b32" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#0b110e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#7dffa8" stroke-opacity="0.045"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#ffffff" opacity="0.018"/>
+    </pattern>
+    <filter id="blur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <rect width="1280" height="360" fill="url(#scan)"/>
+
+  <line x1="64" y1="52" x2="1216" y2="52" stroke="#2b5c3f"/>
+  <circle cx="64" cy="52" r="4" fill="#7dffa8"/>
+  <circle cx="1216" cy="52" r="4" fill="#2b5c3f"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <text x="64" y="96" font-size="15" letter-spacing="4" fill="#6ee7a0">COMMIT ATHENS 2  /  HACKATHON 2026</text>
+    <text x="60" y="180" font-size="72" font-weight="700" letter-spacing="-2" fill="#eaf5ee">THE DESKTOP</text>
+    <text x="60" y="252" font-size="72" font-weight="700" letter-spacing="-2" fill="#7dffa8">NUISANCE</text>
+    <text x="64" y="298" font-size="19" fill="#a9c4b2">Watches your screen. Roasts you out loud. Refuses to help.</text>
+    <text x="64" y="330" font-size="14" fill="#54866a">$ roast --now        # every 8–15s, whether you asked or not</text>
+  </g>
+
+  <g>
+    <rect x="836" y="58" width="380" height="244" rx="10" fill="#0d1511" stroke="#2b5c3f" stroke-width="1.5"/>
+    <path d="M836 68 a10 10 0 0 1 10 -10 h360 a10 10 0 0 1 10 10 v24 h-380 z" fill="#132019"/>
+    <line x1="836" y1="92" x2="1216" y2="92" stroke="#2b5c3f"/>
+    <circle cx="856" cy="75" r="4" fill="#ff6b6b"/>
+    <circle cx="872" cy="75" r="4" fill="#ffcf6b"/>
+    <circle cx="888" cy="75" r="4" fill="#7dffa8"/>
+    <text x="1052" y="79" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" letter-spacing="1" fill="#6f9a7d">NuisanceOS 98½</text>
+
+    <ellipse cx="965" cy="200" rx="86" ry="72" fill="#7dffa8" opacity="0.16" filter="url(#blur)"/>
+
+    <g transform="translate(880 118) scale(0.85)">
+      <path d="M100 12 C150 8 190 40 194 88 C198 138 168 180 118 188 C70 196 26 168 14 122 C2 76 28 24 74 14 C83 12 91 11 100 12 Z" fill="#7dffa8" stroke="#4fd488" stroke-width="3"/>
+      <path d="M58 62 Q74 52 90 60" fill="none" stroke="#2f8b59" stroke-width="4" stroke-linecap="round"/>
+      <path d="M116 58 Q134 50 150 60" fill="none" stroke="#2f8b59" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="72" cy="90" rx="17" ry="14" fill="#f2fff6"/>
+      <ellipse cx="136" cy="90" rx="17" ry="14" fill="#f2fff6"/>
+      <circle cx="79" cy="92" r="7" fill="#0d1511"/>
+      <circle cx="133" cy="92" r="7" fill="#0d1511"/>
+      <circle cx="82" cy="88" r="2" fill="#eaf5ee"/>
+      <circle cx="136" cy="88" r="2" fill="#eaf5ee"/>
+      <path d="M84 136 Q106 142 132 126" fill="none" stroke="#0d1511" stroke-width="6" stroke-linecap="round"/>
+      <path d="M126 124 Q132 122 136 126" fill="none" stroke="#0d1511" stroke-width="3" stroke-linecap="round"/>
+    </g>
+
+    <rect x="1020" y="104" width="180" height="70" rx="9" fill="#eaf5ee"/>
+    <path d="M1032 172 L1052 172 L1034 192 Z" fill="#eaf5ee"/>
+    <text x="1034" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" fill="#0d1511">I could help.</text>
+    <text x="1034" y="155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#0d1511">I won't.</text>
+
+    <text x="852" y="292" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#54866a">ctrl+opt+M mute   ·   ctrl+opt+Q quit</text>
+  </g>
+</svg>
