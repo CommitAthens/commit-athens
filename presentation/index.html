@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelationshipAdvAIsor · Pitch</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #16070b; --surface: #28101a; --line: #4a1f2e; --ink: #fff1ee; --muted: #c9a2a8; --accent: #ff2d55; --ok: #2fd07a; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: Manrope, system-ui, sans-serif; background: var(--bg); color: var(--ink); overflow: hidden; }
+  section { position: absolute; inset: 0; display: none; padding: 6vh 7vw 12vh; overflow: auto; }
+  section.on { display: grid; align-content: safe center; gap: 4vh; }
+  section.on > * { animation: enter .5s ease-out both; }
+  section.on > :nth-child(2) { animation-delay: .1s; }
+  h1, h2 { font-family: Alegreya, Georgia, serif; font-style: italic; font-weight: 800; line-height: 1.05; }
+  h1 { font-size: clamp(40px, 7vw, 110px); }
+  h2 { font-size: clamp(34px, 5vw, 76px); margin-bottom: 3vh; }
+  p, li { font-size: clamp(17px, 1.8vw, 28px); line-height: 1.5; color: var(--muted); }
+  strong { color: var(--ink); }
+  .tag { color: var(--accent); font-weight: 800; margin-bottom: 1vh; }
+  ul { padding-left: 1.1em; display: grid; gap: 1.2vh; }
+  .split { grid-template-columns: 1.1fr 1fr; align-items: center; column-gap: 5vw; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+  .card b { display: block; font-size: clamp(20px, 2vw, 30px); margin-bottom: 10px; }
+  .icon { font-size: 48px; display: block; margin-bottom: 14px; }
+  .chat { display: flex; flex-direction: column; gap: 14px; background: var(--surface); border-radius: 28px; padding: 28px; }
+  .chat p { background: var(--line); color: var(--ink); border-radius: 22px; padding: 12px 20px; max-width: 85%; }
+  .chat p.me { align-self: flex-end; background: var(--accent); color: #1c0208; font-weight: 600; }
+  .chat small { color: var(--muted); }
+  iframe { width: min(375px, 100%); height: min(760px, 76vh); justify-self: center; border: 10px solid var(--line); border-radius: 44px; background: var(--bg); }
+  .shots { display: flex; justify-content: center; align-items: flex-end; gap: 4vw; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 1.5vh; }
+  figure img { height: min(60vh, 768px); max-width: 100%; object-fit: contain; border: 6px solid var(--line); border-radius: 28px; background: #000; }
+  figcaption { font-weight: 800; font-size: clamp(16px, 1.6vw, 24px); }
+  .shots + p { text-align: center; }
+  nav { position: fixed; bottom: 2.5vh; right: 3vw; display: flex; align-items: center; gap: 12px; color: var(--muted); z-index: 2; }
+  button { font: 800 20px Manrope, sans-serif; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s; }
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: scale(.95); }
+  @keyframes enter { from { opacity: 0; transform: translateY(16px); } }
+  @media (max-width: 800px) { .split, .cards { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section>
+  <div>
+    <p class="tag">😈 Commit Athens Jokeathon · Sui Hub</p>
+    <h1>RelationshipAdvAIsor</h1>
+  </div>
+  <p>Your relationship has a problem. <strong>AI makes it worse.</strong></p>
+</section>
+
+<section>
+  <h2>Three tools, zero maturity</h2>
+  <div class="cards">
+    <div class="card"><span class="icon">📞</span><b>Alibi</b><p>Takes the call in your voice.</p></div>
+    <div class="card"><span class="icon">⚖️</span><b>GaslAIght Coach</b><p>Settles every fight. Always in your favour.</p></div>
+    <div class="card"><span class="icon">🕵️</span><b>Instagram Gaslighter</b><p>Remembers every message so you don't have to.</p></div>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">1 · Alibi</p>
+    <h2>Bae is calling. The AI picks up.</h2>
+    <ul>
+      <li><strong>You pick</strong> where you "supposedly" are and how you sound</li>
+      <li><strong>It talks</strong> with a clone of your own voice (ElevenLabs)</li>
+      <li><strong>In the background:</strong> silence or a club</li>
+      <li><strong>Transcript,</strong> so you remember which lie you told</li>
+    </ul>
+  </div>
+  <iframe data-src="../" title="The Alibi app" allow="microphone; autoplay"></iframe>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">2 · GaslAIght Coach</p>
+    <h2>Unbiased? Not even slightly.</h2>
+    <ul>
+      <li><strong>Reads</strong> the conversation (Claude)</li>
+      <li><strong>Delivers a verdict:</strong> you're right</li>
+      <li><strong>Three tactics,</strong> all useless</li>
+      <li><strong>Suggests</strong> what your partner "should" admit</li>
+    </ul>
+  </div>
+  <div class="chat">
+    <small>Made-up example</small>
+    <p>You forgot the souvlaki again.</p>
+    <p class="me">Coach, who's right?</p>
+    <p>⚖️ You. Unanimously. The souvlaki forgot you first.</p>
+    <p>Tactic: cite the University of "Trust Me Bro".</p>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">3 · Instagram Gaslighter</p>
+    <h2>The whole history, one click</h2>
+    <ul>
+      <li><strong>Chrome extension</strong> that wakes only when you click it</li>
+      <li><strong>Merges</strong> your Instagram export with the open chat</li>
+      <li><strong>Scrolls by itself</strong> until the two line up</li>
+      <li><strong>Forge evidence:</strong> doctored screenshots, edited only on your screen</li>
+    </ul>
+  </div>
+  <div class="cards" style="grid-template-columns: 1fr">
+    <div class="card"><b>1. Sync history</b><p>Collects the messages.</p></div>
+    <div class="card"><b>2. Coach me</b><p>Takes your side.</p></div>
+    <div class="card"><b>3. Forge evidence</b><p>"Proves" it.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 style="text-align:center; margin:0">Instagram Gaslighter in action</h2>
+  <div class="shots">
+    <figure><img src="img/chat-before.png" alt="The original demo chat: Eleni complains that the trash was not taken out"><figcaption>What happened</figcaption></figure>
+    <figure><img src="img/chat-after.png" alt="The edited chat, each changed bubble marked Edited: Eleni now offers to take the trash out for 47 years"><figcaption style="color:var(--accent)">What "happened"</figcaption></figure>
+  </div>
+</section>
+
+<nav>
+  <span id="count"></span>
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
+    const frame = slides[current].querySelector('iframe[data-src]');
+    if (frame && !frame.src) frame.src = frame.dataset.src;
+    document.getElementById('count').textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  addEventListener('keydown', (event) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  });
+  let startX = null;
+  addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (event) => {
+    const moved = event.changedTouches[0].clientX - startX;
+    if (Math.abs(moved) > 60) show(current + (moved < 0 ? 1 : -1));
+  }, { passive: true });
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
