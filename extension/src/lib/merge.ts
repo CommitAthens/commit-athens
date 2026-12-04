@@ -15,13 +15,21 @@ export function findThread(threads: ExportThread[], partnerName: string): Export
 
 /**
  * Index in `exportMsgs` where the first OVERLAP_K messages of `domMsgs` (oldest first) start,
- * or -1 if not found. Compare sender + normalised text.
- *
- * TODO(hackathon): implement. Search from the END of exportMsgs (newest) backwards.
+ * or -1 if not found. Compares sender + normalised text, searching newest-first because the
+ * overlap is normally near the end of the export.
  */
 export function findOverlap(exportMsgs: ChatMessage[], domMsgs: ChatMessage[]): number {
-  void exportMsgs;
-  void domMsgs;
+  const k = Math.min(OVERLAP_K, domMsgs.length);
+  if (k === 0) return -1;
+  for (let i = exportMsgs.length - k; i >= 0; i--) {
+    let ok = true;
+    for (let j = 0; j < k && ok; j++) {
+      const e = exportMsgs[i + j];
+      const d = domMsgs[j];
+      ok = e.sender === d.sender && normalise(e.text) === normalise(d.text);
+    }
+    if (ok) return i;
+  }
   return -1;
 }
 
