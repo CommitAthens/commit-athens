@@ -15,8 +15,10 @@ export type Theme = {
 export type Kind = {
   id: string
   name: string
-  /** Search phrase for the meme GIF that represents this. */
+  /** Search phrase for a meme GIF (used when a Giphy key is set). */
   meme: string
+  /** Meme image shown when there is no GIF. */
+  image: string
   tagline: string
   currency: { name: string; one: string; many: string }
   addressHint: string
@@ -28,6 +30,7 @@ export type Product = {
   kindId: string
   name: string
   meme: string
+  image: string
   description: string
   price: number
 }
@@ -40,5 +43,5 @@ export type Order = {
   items: CartItem[]
   total: number
   address: string
-  delivery: { meme: string; message: string; eta: string }
+  delivery: { meme: string; image: string; message: string; eta: string }
 }

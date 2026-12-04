@@ -10,7 +10,7 @@ export default function Delivery() {
 
   return (
     <div className="delivery">
-      <Meme query={order.delivery.meme} top="Order placed" bottom="On my way" className="meme-hero" />
+      <Meme query={order.delivery.meme} image={order.delivery.image} top="Order placed" bottom="On my way" className="meme-hero" />
       <h1>{order.delivery.message}</h1>
       <p className="muted">
         Heading to <strong>{order.address}</strong>, {order.delivery.eta}.

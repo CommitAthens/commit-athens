@@ -10,7 +10,7 @@ export default function Cart() {
   if (cart.length === 0) {
     return (
       <div className="empty">
-        <Meme query="empty shopping cart" top="Such empty" bottom="Much nothing" className="meme-hero" />
+        <Meme query="empty shopping cart" image="https://i.imgflip.com/1c1uej.jpg" top="Such empty" bottom="Much nothing" className="meme-hero" />
         <h1>Your cart is empty</h1>
         <Link to="/" className="button primary">
           Back to the store
@@ -25,7 +25,7 @@ export default function Cart() {
       <ul className="lines">
         {cart.map(({ product, qty }) => (
           <li key={product.id} className="card line">
-            <Meme query={product.meme} className="meme-thumb" />
+            <Meme query={product.meme} image={product.image} className="meme-thumb" />
             <div className="line-name">
               <strong>{product.name}</strong>
               <span className="muted small">

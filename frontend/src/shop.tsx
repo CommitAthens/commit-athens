@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { CartItem, Kind, Order, Product } from './types'
 
-const STORAGE_KEY = 'animal-shopping-v2'
+const STORAGE_KEY = 'animal-shopping-v3'
 
 type State = { kind: Kind | null; cart: CartItem[]; order: Order | null }
 

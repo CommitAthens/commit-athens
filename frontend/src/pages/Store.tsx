@@ -26,7 +26,7 @@ export default function Store() {
       <div className="products">
         {products?.map((product) => (
           <article key={product.id} className="card product">
-            <Meme query={product.meme} bottom={product.name} />
+            <Meme query={product.meme} image={product.image} bottom={product.name} />
             <span className="muted small">{product.description}</span>
             <Price amount={product.price} />
             <QtyStepper product={product} />

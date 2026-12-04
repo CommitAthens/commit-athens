@@ -50,7 +50,7 @@ export default function App() {
 function Footer() {
   return (
     <footer className="footer muted small">
-      {hasGiphyKey ? 'GIFs powered by GIPHY' : 'No GIFs yet: add VITE_GIPHY_API_KEY to frontend/.env.local and restart'}
+      {hasGiphyKey ? 'GIFs powered by GIPHY' : 'Memes from Imgflip'}
     </footer>
   )
 }

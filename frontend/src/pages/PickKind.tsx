@@ -29,7 +29,7 @@ export default function PickKind() {
               navigate('/')
             }}
           >
-            <Meme query={kind.meme} top="I'm a" bottom={kind.name} />
+            <Meme query={kind.meme} image={kind.image} top="I'm a" bottom={kind.name} />
             <span className="muted">{kind.tagline}</span>
             <span className="muted small">
               Pays in {kind.currency.many}
