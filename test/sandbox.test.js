@@ -41,8 +41,18 @@ test('rejects home, Desktop, Documents, Downloads, Library and root', () => {
   }
 });
 
-test('rejects inside Library and system paths', () => {
-  for (const p of [path.join(home, 'Library', 'Preferences'), '/usr/bin', '/System/Library', '/etc', '/Applications', '/private/etc']) {
+// macOS volumes are case-insensitive: "~/desktop" is the same folder as
+// "~/Desktop", so the reject-list has to fold case or it can be walked past.
+test('rejects forbidden folders spelled with different letter case', () => {
+  for (const p of [path.join(home, 'desktop'), path.join(home, 'DOCUMENTS'),
+    path.join(home, 'DownLoads'), path.join(home, 'library', 'Preferences')]) {
+    if (!fs.existsSync(p)) continue;
+    const r = validateRoot(p);
+    assert.equal(r.ok, false, p);
+  }
+});
+
+test('rejects inside Library and system paths', () => {  for (const p of [path.join(home, 'Library', 'Preferences'), '/usr/bin', '/System/Library', '/etc', '/Applications', '/private/etc']) {
     if (!fs.existsSync(p)) continue;
     assert.equal(validateRoot(p).ok, false, p);
   }

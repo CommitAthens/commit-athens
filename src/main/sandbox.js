@@ -10,8 +10,18 @@ const MAX_DEPTH = 2;
 const SYSTEM_PATHS = ['/System', '/usr', '/bin', '/sbin', '/etc', '/var', '/Applications', '/private', '/Library', '/Volumes', '/opt', '/cores', '/dev'];
 
 function real(p) {
-  try { return fs.realpathSync(p); } catch { return null; }
+  try {
+    // .native asks the OS for the on-disk spelling, so "~/desktop" comes back
+    // as "~/Desktop". Without it the reject-list below can be walked past by
+    // changing the case of a folder name.
+    const fn = fs.realpathSync.native || fs.realpathSync;
+    return fn(p);
+  } catch { return null; }
 }
+
+// macOS volumes are case-insensitive, so every "is this a forbidden folder"
+// decision folds case. Paths handed back to the rest of the app keep theirs.
+const fold = (p) => (typeof p === 'string' ? p.toLowerCase() : p);
 
 function isInside(child, parent) {
   const rel = path.relative(parent, child);
@@ -43,23 +53,25 @@ function validateRoot(dir) {
 
   const home = real(os.homedir()) || os.homedir();
   const tmp = tempBase();
-  if (root === '/') return { ok: false, reason: 'The whole disk is far too much. Pick a small folder.' };
-  if (root === home) return { ok: false, reason: 'Your entire home folder is off limits. Pick a small folder inside it.' };
+  const rootF = fold(root);
+  const homeF = fold(home);
+  if (rootF === '/') return { ok: false, reason: 'The whole disk is far too much. Pick a small folder.' };
+  if (rootF === homeF) return { ok: false, reason: 'Your entire home folder is off limits. Pick a small folder inside it.' };
   for (const name of ['Desktop', 'Documents', 'Downloads']) {
-    if (root === path.join(home, name)) return { ok: false, reason: `Your whole ${name} folder is off limits. Make a small folder for the fight instead.` };
+    if (rootF === fold(path.join(home, name))) return { ok: false, reason: `Your whole ${name} folder is off limits. Make a small folder for the fight instead.` };
   }
   const lib = path.join(home, 'Library');
-  if (isSameOrInside(root, lib)) return { ok: false, reason: 'Library folders hold app data and are off limits.' };
+  if (isSameOrInside(rootF, fold(lib))) return { ok: false, reason: 'Library folders hold app data and are off limits.' };
 
-  const inTmp = !!tmp && isInside(root, tmp);
+  const inTmp = !!tmp && isInside(fold(root), fold(tmp));
   if (!inTmp) {
     for (const sys of SYSTEM_PATHS) {
       const sysReal = real(sys) || sys;
-      if (isSameOrInside(root, sys) || isSameOrInside(root, sysReal)) {
+      if (isSameOrInside(rootF, fold(sys)) || isSameOrInside(rootF, fold(sysReal))) {
         return { ok: false, reason: 'System folders are off limits.' };
       }
     }
-    if (!isInside(root, home)) return { ok: false, reason: 'Pick a folder inside your home folder.' };
+    if (!isInside(rootF, homeF)) return { ok: false, reason: 'Pick a folder inside your home folder.' };
   }
   if (segments(root) < 3) return { ok: false, reason: 'That folder is too close to the top of the disk. Pick a deeper one.' };
   return { ok: true, root };
