@@ -33,6 +33,9 @@ body {
   @apply min-h-dvh bg-linear-to-br from-violet-300 via-pink-200 to-amber-100 bg-fixed font-sans text-ink antialiased;
 }
 
+/* PC με χαμηλή οθόνη: κρύβουμε διακοσμητικά για να χωράνε όλα */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 760px));
+
 /* Neo-brutalist κάρτα και κουμπί, χρησιμοποιούνται σε όλες τις οθόνες */
 @utility card {
   @apply rounded-3xl border-3 border-ink bg-cream shadow-[6px_6px_0_0_var(--color-ink)];

@@ -34,8 +34,6 @@ const RED_FLAGS = [
 
 const VERDICT_EMOJI = { low: '😌', mid: '😬', high: '💀', max: '🚨' }
 
-const ROASTS_PER_TIER = 4
-
 // Σε μηνύματα που δείχνουν πραγματικό κίνδυνο δεν κάνουμε πλάκα.
 const CRISIS = [
   'αυτοκτον', 'να πεθανω', 'θελω να πεθ', 'δεν θελω να ζω', 'να σκοτωθω', 'θα σκοτωθω',
@@ -69,7 +67,5 @@ export function analyze(message, now = new Date()) {
     flags: flags.map((flag) => flag.id),
     tier,
     emoji: VERDICT_EMOJI[tier],
-    roastIndex: seed % ROASTS_PER_TIER,
-    memeIndex: seed >>> 3,
   }
 }
