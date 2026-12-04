@@ -59,7 +59,7 @@ function classRow(course, code, id) {
     ["Instructor", course.instructor],
     ["Schedule", course.schedule],
     ["Location", course.room],
-    ["Credits", course.credits],
+    ["ECTS", course.credits],
   ]) {
     const fact = document.createElement("div");
     fact.append(element("dt", "", label), element("dd", "", value));
