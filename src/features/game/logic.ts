@@ -48,3 +48,68 @@ export function randomTarget(
     scale,
   };
 }
+
+/**
+ * Progressive difficulty, kept fair:
+ * rings 1–2 still · from ring 3 the ring drifts (speed grows, capped) · from ring 6 it
+ * also gently grows/shrinks. Speeds are fractions of the smaller screen side per second.
+ */
+export function difficulty(filled: number) {
+  const speed = filled < 2 ? 0 : Math.min(0.04 + 0.015 * (filled - 2), 0.1);
+  const pulse = filled < 5 ? 0 : Math.min(0.06 + 0.02 * (filled - 5), 0.12);
+  return { level: filled + 1, speed, pulse };
+}
+
+export interface MovingTarget {
+  base: Target;
+  /** Velocity in normalised screen units per second. */
+  vx: number;
+  vy: number;
+  pulse: number;
+}
+
+export function spawnTarget(
+  width: number,
+  height: number,
+  filled: number,
+  rand: () => number = Math.random,
+): MovingTarget {
+  const { speed, pulse } = difficulty(filled);
+  const base = randomTarget(width, height, rand);
+  const angle = rand() * Math.PI * 2;
+  const px = speed * Math.min(width, height);
+  return {
+    base,
+    vx: (Math.cos(angle) * px) / width,
+    vy: (Math.sin(angle) * px) / height,
+    pulse,
+  };
+}
+
+/** Advance a moving ring by dt seconds (bouncing off the edges). Returns the ring to draw. */
+export function stepTarget(
+  m: MovingTarget,
+  t: number,
+  dt: number,
+  width: number,
+  height: number,
+): Target {
+  const maxR = objectRadiusPx(m.base.scale * (1 + m.pulse), width, height);
+  const mx = Math.min(0.45, maxR / width + 0.02);
+  const my = Math.min(0.45, maxR / height + 0.07);
+  m.base.x += m.vx * dt;
+  m.base.y += m.vy * dt;
+  if (m.base.x < mx || m.base.x > 1 - mx) {
+    m.vx = -m.vx;
+    m.base.x = Math.min(1 - mx, Math.max(mx, m.base.x));
+  }
+  if (m.base.y < my || m.base.y > 1 - my) {
+    m.vy = -m.vy;
+    m.base.y = Math.min(1 - my, Math.max(my, m.base.y));
+  }
+  return {
+    x: m.base.x,
+    y: m.base.y,
+    scale: m.base.scale * (1 + m.pulse * Math.sin(t * 1.6)),
+  };
+}

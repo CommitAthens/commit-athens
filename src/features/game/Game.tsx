@@ -5,8 +5,10 @@ import {
   HOLD_SECONDS,
   ROUND_SECONDS,
   isFit,
+  difficulty,
   pointsFor,
-  randomTarget,
+  spawnTarget,
+  stepTarget,
   type Target,
 } from "./logic";
 
@@ -56,12 +58,17 @@ export function Game() {
     let holdStart: number | null = null;
     let score = 0;
     let filled = 0;
-    let target = randomTarget(host.clientWidth, host.clientHeight);
+    let moving = spawnTarget(host.clientWidth, host.clientHeight, 0);
+    let target: Target = moving.base;
     let raf = 0;
+    let last = start;
 
     const tick = (now: number) => {
       const w = host.clientWidth;
       const h = host.clientHeight;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      target = stepTarget(moving, (now - start) / 1000, dt, w, h);
       const timeLeft = Math.max(0, ROUND_SECONDS - (now - start) / 1000);
       const fit = isFit(getObjectState(), target, w, h);
 
@@ -74,7 +81,8 @@ export function Game() {
         score += pointsFor((now - targetShownAt) / 1000);
         filled += 1;
         say("score");
-        target = randomTarget(w, h);
+        moving = spawnTarget(w, h, filled);
+        target = moving.base;
         targetShownAt = now;
         mocked = false;
         holdStart = null;
@@ -135,6 +143,7 @@ export function Game() {
           <div className="absolute top-4 left-1/2 flex -translate-x-1/2 gap-6 rounded-full bg-black/60 px-6 py-2 text-lg font-semibold tabular-nums">
             <span>⏱ {Math.ceil(frame.timeLeft)}s</span>
             <span data-testid="game-score">★ {frame.score}</span>
+            <span>Lv {difficulty(frame.filled).level}</span>
           </div>
         </>
       )}
