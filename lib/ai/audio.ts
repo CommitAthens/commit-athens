@@ -27,5 +27,3 @@ export function silentWav(ms: number): Uint8Array<ArrayBuffer> {
 export function cacheKey(parts: string[]): string {
   return createHash("sha1").update(JSON.stringify(parts)).digest("hex");
 }
-
-export { respectful, stripAudioTags } from "./tags";
