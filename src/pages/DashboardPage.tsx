@@ -7,19 +7,24 @@ import {
 } from "../features/hands/useHandControl";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
-import type { Session } from "../shared/types";
+import { MODEL_URL, type Session } from "../shared/types";
 
 const POLL_MS = 1000;
+/** Remembers that the model was shown, so a page reload doesn't drop you back to the QR. */
+const READY_KEY = "scanplay:modelUrl";
 
 /** Laptop screen: QR -> processing -> 3D viewer + hands + game. Owner: Person 1 (flow), shared. */
 export function DashboardPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [qr, setQr] = useState("");
   const [error, setError] = useState("");
+  const [publicUrl, setPublicUrl] = useState<string | null>(null);
+  const [resumeModel] = useState(() => sessionStorage.getItem(READY_KEY));
 
   // Create a session, then poll until the model is ready. Polling survives network
   // blips, and a 404 (dev server restarted, store emptied) starts a fresh session.
   useEffect(() => {
+    if (resumeModel) return;
     let stopped = false;
     let timer = 0;
     let sessionId = "";
@@ -31,12 +36,18 @@ export function DashboardPage() {
       const res = await fetch("/api/sessions", { method: "POST" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const created = (await res.json()) as Session;
-      const qrUrl = await QRCode.toDataURL(
-        `${location.origin}/capture?s=${created.id}`,
-        { margin: 1, width: 320 },
-      );
+      const tunnel = await fetch("/api/public-url")
+        .then((r) => r.json() as Promise<{ url: string | null }>)
+        .then((j) => j.url)
+        .catch(() => null);
+      const base = isLocalhost() && tunnel ? tunnel : location.origin;
+      const qrUrl = await QRCode.toDataURL(`${base}/capture?s=${created.id}`, {
+        margin: 1,
+        width: 320,
+      });
       if (stopped) return;
       sessionId = created.id;
+      setPublicUrl(tunnel);
       setSession(created);
       setQr(qrUrl);
       setError("");
@@ -56,7 +67,10 @@ export function DashboardPage() {
             const s = (await res.json()) as Session;
             if (stopped) return;
             setSession(s);
-            if (s.status === "ready") return;
+            if (s.status === "ready") {
+              if (s.modelUrl) sessionStorage.setItem(READY_KEY, s.modelUrl);
+              return;
+            }
           }
         }
       } catch (err) {
@@ -72,8 +86,12 @@ export function DashboardPage() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, []);
+  }, [resumeModel]);
 
+  // /?demo skips the phone step: straight to the 3D view + hands + game.
+  if (new URLSearchParams(location.search).has("demo"))
+    return <Playground modelUrl={MODEL_URL} />;
+  if (resumeModel) return <Playground modelUrl={resumeModel} />;
   if (error) return <Centered>Could not reach the server: {error}</Centered>;
   if (!session) return <Centered>Starting…</Centered>;
   if (session.status === "ready" && session.modelUrl)
@@ -96,11 +114,10 @@ export function DashboardPage() {
               data-session-id={session.id}
             />
           )}
-          {isLocalhost() && (
+          {isLocalhost() && !publicUrl && (
             <p className="max-w-md rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-300">
               You opened this on localhost, so phones can't use this QR. Run{" "}
-              <code>npm run tunnel</code> and open the trycloudflare.com link
-              instead.
+              <code>npm run tunnel</code> in a terminal, then refresh this page.
             </p>
           )}
           <p className="animate-pulse text-slate-400">Waiting for phone…</p>
@@ -154,6 +171,16 @@ function Playground({ modelUrl }: { modelUrl: string }) {
         />
         <HandBadge status={status} />
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          sessionStorage.removeItem(READY_KEY);
+          location.assign("/");
+        }}
+        className="absolute top-4 right-4 rounded-full bg-black/60 px-4 py-2 text-sm hover:bg-black/80"
+      >
+        New scan
+      </button>
     </main>
   );
 }

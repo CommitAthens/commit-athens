@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { createSessionStore } from "./sessions.ts";
 
@@ -40,7 +41,28 @@ export function apiPlugin(): Plugin {
   return {
     name: "scanplay-api",
     configureServer(server) {
+      // The public https URL from `npm run tunnel` (it tees cloudflared output to .tunnel.log).
+      // The laptop stays on localhost; only the QR code points at the tunnel.
+      server.middlewares.use("/api/public-url", (_req, res) => {
+        let url: string | null = null;
+        try {
+          const log = readFileSync(".tunnel.log", "utf8");
+          url =
+            log.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/g)?.pop() ??
+            null;
+        } catch {
+          // no tunnel running
+        }
+        send(res, 200, { url });
+      });
+
       server.middlewares.use("/api/sessions", (req, res) => {
+        // One line per API call in the dev-server terminal, to debug phone <-> laptop.
+        res.on("finish", () =>
+          console.log(
+            `[api] ${req.method} /api/sessions${req.url} -> ${res.statusCode}`,
+          ),
+        );
         void handle(req, res).catch((err: unknown) => {
           const status =
             err instanceof Error &&

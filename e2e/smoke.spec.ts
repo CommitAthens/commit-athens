@@ -30,7 +30,7 @@ test("phone upload turns into a playable 3D view", async ({
   await expect(page.getByTestId("game-score")).toHaveText("★ 0");
 });
 
-test("capture page shows the record button for a session", async ({ page }) => {
+test("capture page with an unknown session shows an error", async ({ page }) => {
   await page.goto("/capture?s=abc123");
-  await expect(page.getByText("Record video")).toBeVisible();
+  await expect(page.getByText("Couldn't connect")).toBeVisible();
 });

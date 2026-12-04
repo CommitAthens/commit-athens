@@ -11,13 +11,15 @@ npm run dev          # http://localhost:5173
 npm run tunnel       # in a second terminal: prints https://<random>.trycloudflare.com
 ```
 
-Open the **trycloudflare.com** link on the laptop (not localhost) so the QR code works for phones.
+Open **http://localhost:5173** on the laptop. The QR code points phones at the tunnel automatically (refresh the page after starting the tunnel).
 
 ## How it fits together
 
 - **Phone** `/capture?s=<id>`: records a video, extracts 6 frames, `POST /api/sessions/:id/frames`.
 - **Dashboard** `/`: QR → "Reconstructing…" (4 s) → 3D viewer + hand tracking + game.
-- **3D model is cached**: `public/models/powerbank.glb`. Until it exists you see a grey placeholder box.
+- **3D model is cached**: `public/models/powerbank.glb` (for now Khronos' WaterBottle sample, CC0; replace with the real scan).
+- **Laptop on localhost, phone through the tunnel**: the QR automatically uses the `npm run tunnel` URL. Open `http://localhost:5173`, not the tunnel link.
+- `/?demo` skips the QR step; **New scan** button goes back to the QR.
 - **Shared contract** `src/shared/objectState.ts`: hands/mouse write `{x, y, scale}`, viewer/game read it.
   Mouse works too: drag = move, scroll = resize.
 

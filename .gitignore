@@ -29,3 +29,6 @@ public/mediapipe
 # Playwright
 test-results
 playwright-report
+
+# Written by npm run tunnel
+.tunnel.log
