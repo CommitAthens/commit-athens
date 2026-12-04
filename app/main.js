@@ -11,13 +11,15 @@ const { speak } = require('./src/voice');
 const { runAction, ACTION_NAMES } = require('./src/actions');
 const { watchApps, frontApp, frontWindow } = require('./src/watcher');
 const lines = require('./src/lines');
-const { spawnAd, closeAllAds } = require('./src/ads');
+const popups = require('./src/popups');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const AD_MIN = Number(process.env.AD_MIN || 40) * 1000;
 const AD_MAX = Number(process.env.AD_MAX || 80) * 1000;
+const DIALOG_MIN = Number(process.env.DIALOG_MIN || 60) * 1000;
+const DIALOG_MAX = Number(process.env.DIALOG_MAX || 110) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SFX_CHANCE = 0.6;
 const WIN_W = 380;
@@ -199,7 +201,7 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+M', () => {
     paused = !paused;
     console.log(paused ? '[paused]' : '[resumed]');
-    if (paused) closeAllAds();
+    if (paused) popups.closeAllPopups();
     win.webContents.send('paused', paused);
     if (!paused) schedule(1500);
   });
@@ -221,9 +223,11 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+H', () => frontApp().then(offerHelp));
   // ⌃⌥7: pop a fake ad now.
   globalShortcut.register('Control+Alt+7', () => {
-    spawnAd({ sfx: sfxChance() });
+    popups.spawnAd({ sfx: sfxChance() });
     stats.count('ads');
   });
+  // ⌃⌥8: pop a fake error dialog now.
+  globalShortcut.register('Control+Alt+8', () => popups.spawnDialog({ sfx: sfxChance() }));
   // ⌃⌥S: spoken surveillance report.
   globalShortcut.register('Control+Alt+S', () => {
     schedule();
@@ -254,6 +258,19 @@ async function actionTest() {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
     else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
+    else if (name === 'dialogchain') {
+      // Click OK on each new dialog: expect depth 1 -> depth 2 -> nothing.
+      const click = (w) => w.webContents.executeJavaScript("document.querySelector('#buttons button').click()");
+      const d1 = popups.spawnDialog({ sfx: 0 });
+      await new Promise((r) => d1.webContents.once('did-finish-load', r));
+      click(d1).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1200));
+      const d2 = BrowserWindow.getAllWindows().find((w) => w.kind === 'dialog');
+      console.log(`[test] depth-2 dialog exists: ${Boolean(d2)}`);
+      if (d2) click(d2).catch(() => {});
+      await new Promise((r) => setTimeout(r, 1200));
+      console.log(`[test] dialogs left: ${BrowserWindow.getAllWindows().filter((w) => w.kind === 'dialog').length}`);
+    }
     else await doAction(name);
     await new Promise((r) => setTimeout(r, 800));
   }
@@ -265,18 +282,28 @@ app.whenReady().then(() => {
   checkPermissions();
   createWindow();
   registerHotkeys();
-  if (process.env.ACTION_TEST) return void setTimeout(actionTest, 1500);
+  if (process.env.ACTION_TEST) {
+    popups.setup({ sfxChance });
+    return void setTimeout(() => actionTest().catch((e) => console.log('[test] error', e.stack)), 1500);
+  }
   // Opening hook: a fixed intro line once the window is up, then the roast loop.
   win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
-  // Fake ads on their own random timer.
+  popups.setup({ sfxChance });
+  // Fake ads and fake error dialogs, each on its own random timer.
   (function adLoop() {
     setTimeout(() => {
       if (!paused) {
-        spawnAd({ sfx: sfxChance() });
+        popups.spawnAd({ sfx: sfxChance() });
         stats.count('ads');
       }
       adLoop();
     }, AD_MIN + Math.random() * (AD_MAX - AD_MIN));
+  })();
+  (function dialogLoop() {
+    setTimeout(() => {
+      if (!paused) popups.spawnDialog({ sfx: sfxChance() });
+      dialogLoop();
+    }, DIALOG_MIN + Math.random() * (DIALOG_MAX - DIALOG_MIN));
   })();
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
@@ -290,3 +317,4 @@ app.whenReady().then(() => {
 });
 
 app.on('will-quit', () => globalShortcut.unregisterAll());
+

@@ -1,0 +1,21 @@
+/* Retro, chunky, obviously-not-macOS dialog. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; font: 13px Tahoma, Verdana, sans-serif; }
+#dialog {
+  position: absolute; inset: 4px;
+  background: #c3c3c3;
+  border: 2px solid; border-color: #fff #404040 #404040 #fff;
+  box-shadow: 2px 2px 0 #000, 0 10px 24px rgba(0,0,0,.45);
+  animation: pop 160ms steps(3);
+}
+@keyframes pop { from { transform: scale(.6); } }
+#titlebar { height: 22px; background: linear-gradient(90deg, #7a0a8a, #e0137f); color: #fff; font-weight: bold; display: flex; align-items: center; padding: 0 3px 0 6px; gap: 8px; }
+#title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os { font-weight: normal; font-size: 10px; opacity: .8; }
+#real-x { width: 18px; height: 16px; padding: 0; font: bold 10px/1 Tahoma; background: #c3c3c3; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+#content { display: flex; gap: 12px; align-items: center; padding: 14px 16px 8px; }
+#icon { font-size: 30px; }
+#text { margin: 0; color: #000; line-height: 1.35; }
+#buttons { display: flex; justify-content: center; gap: 10px; padding: 4px 0 8px; }
+#buttons button { min-width: 78px; padding: 3px 10px; font: 13px Tahoma, sans-serif; background: #c3c3c3; border: 2px solid; border-color: #fff #404040 #404040 #fff; outline: 1px dotted #000; outline-offset: -5px; cursor: pointer; }
+#buttons button:active { border-color: #404040 #fff #fff #404040; }
+#real-close { position: absolute; right: 6px; bottom: 3px; font-size: 10px; color: #222; }
