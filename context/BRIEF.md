@@ -26,7 +26,7 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 - Config in `app/.env` (gitignored, copy `app/.env.example`): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, timings.
 
 ## The loop
-1. Random timer, 8–15 s.
+1. Random timer, 10–18 s.
 2. Renderer instantly plays a random filler (`assets/fillers/*.mp3`, "ugh… let me look").
 3. Capture screen, call Claude with `prompts/personality.md`, get `{ "line": "...", "action": "<name>" | null }`.
 4. TTS the line, sprite `talking`, back to `idle` when audio ends.
@@ -89,7 +89,7 @@ npm run try-roast -- path/to/shot.png          # roast one screenshot, no Electr
 `VOICE=eleven npm start` for the ElevenLabs voice (free tier ~80 roasts: rehearsal + demo only).
 
 Status (built and tested on Philip's Mac):
-- Spoken intro line on launch, then a roast every 8–15 s.
+- Spoken intro line on launch, then a roast every 10–18 s (room for the presenter to talk).
 - Reacts within ~2 s when the presenter switches app; sends app name + window title to the brain.
 - Escalates: composed for roasts 1–3, cracking 4–8, unhinged after.
 - Eyes follow the cursor, blinks, bubble types in sync with the voice. Click it and it complains.
@@ -99,7 +99,8 @@ Status (built and tested on Philip's Mac):
 - Sound effects: synthesized locally with Web Audio (`renderer/sfx.js`): bonk, ding, dial-up modem (2 s), sad trombone, "ah-ah-ah" buzz. Played sometimes on ads, dodging X, refused help, actions. Quiet (gain 0.12). `SFX=off` disables.
 - Fake error dialogs: "NuisanceOS 98½" retro style (17 messages). Any button = OK, which spawns one more dialog (once, max depth 2). Title-bar X and "close" always close.
 - Pet reacts to its own popups with cached lines ("Oh, an ad. Not mine. Probably.").
-- `ANNOYANCE=mild|spicy|unhinged` (spicy default): ads every 90–150 / 40–80 / 15–30 s, dialogs 120–200 / 60–110 / 20–40 s, sound chance 0.3 / 0.6 / 0.9, popup-comment chance 0.2 / 0.35 / 0.5.
+- `ANNOYANCE=mild|spicy|unhinged` (spicy default): ads every 90–150 / 45–85 / 15–30 s, dialogs 120–200 / 70–120 / 20–40 s, sound chance 0.3 / 0.5 / 0.9, popup-comment chance 0.2 / 0.3 / 0.5.
+- Balance: timed popups (ads, dialogs, auto "Want help?") keep a min gap of 40 / 18 / 5 s, skip songs, and close themselves after 30 / 30 / 20 s so ignored ones don't pile up. Auto "Want help?" at most once a minute. A full song gap restarts after any song, so no spontaneous song right after the ⌃⌥G finale. Hotkeys ignore all of this.
 - Spontaneous singing (Stef): every 150–270 s at spicy (55% chance; mild 240–420 s, unhinged 75–140 s), it sings a short canned original song, floats to the upper-left while singing, nudges the front window 12 px and back, then glides home. `SING=off` disables. ⌃⌥M stops it and sends the pet home.
 - Popups are non-focusable: they never steal focus, and closing the last one no longer quits the app (bug fixed).
 - Demo run sheet with hotkey cues: `demo/script.md`; pre-demo checklist: `demo/checklist.md`.
