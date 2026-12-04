@@ -6,7 +6,6 @@ import { GameProvider } from "@/components/game";
 import { Header } from "@/components/header";
 import { ConciergeDock } from "@/components/concierge/ConciergeDock";
 import { Backdrop } from "@/components/Backdrop";
-import { Snow } from "@/components/Festive";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
@@ -28,7 +27,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AppStateProvider>
           <GameProvider>
             <Backdrop />
-            <Snow />
             <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-24 sm:px-6">
               <Header />
               {children}

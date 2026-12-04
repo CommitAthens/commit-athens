@@ -46,7 +46,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
   const [finish, setFinish] = useState(FINISHES[0]);
   const [lining, setLining] = useState(LININGS[0]);
   const [extras, setExtras] = useState<string[]>(["pillow"]);
-  const [lid, setLid] = useState(76);
+  const [lid, setLid] = useState(62);
   const [engraving, setEngraving] = useState("Many years.");
   const [read, setRead] = useState("rest");
 
@@ -79,19 +79,19 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
       <div className="flex flex-col gap-5 md:sticky md:top-24">
       <div>
         <h2 id="creator-title" className="text-4xl leading-tight text-ink">
-          {respect ? "Choose the casket" : "Build your forever trunk"}
+          {respect ? "Choose the casket" : "Build your forever suite"}
         </h2>
         <p className="mt-1 text-ink-soft">
-          {respect ? "Every detail, chosen by you." : "Move toward the clasp. It opens for you."}
+          {respect ? "Every detail, chosen by you." : "Move toward the head end. The lid opens for you."}
         </p>
       </div>
 
       {/* the stage */}
       <div className={`chunky relative overflow-hidden rounded-[var(--radius-l)] ${finish.fill}`} style={figureVars}>
         <div className="absolute inset-x-6 bottom-5 top-5 rounded-[var(--radius-m)] bg-paper" />
-        <HairlineFigure name="trunk" value={lid} onRead={setRead} className="relative z-10 w-full" />
+        <HairlineFigure name="coffin" value={lid} onRead={setRead} className="relative z-10 w-full" />
         <span className="hud absolute right-5 top-7 z-10 rounded-full bg-ink px-2.5 py-1 text-paper">{read}</span>
-        <p className="absolute inset-x-0 bottom-8 z-10 text-center font-display text-2xl text-ink" aria-label="Engraving">
+        <p className="relative z-10 -mt-4 pb-8 text-center font-display text-2xl text-ink" aria-label="Engraving">
           {engraving}
         </p>
       </div>
@@ -177,8 +177,8 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
           <span className="font-display text-xl text-ink">Lid</span>
           <input
             type="range"
-            min={48}
-            max={104}
+            min={40}
+            max={80}
             value={lid}
             onChange={(e) => setLid(Number(e.target.value))}
             className="accent-[var(--color-ink)]"
@@ -202,7 +202,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
           <span className="font-display text-2xl tabular-nums">€{price.toLocaleString("en-US")}</span>
         </span>
         <button type="button" onClick={book} className="chunky rounded-full bg-gold px-5 py-3 font-medium text-ink">
-          {respect ? "Find a casket" : "Match this trunk"}
+          {respect ? "Find a casket" : "Match this suite"}
         </button>
       </div>
       </div>

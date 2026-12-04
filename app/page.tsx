@@ -46,12 +46,12 @@ export default function Home() {
         <figure className="anim-rise relative" style={{ animationDelay: "150ms" }}>
           <div className="chunky relative overflow-hidden rounded-[var(--radius-l)] bg-dispatch p-3">
             <div className="rounded-[var(--radius-m)] bg-paper">
-              <HairlineFigure name="trunk" value={88} onRead={setRead} className="w-full" />
+              <HairlineFigure name="coffin" value={74} onRead={setRead} className="w-full" />
             </div>
             <span className="hud absolute right-6 top-6 rounded-full bg-ink px-3 py-1 text-paper">{read}</span>
           </div>
           <figcaption className="mt-3 flex items-center justify-between gap-3 text-sm text-ink-soft">
-            <span>The Forever Trunk. Move toward the clasp.</span>
+            <span>The Forever Suite. Move toward the head end.</span>
             <Link href="/dispatch" className="text-ink underline decoration-edge underline-offset-4 hover:decoration-ink">
               Customise it
             </Link>
