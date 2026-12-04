@@ -18,5 +18,6 @@ export function hydrateRoom(raw: Partial<Room> & Pick<Room, "code" | "version">)
     phaseEndsAt: raw.phaseEndsAt ?? null,
     pausedAt: raw.pausedAt ?? null,
     wishes: raw.wishes ?? {},
+    gives: raw.gives ?? {},
   };
 }

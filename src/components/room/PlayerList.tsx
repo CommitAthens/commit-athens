@@ -3,16 +3,19 @@
 import type { RoomView } from "@/lib/types";
 
 /**
- * The room's players. `showDone` adds a ✅ / ✍️ status per player (Phase 1);
+ * The room's players. `showDone` adds a ✅ / ✍️ status per player (Phases 1 and 2);
  * `onRemove` adds the host's Remove buttons (lobby).
  */
 export function PlayerList({
   view,
   showDone = false,
+  pendingLabel = "Still writing",
   onRemove,
 }: {
   view: RoomView;
   showDone?: boolean;
+  /** Screen-reader text for players who aren't done yet. */
+  pendingLabel?: string;
   onRemove?: (id: string) => void;
 }) {
   return (
@@ -24,7 +27,7 @@ export function PlayerList({
           {p.isHost && <span className="tag">host</span>}
           {p.id === view.youId && <span className="tag you">you</span>}
           {showDone && (
-            <span className="status" aria-label={p.done ? "Done" : "Still writing"}>
+            <span className="status" aria-label={p.done ? "Done" : pendingLabel}>
               {p.done ? "✅" : "✍️"}
             </span>
           )}

@@ -22,6 +22,25 @@ export type Wish = {
   updatedAt: number;
 };
 
+/** A gift one player typed for another. The emoji is always worked out on the server. */
+export type Gift = {
+  text: string;
+  emoji: string;
+  /** False when the emoji is only the matcher's best guess. */
+  confident: boolean;
+  /** Picked by the game because the giver left it empty when Phase 2 ended (FR17). */
+  autoPicked?: boolean;
+  updatedAt: number;
+};
+
+/** Everything one player gives in Phase 2. */
+export type GiveSheet = {
+  /** recipientId → gift. Drafts count when the phase ends. */
+  gifts: Record<string, Gift>;
+  /** The player pressed Done. */
+  done: boolean;
+};
+
 export type Room = {
   code: string;
   hostPlayerId: string;
@@ -34,6 +53,8 @@ export type Room = {
   pausedAt: number | null;
   /** playerId → wish. Never sent to other players. */
   wishes: Record<string, Wish>;
+  /** giverId → what they give. Never sent to other players. */
+  gives: Record<string, GiveSheet>;
   createdAt: number;
   startedAt: number | null;
   /** Incremented on every write; used for compare-and-set updates. */
@@ -52,6 +73,7 @@ export type RoomView = {
   phase: Phase;
   youId: string;
   youAreHost: boolean;
+  /** `done`: finished the current phase (wished in Phase 1, gave in Phase 2). */
   players: (Player & { online: boolean; done: boolean })[];
   minPlayers: number;
   canStart: boolean;
@@ -61,4 +83,6 @@ export type RoomView = {
   paused: boolean;
   /** Only the caller's own wish; other players' wishes are never sent. */
   myWish: Wish | null;
+  /** Only the gifts the caller gives (recipientId → gift); nobody else's are sent. */
+  myGifts: Record<string, Gift>;
 };

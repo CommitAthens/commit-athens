@@ -22,6 +22,9 @@ export type ErrorCode =
   | "phase_over"
   | "empty_wish"
   | "wish_too_long"
+  | "invalid_recipient"
+  | "gift_too_long"
+  | "gifts_missing"
   | "busy";
 
 /** An expected failure with a message that's safe to show the player. */
@@ -127,6 +130,7 @@ export async function createRoom(
       phaseEndsAt: null,
       pausedAt: null,
       wishes: {},
+      gives: {},
       createdAt: now,
       startedAt: null,
       version: 1,
@@ -227,7 +231,7 @@ export function toView(
     players: room.players.map((p) => ({
       ...p,
       online: isOnline(seen[p.id], now),
-      done: !!room.wishes[p.id]?.done,
+      done: room.phase === "wish" ? !!room.wishes[p.id]?.done : !!room.gives[p.id]?.done,
     })),
     minPlayers: MIN_PLAYERS,
     canStart: youAreHost && room.phase === "lobby" && room.players.length >= MIN_PLAYERS,
@@ -235,6 +239,7 @@ export function toView(
     remainingMs: remainingMs(room, now),
     paused: room.pausedAt !== null,
     myWish: room.wishes[youId] ?? null,
+    myGifts: room.gives[youId]?.gifts ?? {},
   };
 }
 
@@ -261,6 +266,7 @@ export async function startGame(
     room.phase = "wish";
     room.startedAt = now;
     room.wishes = {};
+    room.gives = {};
     room.pausedAt = null;
     room.phaseEndsAt = phaseDeadline(room.settings, now);
     return room;

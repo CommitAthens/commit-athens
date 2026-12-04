@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { NO_WISH_TEXT, ONLINE_WINDOW_MS, SUBMIT_GRACE_MS } from "./config";
-import { endWishPhase, saveWish, updateSettings } from "./game";
+import { endGivePhase, endWishPhase, saveGifts, saveWish, updateSettings } from "./game";
+import synonyms from "./gift-emoji/synonyms.json";
 import { createRoom, GameError, joinRoom, startGame, viewRoom } from "./lobby";
 import { MemoryStore } from "./store/memory";
-import type { Session } from "./types";
+import type { Gift, Session } from "./types";
 
 // One fake clock shared by the store (presence) and the game rules.
 let now: number;
@@ -157,5 +158,126 @@ describe("Phase 1: wishes", () => {
     const back = await view(host);
     expect(back.paused).toBe(false);
     expect(back.remainingMs).toBe(during.remainingMs);
+  });
+});
+
+describe("Phase 2: give", () => {
+  const curatedEmojis = new Set(
+    Object.values(synonyms as Record<string, Record<string, string>>).flatMap((g) => Object.keys(g)),
+  );
+  const give = (s: Session, gifts: Record<string, unknown>, done = false) =>
+    saveGifts(store, code, s.token, { gifts, done }, now);
+  /** Gets everyone through Phase 1 quickly. */
+  async function toGive(timer = true) {
+    if (!timer) await updateSettings(store, code, host.token, { timerEnabled: false });
+    await start();
+    for (const [s, w] of [[host, "tea"], [bo, "bike"], [cy, "book"]] as const) await wish(s, w, true);
+  }
+  const gifts = async (s: Session) => (await view(s)).myGifts;
+
+  it("can't give before Phase 2", async () => {
+    await start();
+    await expectError(give(bo, { [cy.playerId]: "socks" }), "phase_over");
+  });
+
+  it("works out the emoji on the server and saves drafts as you type", async () => {
+    await toGive();
+    await give(bo, { [cy.playerId]: "bicyle" });
+    expect((await gifts(bo))[cy.playerId]).toMatchObject({ text: "bicyle", emoji: "🚲", confident: true });
+    await give(bo, { [host.playerId]: "kombucha" });
+    expect((await gifts(bo))[host.playerId]).toMatchObject({ text: "kombucha", confident: false });
+    // Clearing the text removes the gift.
+    await give(bo, { [host.playerId]: "  " });
+    expect((await gifts(bo))[host.playerId]).toBeUndefined();
+  });
+
+  it("ignores an emoji sent by the browser", async () => {
+    await toGive();
+    await saveGifts(store, code, bo.token, { gifts: { [cy.playerId]: "socks" }, emoji: "💣" } as never, now);
+    expect((await gifts(bo))[cy.playerId].emoji).toBe("🧦");
+  });
+
+  it("only gives to the other players, within the 20-character limit", async () => {
+    await toGive();
+    await expectError(give(bo, { [bo.playerId]: "socks" }), "invalid_recipient");
+    await expectError(give(bo, { "not-a-player": "socks" }), "invalid_recipient");
+    await expectError(give(bo, { [cy.playerId]: "x".repeat(21) }), "gift_too_long");
+    await expectError(saveGifts(store, code, bo.token, { gifts: ["socks"] }, now), "invalid_recipient");
+  });
+
+  it("Done needs a gift for every other player", async () => {
+    await toGive();
+    await expectError(give(bo, { [cy.playerId]: "socks" }, true), "gifts_missing");
+    await give(bo, { [cy.playerId]: "socks", [host.playerId]: "mug" }, true);
+    expect((await view(cy)).players.find((p) => p.id === bo.playerId)?.done).toBe(true);
+  });
+
+  it("nobody sees gifts they didn't give, or anyone's wish", async () => {
+    await toGive();
+    await give(bo, { [cy.playerId]: "skateboard", [host.playerId]: "mug" }, true);
+    const theirs = await view(cy);
+    expect(theirs.myGifts).toEqual({});
+    expect(JSON.stringify(theirs)).not.toContain("skateboard");
+    expect(JSON.stringify(theirs)).not.toContain("bike");
+  });
+
+  it("editing after Done un-marks Done until resubmitted", async () => {
+    await toGive();
+    await give(bo, { [cy.playerId]: "socks", [host.playerId]: "mug" }, true);
+    await give(bo, { [cy.playerId]: "wool socks" });
+    expect((await view(cy)).players.find((p) => p.id === bo.playerId)?.done).toBe(false);
+    expect((await gifts(bo))[cy.playerId].text).toBe("wool socks");
+  });
+
+  it("ends as soon as everyone is done", async () => {
+    await toGive();
+    await give(host, { [bo.playerId]: "bike", [cy.playerId]: "book" }, true);
+    await give(bo, { [host.playerId]: "tea", [cy.playerId]: "lego" }, true);
+    expect((await view(bo)).phase).toBe("give");
+    await give(cy, { [host.playerId]: "cake", [bo.playerId]: "guitar" }, true);
+    const v = await view(bo);
+    expect(v.phase).toBe("done");
+    expect(v.remainingMs).toBeNull();
+    expect(v.myGifts[cy.playerId]).toMatchObject({ text: "lego", emoji: "🧱" });
+  });
+
+  it("when time runs out, drafts count and missing gifts are auto-picked", async () => {
+    await toGive();
+    await give(bo, { [cy.playerId]: "half-typed" });
+    await pass(120_000 + SUBMIT_GRACE_MS);
+    expect((await view(host)).phase).toBe("done");
+    const bos = await gifts(bo);
+    expect(bos[cy.playerId]).toMatchObject({ text: "half-typed" });
+    expect(bos[cy.playerId].autoPicked).toBeUndefined();
+    const picked: Gift = bos[host.playerId];
+    expect(picked.autoPicked).toBe(true);
+    expect(curatedEmojis.has(picked.emoji)).toBe(true);
+    // Everyone ends up with a gift from everyone else.
+    for (const s of [host, bo, cy]) expect(Object.keys(await gifts(s))).toHaveLength(2);
+  });
+
+  it("closes after the grace period", async () => {
+    await toGive();
+    await pass(120_000);
+    await expect(give(bo, { [cy.playerId]: "just in time" })).resolves.toBeTruthy();
+    now += SUBMIT_GRACE_MS;
+    await expectError(give(cy, { [bo.playerId]: "too late" }), "phase_over");
+  });
+
+  it("the host can end it early; others can't; it can't end twice", async () => {
+    await toGive(false);
+    await expectError(endGivePhase(store, code, bo.token, now), "not_host");
+    await endGivePhase(store, code, host.token, now);
+    expect((await view(bo)).phase).toBe("done");
+    expect(Object.values(await gifts(cy)).every((g) => g.autoPicked)).toBe(true);
+    await expectError(endGivePhase(store, code, host.token, now), "wrong_phase");
+  });
+
+  it("ending Phase 1 twice can't end Phase 2 by accident", async () => {
+    await updateSettings(store, code, host.token, { timerEnabled: false });
+    await start();
+    await endWishPhase(store, code, host.token, now);
+    await expectError(endWishPhase(store, code, host.token, now), "wrong_phase");
+    expect((await view(bo)).phase).toBe("give");
   });
 });

@@ -157,7 +157,8 @@ Room   { code, hostPlayerId, phase: 'lobby'|'wish'|'give'|'done',
          phaseEndsAt, settings: { wishSeconds, giveSeconds }, createdAt }
 Player { id, roomCode, name, sessionToken, connected, isHost }
 Wish   { roomCode, playerId, text }                    // hidden from other players
-Give   { roomCode, fromPlayerId, toPlayerId, text, emoji, confident, autoPicked }  // unique (from, to)
+Give   { roomCode, fromPlayerId, toPlayerId, text, emoji, confident, autoPicked }  // unique (from, to); hidden from other players
+// As built: room.gives[giverId] = { gifts: { [recipientId]: Gift }, done }
 ```
 
 ## 9. Holes and risks
@@ -186,8 +187,8 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 ## 11. Proposed milestones
 
-1. **M0, gift matcher (done):** typed gift → emoji module, tests, and a temporary "Try a gift" card on the Phase 2 placeholder.
+1. **M0, gift matcher (done):** typed gift → emoji module and tests.
 2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
-3. **M2, phases:** wish phase **done** (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away); give phase next (typed gifts with `GiftField` per recipient; then remove the try-it card).
+3. **M2, phases (done):** wish phase (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away) and give phase (a typed gift per other player with a live emoji preview, emoji worked out on the server, drafts that count, progress count, Done/Edit, auto-advance, auto-pick on timeout, host can end it). After Phase 2 players see a holding screen with the gifts they gave, until the reveal (D1).
 4. **M3, polish:** accessibility, mobile QA (including emoji rendering on older phones), synonym tuning from playtests.
 5. **Later:** what comes after Phase 2 (D1).

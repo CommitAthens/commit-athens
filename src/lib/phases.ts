@@ -1,4 +1,5 @@
 import { NO_WISH_TEXT, SUBMIT_GRACE_MS } from "./config";
+import { randomGift } from "./gift-emoji";
 import type { Room, Settings } from "./types";
 
 /** Pure, clock-driven phase rules. Every function here mutates nothing it doesn't return. */
@@ -42,9 +43,38 @@ export function everyoneDone(room: Room): boolean {
   return room.players.every((p) => room.wishes[p.id]?.done);
 }
 
+/** The players `giverId` gives to: everyone but themselves. */
+export function recipientsOf(room: Room, giverId: string): string[] {
+  return room.players.filter((p) => p.id !== giverId).map((p) => p.id);
+}
+
+export function everyoneGave(room: Room): boolean {
+  return room.players.every((p) => room.gives[p.id]?.done);
+}
+
+/**
+ * Ends Phase 2 on `room` in place. Typed gifts (drafts too) count; every missing
+ * gift is auto-picked from the matcher's curated list (FR17), so every player ends
+ * up with a gift from everyone else.
+ */
+export function finishGivePhase(room: Room, now: number, random: () => number = Math.random): void {
+  for (const p of room.players) {
+    const sheet = (room.gives[p.id] ??= { gifts: {}, done: false });
+    for (const to of recipientsOf(room, p.id)) {
+      if (!sheet.gifts[to]?.text) {
+        sheet.gifts[to] = { ...randomGift(random), confident: true, autoPicked: true, updatedAt: now };
+      }
+    }
+    sheet.done = true;
+  }
+  room.phase = "done";
+  room.phaseEndsAt = null;
+  room.pausedAt = null;
+}
+
 /**
  * Applies what the clock implies: pause the timer while the host is away, resume it
- * (pushing the deadline back by the time lost) when they return, and end Phase 1 when
+ * (pushing the deadline back by the time lost) when they return, and end the current phase when
  * time runs out. Returns a changed copy, or null if nothing needs to change.
  */
 export function tick(room: Room, hostOnline: boolean, now: number): Room | null {
@@ -63,9 +93,11 @@ export function tick(room: Room, hostOnline: boolean, now: number): Room | null 
     changed = true;
   }
 
-  // Phase 2's own deadline is handled when Phase 2 is built.
   if (next.phase === "wish" && deadlinePassed(next, now)) {
     finishWishPhase(next, now);
+    changed = true;
+  } else if (next.phase === "give" && deadlinePassed(next, now)) {
+    finishGivePhase(next, now);
     changed = true;
   }
 

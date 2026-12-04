@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage, isApiError } from "@/lib/client";
 import { POLL_INTERVAL_MS } from "@/lib/config";
 import type { RoomView } from "@/lib/types";
+import { DonePhase } from "./room/DonePhase";
 import { GivePhase } from "./room/GivePhase";
 import { Lobby } from "./room/Lobby";
 import { WishPhase } from "./room/WishPhase";
@@ -121,9 +122,22 @@ export function RoomClient({ initial }: { initial: RoomView }) {
         />
       )}
       {view.phase === "wish" && (
-        <WishPhase view={view} busy={busy} onChanged={refresh} onEndPhase={() => act("end-phase")} />
+        <WishPhase
+          view={view}
+          busy={busy}
+          onChanged={refresh}
+          onEndPhase={() => act("end-phase", { phase: "wish" })}
+        />
       )}
-      {(view.phase === "give" || view.phase === "done") && <GivePhase view={view} />}
+      {view.phase === "give" && (
+        <GivePhase
+          view={view}
+          busy={busy}
+          onChanged={refresh}
+          onEndPhase={() => act("end-phase", { phase: "give" })}
+        />
+      )}
+      {view.phase === "done" && <DonePhase view={view} />}
       {error && <p className="error center">{error}</p>}
       {view.phase === "lobby" && (
         <button className="btn ghost" onClick={leave} disabled={busy}>

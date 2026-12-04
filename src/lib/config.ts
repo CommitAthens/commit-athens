@@ -51,5 +51,3 @@ export const GIFT_LOW_CONFIDENCE_MESSAGE = "Interesting choice of a gift, no gua
 export const GIFT_SHOW_LOW_CONFIDENCE_MESSAGE = true;
 /** How long typing must pause before the emoji preview updates, so it doesn't flicker per letter. */
 export const GIFT_PREVIEW_DELAY_MS = 250;
-/** Shows a "try typing a gift" box on the Phase 2 placeholder until giving gifts is built. */
-export const GIFT_TRY_IT_ENABLED = true;
