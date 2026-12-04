@@ -22,6 +22,12 @@ You need Node and a [Claude Code](https://claude.com/claude-code) session open i
 ```
 node server.js
 ```
+You can also use Node and [Google Antigravity](https://antigravity.google/)
+
+```
+node agy_server.js
+```
+
 
 Then open http://localhost:8000 and ask the Claude Code session to staff the ChatGPA desk. It uses:
 
