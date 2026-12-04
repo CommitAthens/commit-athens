@@ -38,14 +38,14 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | P1 | PWA: manifest, icons, offline app shell and demo cache | integ | I1–I3 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
-| F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
-| F2 | Polychronis panel: chat bubbles, mic button, text fallback, audio player | front | F1 | todo |
-| F3 | Swipe Deck component (any `Item[]`) | front | F1 | todo |
-| F4 | FaceScan UI: camera, MediaPipe landmarks in the browser, photo-upload fallback; hands landmarks to B2 | front | F1 | todo |
-| F5 | Dispatch: Coffin Match (swipe), Soil Sommelier card + narration, Checkout "Forever Package" | front | F3, F4 | todo |
-| F6 | Match: Aunt Detector camera screen with boxes and score | front | F4 | todo |
-| F7 | Hatch: baby + two grandpas upload, verdict screen | front | F4 | todo |
-| F8 | Wire panel to ElevenAgents widget and client tools | front | F2, B8 | todo |
+| F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | done |
+| F2 | Polychronis panel: chat bubbles, mic button, text fallback, audio player | front | F1 | done |
+| F3 | Swipe Deck component (any `Item[]`) | front | F1 | done |
+| F4 | FaceScan UI: camera, MediaPipe landmarks in the browser, photo-upload fallback; hands landmarks to B2 | front | F1 | done |
+| F5 | Dispatch: Coffin Match (swipe), Soil Sommelier card + narration, Checkout "Forever Package" | front | F3, F4 | done |
+| F6 | Match: Aunt Detector camera screen with boxes and score | front | F4 | done |
+| F7 | Hatch: baby + two grandpas upload, verdict screen | front | F4 | done |
+| F8 | Wire panel to ElevenAgents widget and client tools | front | F2, B8 | done |
 
 ## Contracts between the tracks
 
