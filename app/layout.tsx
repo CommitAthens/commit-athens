@@ -7,6 +7,7 @@ import { Header } from "@/components/header";
 import { ConciergeDock } from "@/components/concierge/ConciergeDock";
 import { Backdrop } from "@/components/Backdrop";
 import { Snow } from "@/components/Festive";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
 const gloock = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-gloock", display: "swap" });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <ConciergeDock />
           </GameProvider>
         </AppStateProvider>
+        <ServiceWorker />
       </body>
     </html>
   );
