@@ -1,0 +1,78 @@
+import { findThread, mergeHistory } from '../lib/merge';
+import { getThreads } from '../lib/storage';
+import type { BgRequest, BgResponse, ChatMessage } from '../lib/types';
+import { cropToRect, download, insertBubble, toggleForgeMode } from './forge';
+import { mountPanel } from './panel';
+import { getPartnerName, getScroller, scrollAndCollect } from './scrape';
+
+declare global {
+  interface Window {
+    __gaslaight?: boolean;
+  }
+}
+
+function send(req: BgRequest): Promise<BgResponse> {
+  return chrome.runtime.sendMessage(req);
+}
+
+// Injected on every icon click. Only mount once per page.
+if (!window.__gaslaight) {
+  window.__gaslaight = true;
+
+  let history: ChatMessage[] = [];
+
+  const panel = mountPanel({
+    async onSync() {
+      panel.setStatus('Syncing...');
+      const partner = getPartnerName();
+      const thread = findThread(await getThreads(), partner);
+      const exportMsgs = thread?.messages ?? [];
+      // TODO(hackathon): pass a real isDone that checks findOverlap(exportMsgs, collected) !== -1
+      const domMsgs = await scrollAndCollect(() => false);
+      const { history: merged, gap } = mergeHistory(exportMsgs, domMsgs);
+      history = merged;
+      panel.setStatus(
+        `Partner: ${partner || '?'}\nExport: ${exportMsgs.length} msgs, page: ${domMsgs.length} msgs\n` +
+          `Merged: ${history.length}${gap ? ' (no overlap found)' : ''}`,
+      );
+    },
+
+    async onCoach() {
+      panel.setStatus('Consulting the council of exes...');
+      const res = await send({ type: 'coach', history });
+      if (!res.ok) throw new Error(res.error);
+      const c = res.coach!;
+      panel.output.innerHTML = '';
+      const add = (tag: string, text: string) => {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        panel.output.appendChild(el);
+        return el;
+      };
+      add('p', `⚖️ ${c.verdict}`);
+      c.tactics.forEach((t) => add('p', `• ${t}`));
+      c.fakeMessages.forEach((m) => {
+        const btn = add('button', `+ ${m.sender}: ${m.text}`);
+        btn.addEventListener('click', () => insertBubble(m.sender, m.text));
+      });
+      panel.setStatus('Verdict delivered.');
+    },
+
+    onForge() {
+      panel.setStatus(toggleForgeMode() ? 'Forge mode ON: click a bubble to edit.' : 'Forge mode OFF.');
+    },
+
+    async onCapture() {
+      panel.host.style.display = 'none';
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const res = await send({ type: 'capture' });
+      panel.host.style.display = '';
+      if (!res.ok) throw new Error(res.error);
+      const rect = getScroller()?.getBoundingClientRect();
+      download(rect ? await cropToRect(res.dataUrl!, rect) : res.dataUrl!);
+      panel.setStatus('Evidence saved.');
+    },
+  });
+
+  panel.setStatus('Ready. Sync history first.');
+}

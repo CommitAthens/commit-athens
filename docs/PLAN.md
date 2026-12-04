@@ -82,7 +82,7 @@ than rebuilding Instagram's UI:
 
 ## Tech stack (picked for speed)
 
-- Manifest V3, **plain TypeScript + Vite** (`@crxjs/vite-plugin`). No UI framework: the panel is a
+- Manifest V3, **plain TypeScript + esbuild** (each entry bundled as a classic script so it can be injected on demand). No UI framework: the panel is a
   small shadow-DOM div.
 - JSZip for the export.
 - Fetch to `https://api.anthropic.com/v1/messages` from the background worker, with the header
@@ -105,7 +105,7 @@ extension/
 
 | Time | Person A | Person B |
 |------|----------|----------|
-| 0:00–0:15 | Vite + MV3 scaffold, icon-click injection, panel | Request/download the Instagram export (do it **before** the event, since it can take hours) |
+| 0:00–0:15 | ✅ Scaffold done before the event, so start on the TODOs | Request/download the Instagram export (do it **before** the event, since it can take hours) |
 | 0:15–1:00 | `scrape.ts` scroll loop + DOM selectors | `export.ts` + options page + `merge.ts` |
 | 1:00–1:30 | `forge.ts` editing + capture | Claude Coach prompt + background call |
 | 1:30–2:00 | Wire everything up, test on the real chat between the two of you, rehearse the demo | |
