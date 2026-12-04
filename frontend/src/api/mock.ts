@@ -19,7 +19,7 @@ const kinds: Kind[] = [
       chip: 'Official Silverback Shopping Club',
       title: 'The Jungle Is Yours, Big Guy.',
       subtitle: 'Ridiculously useful things for ridiculously large gorillas.',
-      cta: 'Browse 6 Jungle Inventions',
+      cta: 'Browse 7 Jungle Inventions',
       note: 'Free Canopy Vine-Drop',
       caption: 'Gary · Deep Amazon',
     },
@@ -263,6 +263,50 @@ const kinds: Kind[] = [
       shadow: 'rgba(29, 37, 64, 0.18)',
     },
   },
+  {
+    id: 'ant',
+    persona: 'Anthony the Ant',
+    storeName: 'The Crumb Counter',
+    photo: photo('kind-ant'),
+    icon: 'bug_report',
+    cartIcon: 'eco',
+    currency: { name: 'Crumbs', one: 'Crumb', many: 'Crumbs' },
+    wallet: 40,
+    walletLabel: 'Crumbs In The Larder',
+    hero: {
+      chip: 'Colony Member No. 4,812,907',
+      title: 'Small Shop. Big Plans.',
+      subtitle: 'Sensibly sized goods for someone who carries fifty times their own weight.',
+      cta: 'Browse 6 Tiny Things',
+      note: 'Delivered In Single File',
+      caption: 'Anthony · The Anthill',
+    },
+    catalogTitle: 'Things Roughly Your Size',
+    currencyNote: 'Legal Tender: Crumbs',
+    addLabel: 'Carry It Back To The Hill',
+    basketName: "Anthony's Leaf",
+    emptyBasket: 'The leaf is empty. The colony is disappointed.',
+    payLabel: 'Pay With Crumbs',
+    searchHint: 'Search crumbs, leaves & picnics...',
+    addressHint: 'The Anthill, tunnel 12, chamber 3',
+    effects: ['🐜', '🍞', '🍃', '🍰'],
+    scene: { scenery: ['🍄', '🌱', '🧺', '🌼'], floaters: ['🍃', '🌸'], flyer: '🐜', flyerMove: 'drive', flyerFlip: true },
+    scale: 0.4,
+    layout: 'grid',
+    theme: {
+      surface: '#F6EFE6', surfaceLow: '#EADFD0', card: '#FFFFFF', text: '#3A2618', muted: '#7A6352', line: '#E0CDB8',
+      primary: '#A6402A', onPrimary: '#FFFFFF', primaryHover: '#8A3321',
+      headerBg: '#FFFFFF', headerText: '#3A2618', headerMuted: '#7A6352',
+      heroBg: '#3A2618', heroText: '#EADFD0', heroTitle: '#F2B544', heroChipBg: '#C7E08A', heroChipText: '#24330A',
+      ctaBg: '#F2B544', ctaText: '#3A2618', heroNote: '#C7E08A',
+      productBg: 'linear-gradient(#FFFFFF, #F7EAD9)', productBgAlt: 'linear-gradient(#FFFFFF, #EEF4DC)',
+      productText: '#3A2618', productMuted: '#7A6352', productPrice: '#A6402A',
+      badgeBg: '#C7E08A', badgeText: '#24330A',
+      addBg: '#A6402A', addText: '#FFFFFF', addHover: '#8A3321',
+      payBg: '#F2B544', payText: '#3A2618',
+      shadow: 'rgba(58, 38, 24, 0.16)',
+    },
+  },
 ]
 
 type Courier = { photo: string; options: (DeliveryOption & { message: string })[] }
@@ -310,6 +354,13 @@ const couriers: Record<string, Courier> = {
       { id: 'fast', name: 'Pegasus Air', description: 'Winged horse, straight over the traffic', fee: 10, eta: 'one flap of the wings away', fast: true, message: 'Drachmas accepted! A winged horse is flying over with your items.' },
     ],
   },
+  ant: {
+    photo: photo('del-ant'),
+    options: [
+      { id: 'standard', name: 'Single File', description: 'Forty ants, one long orderly line', fee: 1, eta: 'six blades of grass away', fast: false, message: 'Crumbs accepted! A line of ants is carrying your items home.' },
+      { id: 'fast', name: 'Flying Ant', description: 'It is that one week of the year', fee: 3, eta: 'one gust of wind away', fast: true, message: 'Crumbs accepted! A flying ant is rushing your items over.' },
+    ],
+  },
 }
 
 const p = (kindId: string, name: string, tag: string, photoName: string, price: number, description: string): Product => ({
@@ -326,9 +377,10 @@ const products: Product[] = [
   p('gorilla', 'Emergency Banana Phone', 'Monkey Tech', 'gorilla-phone', 12, 'For important calls with other monkeys. Terrible signal underground.'),
   p('gorilla', 'Portable Butt Scratch 3000', 'Jungle Essential', 'gorilla-scratch', 18, 'Finally reach that one itchy spot after climbing 17 trees.'),
   p('gorilla', 'Anti-Human Smell Perfume', 'New Scent', 'gorilla-perfume', 9, "Smell so wild that humans think you're a rare endangered flower."),
-  p('gorilla', 'Inflatable Emergency Tree', 'Lazy Gorilla Approved', 'gorilla-tree', 25, 'For gorillas who refuse to walk another five meters.'),
   p('gorilla', 'Banana Gaming Controller', 'Arcade Pro', 'gorilla-controller', 15, "The world's slipperiest gaming experience."),
   p('gorilla', 'Mosquito Bodyguard', 'VIP Security', 'gorilla-guard', 30, 'Protects you from other mosquitoes. Yes, seriously.'),
+  p('gorilla', 'Air Fryer', 'Lazy Gorilla Approved', 'gorilla-fryer', 22, 'Crispy banana chips with 80% less effort. Fits one banana at a time.'),
+  p('gorilla', 'LinkedIn Premium', 'Thought Leader', 'gorilla-linkedin', 28, 'See which other gorillas viewed your profile. Announce that you are humbled.'),
 
   p('witch', 'Turbo Vacuum Broom 9000', 'Best Seller', 'witch-broom', 20, 'Cleans your castle while flying to your next tax-evasion meeting.'),
   p('witch', 'Ex-Boyfriend Transformation Spray', 'Emotional Support', 'witch-spray', 18, 'Turns your ex into a decorative garden frog. Results may be permanent.'),
@@ -364,6 +416,13 @@ const products: Product[] = [
   p('hercules', 'Lion Skin Cloak', 'Labour No. 1', 'hercules-lion', 40, 'The lion had it coming.'),
   p('hercules', 'Fan Vase', 'Fan Favourite', 'hercules-vase', 30, 'Your greatest hits, painted on pottery.'),
   p('hercules', 'Thunderbolt', 'From Dad', 'hercules-bolt', 60, 'A little gift from Dad.'),
+
+  p('ant', 'Deluxe Bread Crumb', 'Fresh Today', 'ant-crumb', 2, 'Hand-picked from under the toaster.'),
+  p('ant', 'Sugar Cube', 'Bulk Buy', 'ant-sugar', 8, 'A lifetime supply. Bring forty friends to carry it.'),
+  p('ant', 'Leaf Umbrella', 'Rainy Season', 'ant-leaf', 4, 'One raindrop is a swimming pool. Be prepared.'),
+  p('ant', 'Picnic Map', 'Insider Info', 'ant-picnic', 6, 'Every picnic within a hundred metres, clearly marked.'),
+  p('ant', 'Tiny Hard Hat', 'Tunnel Safety', 'ant-hat', 5, 'Mandatory below chamber three.'),
+  p('ant', 'Magnifying Glass Insurance', 'Sun Protection', 'ant-glass', 12, 'Covers all damage caused by curious children.'),
 ]
 
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))

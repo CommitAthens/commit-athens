@@ -6,14 +6,15 @@ Short link to this repo: https://pav.gg/animal
 
 ## The idea
 
-An eshop whose customers are not people. The customer is an animal, a thing like a car, or a character. Each one is a named persona with their own storefront: Gary the Gorilla, Morgana the Witch, Steve the Sedan, Duchess the Cat, Biscuit the Dog, Hercules the Hero.
+An eshop whose customers are not people. The customer is an animal, a thing like a car, or a character. Each one is a named persona with their own storefront: Gary the Gorilla, Morgana the Witch, Steve the Sedan, Duchess the Cat, Biscuit the Dog, Hercules the Hero, Anthony the Ant.
 
-- On first visit the customer picks who they are. The choice is kept in localStorage, and the tabs in the header switch persona at any time. A link like `/?as=witch` opens the shop as that persona.
+- On first visit the customer picks who they are. The choice is kept in localStorage, and the tabs in the header switch persona at any time, and the SHOP logo goes back to the picker. A link like `/?as=witch` opens the shop as that persona.
 - Who they are decides everything they see:
   - the products on sale, each with a tag like "Monkey Tech"
   - the currency, which is fictional and different per persona (Bananas, Bat Wings, Engine KM), and a wallet with a starting balance that orders are paid from
   - the storefront colours and all the wording: hero banner, button labels ("Throw It In The Treehouse"), basket name
   - an animated background (`scene`: scenery, drifting bits, and a character that crosses the screen now and then, like a monkey swinging past for the gorilla) and the emoji that burst from buttons when clicked (`effects`)
+  - the size of the shop: a persona can set `scale` to shrink the whole UI (the ant's shop is drawn at 40%, with the background left full size)
   - delivery: a normal option and a "fast" one that costs extra, and the message at the end
 - All pictures are silly, funny photos of the real things. No memes. Emoji are used in two places only: the animated background and the bursts when a button is clicked; not in text, labels or product pictures. All themes are light pages, no dark mode.
 - The full flow is: pick who you are → storefront → basket → checkout (address, delivery option, pay from wallet) → delivery screen, which animates the courier on its way (quicker for fast delivery).

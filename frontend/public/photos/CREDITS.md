@@ -35,10 +35,8 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | del-gorilla.jpg | [Keel-billed toucan flying.jpg](https://commons.wikimedia.org/wiki/File:Keel-billed_toucan_flying.jpg) | CC BY 2.0 |
 | del-witch.jpg | [Owl flying.jpg](https://commons.wikimedia.org/wiki/File:Owl_flying.jpg) | CC BY-SA 4.0 |
 | del-sedan.jpg | [Sailors compete in the NASCAR Pit Crew Challenge (3).jpg](https://commons.wikimedia.org/wiki/File:Sailors_compete_in_the_NASCAR_Pit_Crew_Challenge_(3).jpg) | Public domain |
-| gorilla-phone.jpg | [Old Nokia banana.JPG](https://commons.wikimedia.org/wiki/File:Old_Nokia_banana.JPG) | CC BY-SA 3.0 |
 | gorilla-scratch.jpg | [Back scratcher.jpg](https://commons.wikimedia.org/wiki/File:Back_scratcher.jpg) | Copyrighted free use |
 | gorilla-perfume.jpg | [Perfume set from Sovjetunio cca 1965.jpg](https://commons.wikimedia.org/wiki/File:Perfume_set_from_Sovjetunio_cca_1965.jpg) | CC BY-SA 3.0 |
-| gorilla-tree.jpg | [Havaianas 2012 Australia Day Thong Challenge (6763844443).jpg](https://commons.wikimedia.org/wiki/File:Havaianas_2012_Australia_Day_Thong_Challenge_(6763844443).jpg) | CC BY-SA 2.0 |
 | gorilla-controller.jpg | [Nintendo 64 Controller x3 20220228.jpg](https://commons.wikimedia.org/wiki/File:Nintendo_64_Controller_x3_20220228.jpg) | CC BY-SA 4.0 |
 | gorilla-guard.jpg | [Mosquito closeup.jpg](https://commons.wikimedia.org/wiki/File:Mosquito_closeup.jpg) | CC BY-SA 3.0 |
 | witch-broom.jpg | [Ritual Swan Feather Sweeper.jpg](https://commons.wikimedia.org/wiki/File:Ritual_Swan_Feather_Sweeper.jpg) | CC BY-SA 3.0 |
@@ -53,3 +51,14 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | sedan-parking.jpg | [Parked cars - geograph.org.uk - 782301.jpg](https://commons.wikimedia.org/wiki/File:Parked_cars_-_geograph.org.uk_-_782301.jpg) | CC BY-SA 2.0 |
 | sedan-cup.jpg | [Coffee and three chocolate bars aboard a Swedish train.jpg](https://commons.wikimedia.org/wiki/File:Coffee_and_three_chocolate_bars_aboard_a_Swedish_train.jpg) | CC BY-SA 3.0 |
 | sedan-speaker.jpg | [Ferrari 500 (Motor, 2480 cm³), Bj. 1954.jpg](https://commons.wikimedia.org/wiki/File:Ferrari_500_(Motor,_2480_cm%C2%B3),_Bj._1954.jpg) | CC BY-SA 2.0 de |
+| kind-ant.jpg | [Leafcutter ants.jpg](https://commons.wikimedia.org/wiki/File:Leafcutter_ants.jpg) | CC BY 2.0 |
+| del-ant.jpg | [Leafcutter ant at Chester Zoo 3.jpg](https://commons.wikimedia.org/wiki/File:Leafcutter_ant_at_Chester_Zoo_3.jpg) | CC BY-SA 4.0 |
+| ant-crumb.jpg | [Bread crumbs.jpg](https://commons.wikimedia.org/wiki/File:Bread_crumbs.jpg) | CC BY-SA 3.0 |
+| ant-sugar.jpg | [Würfelzucker -- 2018 -- 3582.jpg](https://commons.wikimedia.org/wiki/File:W%C3%BCrfelzucker_--_2018_--_3582.jpg) | CC BY-SA 4.0 |
+| ant-leaf.jpg | [Leafcutter ant carrying leaf.jpg](https://commons.wikimedia.org/wiki/File:Leafcutter_ant_carrying_leaf.jpg) | CC0 |
+| ant-picnic.jpg | [DSC 6311 A peaceful lakeside picnic setup with a wicker basket blanket and sun hat beside the water on a sandy shore.jpg](https://commons.wikimedia.org/wiki/File:DSC_6311_A_peaceful_lakeside_picnic_setup_with_a_wicker_basket_blanket_and_sun_hat_beside_the_water_on_a_sandy_shore.jpg) | CC BY-SA 4.0 |
+| ant-hat.jpg | [Hard hat 20111111.jpg](https://commons.wikimedia.org/wiki/File:Hard_hat_20111111.jpg) | Public domain |
+| ant-glass.jpg | [Magnifying glass with focus on paper.png](https://commons.wikimedia.org/wiki/File:Magnifying_glass_with_focus_on_paper.png) | CC BY-SA 3.0 |
+| gorilla-phone.jpg | [Monkeyphone At The Office (499050773).jpg](https://commons.wikimedia.org/wiki/File:Monkeyphone_At_The_Office_(499050773).jpg) | CC BY 2.0 |
+| gorilla-fryer.jpg | [Air Fryer 2020.jpg](https://commons.wikimedia.org/wiki/File:Air_Fryer_2020.jpg) | CC BY 2.0 |
+| gorilla-linkedin.jpg | [Monkey-typing.jpg](https://commons.wikimedia.org/wiki/File:Monkey-typing.jpg) | Public domain |

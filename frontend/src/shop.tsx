@@ -13,6 +13,8 @@ type Shop = State & {
   search: string
   setSearch(search: string): void
   chooseKind(kind: Kind): void
+  /** Back to the "who are you?" picker. Wallets are kept. */
+  leaveShop(): void
   setQty(product: Product, qty: number): void
   qtyOf(productId: string): number
   completeOrder(order: Order): void
@@ -59,6 +61,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     chooseKind: (kind) => {
       setSearch('')
       setState((s) => (s.kind?.id === kind.id ? s : { ...s, kind, cart: [], order: null }))
+    },
+    leaveShop: () => {
+      setSearch('')
+      setState((s) => ({ ...s, kind: null, cart: [], order: null }))
     },
     qtyOf: (productId) => state.cart.find((item) => item.product.id === productId)?.qty ?? 0,
     setQty: (product, qty) =>

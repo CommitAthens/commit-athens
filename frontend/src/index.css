@@ -66,7 +66,8 @@ button { border: 0; background: none; cursor: pointer; }
 .label { font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: 0.4px; color: var(--muted); }
 .icon { font-size: 20px; line-height: 1; vertical-align: middle; }
 
-.shell { max-width: 1024px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 24px; }
+.shell { padding: 20px 24px 40px; }
+.stage { max-width: 1024px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 main { display: flex; flex-direction: column; gap: 24px; }
 
 /* Pills */

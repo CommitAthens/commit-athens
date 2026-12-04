@@ -74,6 +74,8 @@ export type Kind = {
     /** Mirror the flyer so it faces the way it moves. */
     flyerFlip: boolean
   }
+  /** Shrinks the whole shop for very small customers: 0.4 draws everything at 40% size. */
+  scale?: number
   /** "row" puts the photo beside the text, like a parts catalogue. */
   layout: 'grid' | 'row'
   theme: Theme

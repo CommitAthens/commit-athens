@@ -31,8 +31,10 @@ export default function App() {
     return (
       <div className="shell">
         <ClickEffects emoji={['⭐', '🛍️']} />
-        <PickKind kinds={kinds} />
-        <Footer />
+        <div className="stage">
+          <PickKind kinds={kinds} />
+          <Footer />
+        </div>
       </div>
     )
   }
@@ -41,30 +43,38 @@ export default function App() {
     <div className="shell">
       <Backdrop key={kind.id} scene={kind.scene} />
       <ClickEffects emoji={kind.effects} />
-      <Header kinds={kinds} />
-      <main>
-        <Routes>
-          <Route path="/" element={<Store />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/delivery" element={<Delivery />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
+      {/* Small customers get a small shop: everything inside the stage is drawn at kind.scale. */}
+      <div className="stage" style={{ zoom: kind.scale ?? 1 }}>
+        <Header kinds={kinds} />
+        <main>
+          <Routes>
+            <Route path="/" element={<Store />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/delivery" element={<Delivery />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </div>
   )
 }
 
 function Header({ kinds }: { kinds: Kind[] }) {
-  const { kind, cartCount, balance, search, setSearch, chooseKind } = useShop()
+  const { kind, cartCount, balance, search, setSearch, chooseKind, leaveShop } = useShop()
   const navigate = useNavigate()
   if (!kind) return null
 
   return (
     <header className="header">
       <div className="header-top">
-        <Link to="/" className="brand">
+        <Link
+          to="/"
+          className="brand"
+          title="Choose who is shopping"
+          onClick={leaveShop}
+        >
           <span className="brand-icon">
             <Icon name={kind.icon} />
           </span>
