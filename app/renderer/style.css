@@ -64,15 +64,15 @@ body {
 }
 .eye.left { left: 26%; }
 .eye.right { right: 26%; }
-.eye::after {
-  content: "";
+.pupil {
   position: absolute;
-  left: 7px;
-  top: 8px;
+  left: 6.5px;
+  top: 6.5px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: #111;
+  transition: transform 80ms linear;
 }
 /* Half-closed lids = permanently unimpressed. */
 .lid {
@@ -83,6 +83,7 @@ body {
   transition: bottom 150ms ease;
 }
 .smug .lid { bottom: 35%; }
+.blink .lid { bottom: 0 !important; transition-duration: 60ms; }
 .mouth {
   position: absolute;
   left: 50%;

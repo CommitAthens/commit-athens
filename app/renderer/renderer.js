@@ -44,7 +44,7 @@ window.nuisance.on('filler', () => {
 
 window.nuisance.on('say', ({ line, audio, mime }) => {
   clearTimeout(bubbleTimer);
-  bubble.textContent = line;
+  bubble.textContent = '';
   bubble.classList.remove('hidden');
   setState('talking');
   const finish = () => {
@@ -55,9 +55,27 @@ window.nuisance.on('say', ({ line, audio, mime }) => {
       setState('idle');
     }, 2500);
   };
-  if (audio) play(`data:${mime};base64,${audio}`, finish);
-  else setTimeout(finish, 1500 + line.length * 55);
+  if (audio) {
+    play(`data:${mime};base64,${audio}`, finish);
+    current.onloadedmetadata = () => typewrite(line, current.duration * 1000);
+  } else {
+    typewrite(line, line.length * 55);
+    setTimeout(finish, 1500 + line.length * 55);
+  }
 });
+
+// Reveal the line over the length of the audio, so the bubble keeps pace with the voice.
+let typeTimer = null;
+function typewrite(line, durationMs) {
+  clearInterval(typeTimer);
+  const ms = isFinite(durationMs) && durationMs > 0 ? durationMs * 0.9 : line.length * 55;
+  const start = performance.now();
+  typeTimer = setInterval(() => {
+    const n = Math.min(line.length, Math.ceil(((performance.now() - start) / ms) * line.length));
+    bubble.textContent = line.slice(0, n);
+    if (n >= line.length) clearInterval(typeTimer);
+  }, 30);
+}
 
 window.nuisance.on('paused', (paused) => {
   character.classList.toggle('paused', paused);
@@ -72,3 +90,23 @@ window.nuisance.on('paused', (paused) => {
 // Only the character catches the mouse; everywhere else clicks fall through to the apps below.
 character.addEventListener('mouseenter', () => window.nuisance.mouse(true));
 character.addEventListener('mouseleave', () => window.nuisance.mouse(false));
+
+// Eyes follow the cursor anywhere on screen (main sends the cursor position relative to this window).
+const pupils = document.querySelectorAll('.pupil');
+window.nuisance.on('cursor', ({ x, y }) => {
+  for (const pupil of pupils) {
+    const eye = pupil.parentElement.getBoundingClientRect();
+    const dx = x - (eye.left + eye.width / 2);
+    const dy = y - (eye.top + eye.height / 2);
+    const d = Math.hypot(dx, dy) || 1;
+    const r = Math.min(5, d / 30);
+    pupil.style.transform = `translate(${(dx / d) * r}px, ${(dy / d) * r}px)`;
+  }
+});
+
+// Blink every few seconds, like it's thinking about how disappointing you are.
+(function blink() {
+  character.classList.add('blink');
+  setTimeout(() => character.classList.remove('blink'), 120);
+  setTimeout(blink, 2500 + Math.random() * 4000);
+})();

@@ -54,6 +54,13 @@ function createWindow() {
   // Clicks pass through to the apps below, except over the character (renderer toggles this).
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // Feed the cursor position to the renderer so the eyes can follow it.
+  setInterval(() => {
+    if (win.isDestroyed()) return;
+    const c = screen.getCursorScreenPoint();
+    const b = win.getBounds();
+    win.webContents.send('cursor', { x: c.x - b.x, y: c.y - b.y });
+  }, 50);
   win.webContents.on('did-finish-load', () => {
     win.webContents.send('assets', {
       sprites: assetList('sprites', ['.png', '.gif']),
