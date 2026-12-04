@@ -52,8 +52,9 @@ export async function promptAudio(
   duration: { min: number; max: number; defaultSeconds: number },
   generate: (prompt: string, seconds: number) => Promise<ArrayBuffer>,
 ) {
-  const { prompt, seconds = duration.defaultSeconds } = await readAudioRequest(request);
-  if (typeof prompt !== "string" || !prompt.trim()) {
+  const { prompt: rawPrompt, seconds = duration.defaultSeconds } = await readAudioRequest(request);
+  const prompt = typeof rawPrompt === "string" ? rawPrompt.trim() : "";
+  if (!prompt) {
     return audioRequestError("A non-empty prompt is required");
   }
   if (typeof seconds !== "number" || !Number.isFinite(seconds) ||

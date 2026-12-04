@@ -14,14 +14,21 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | --- | --- | --- | --- | --- |
 | T1 | Scaffold, types, state, stub AI layer | shared | | done |
 | **Backend** | | | | |
-| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | review |
-| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | review |
-| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | review |
-| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | review |
-| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | review |
-| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | doing |
-| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | review |
-| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
+| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | done |
+| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | done |
+| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | done |
+| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | done |
+| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | done |
+| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | done |
+| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | done |
+| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | done |
+| B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | done |
+| B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | done |
+| N1 | Review fixes: B6 browser audio formats + all review nits | back | B1–B8 | done |
+| A1 | Item images (generated pastel SVGs) + Polychronis avatar | design | B1 | review |
+| V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | review |
+| N2 | B10/B11 review nits | back | B10, B11 | done |
+| B9a | Demo script + recorder (dry run without keys) | back | B4–B11 | done |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -175,3 +182,98 @@ Build:
 - Both set `x-ai-mode`.
 
 Checks (no key): 1) `describeVoice` returns 40–120 words and differs for opposite personas; 2) voice-design returns 200 with `mode: "stub"` for each purpose; 3) clone without consent → 403; 4) clone with consent and a small WAV → 200 `stub-clone`; 5) bad persona → 400.
+
+---
+
+## Backend batch 4: B10, B11
+
+Same rules: only your paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`. Reuse B4's `lib/ai/llm.ts` and B5's `lib/ai/elevenlabs.ts`, `lib/ai/audio.ts` by importing them; do not edit them (if you must, say why in your summary).
+
+### B10: Heckled best man speech (folders `app/api/dialogue/`, new file `lib/ai/dialogue.ts`)
+
+Build:
+- `lib/ai/dialogue.ts` (pure): `type Line = { speaker: "bestman" | "aunt" | "uncle"; text: string }`; `stubSpeech(keywords: string[], style): Line[]` (deterministic, 6–8 lines, best man speaks, aunt and uncle heckle at least once each, each line ≤ 25 words with one audio tag); `isValidSpeech(lines)`; `speechPrompt(keywords, style, respectMode)`. `style` = `"touching" | "standup" | "uncle-after-four-tsipouro"`. Respect Mode → only the best man, warm, no heckling, no tags.
+- `POST /api/dialogue { keywords: string[] (1–3, each ≤ 20 chars), style, respectMode?, format?: "json" | "audio" }`. `json` (default) → `{ lines, mode }`; script from Claude (structured output, same pattern as B4) in live mode, else cached, else stub. `audio` → ElevenLabs Text to Dialogue with one voice per speaker (`ELEVENLABS_VOICE_BESTMAN`, `_AUNT`, `_UNCLE` env vars, add them to `.env.example`), check the current ElevenLabs docs for the endpoint; stub → silent WAV via `silentWav`. Header `x-ai-mode`. Bad input → 400.
+- Tone: jokes about the couple, the relatives, the envelopes, never cruel about anyone's body or divorce.
+
+Checks (no keys): 1) json stub returns 6–8 lines with both hecklers; 2) Respect Mode returns best man only, no `[tags]`; 3) audio stub returns `audio/wav`; 4) 4 keywords or an unknown style → 400; 5) same input → same stub output.
+
+### B11: Eulogy and send-off song (folders `app/api/eulogy/`, new file `lib/ai/eulogy.ts`)
+
+The user pre-plans their own send-off. The comedy is about their life, habits and family, never about death, dying or grief.
+
+Build:
+- `lib/ai/eulogy.ts` (pure): `stubEulogy(name, facts: string[], style): string` (deterministic, 60–110 words, 2–3 audio tags such as `[warmly]`, `[chuckles]`), `respectfulEulogy(name, facts)` (gentle, sincere, no jokes, no tags), `eulogyPrompt(name, facts, style, respectMode)`, `sendoffMusicPrompt(persona: Persona, facts: string[]): string` (an Eleven Music prompt for a 20-second upbeat send-off in a style derived from the persona: high energy → bouzouki dance, high elegance → string quartet, high drama → cinematic, else a laid-back acoustic tune).
+- `style` = `"heartfelt" | "roast-lite" | "greek-epic"`.
+- `POST /api/eulogy { name (1–40 chars), facts: string[] (exactly 3, each ≤ 80 chars), style, persona?, respectMode? }` → `{ text, musicPrompt, mode }`. Live: Claude (B4 pattern, plain text is fine, validate length), else cached, else stub. Respect Mode → `respectfulEulogy`, and the music prompt becomes a calm instrumental.
+- The response is text only; the frontend sends `text` to `/api/tts` with the cloned `voiceId`, and `musicPrompt` to `/api/music`.
+
+Checks (no keys): 1) stub text is 60–110 words with 2–3 tags; 2) Respect Mode text has no tags and none of the stub's joke lines; 3) `sendoffMusicPrompt` gives four different styles for four opposite personas; 4) 2 facts or a 41-char name → 400; 5) no output mentions corpses, dying, coffins being lowered, grief or tears.
+
+---
+
+## N1: Review fixes (from docs/reviews/B1–B8)
+
+May edit only the files named below. Same rules: no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`.
+
+1. **Should-fix, B6** (`app/api/clone/route.ts`, `lib/ai/voices.ts`): accept `audio/webm`, `audio/ogg`, `audio/mpeg`, `audio/mp4` as well as WAV (types may carry `;codecs=…`). Keep the 10 MB limit and the consent check. Check duration only for WAV; for other types accept an optional `durationMs` form field and enforce 5 s–2 min when it is present. Send the real filename and type to ElevenLabs instead of the hardcoded `"sample.wav"`.
+2. **B3** (`lib/state/tools.ts`): in Respect Mode, `playVerdict` keeps the caller's text but runs it through `stripAudioTags` (import from `@/lib/ai/audio`); fall back to the neutral line only when the stripped text is empty.
+3. **B5** (`lib/ai/audio-route.ts`): trim `prompt` before `cacheKey` and `generate`.
+4. **B4** (`app/api/verdict/route.ts`): the 400 response also sets `x-ai-mode`.
+5. **B8** (`scripts/setup-agent.mjs`): the agent's TTS model comes from `ELEVENLABS_AGENT_TTS_MODEL` (default the current value); add that line to `.env.example`.
+6. **B1, B2** (`data/*.ts`, `lib/vision/*.ts`, `lib/match/index.ts`): import types from `@/types`, not relative paths.
+
+Checks: 1) clone with consent and a small `audio/webm;codecs=opus` file → 200 `stub-clone`, without consent → 403; 2) Respect Mode `playVerdict { text: "[gasps] Lovely" }` emits `"Lovely"`; 3) `/api/sfx` with `"  bells  "` and `"bells"` gives the same cache key; 4) the verdict 400 has `x-ai-mode`; 5) `grep -rn "\.\./types\|\.\./\.\./types" data lib` finds nothing.
+
+---
+
+## A1: Item images (paths `scripts/gen-images.mjs`, `public/images/`, and the `image` fields in `data/*.ts`)
+
+No image API: generate clean, flat, pastel **SVG** illustrations with a deterministic script.
+
+Build:
+- `scripts/gen-images.mjs`: reads every item (import the compiled data or parse `data/*.ts`), writes `public/images/<id>.svg` (400×300) and is safe to re-run. Add `"images": "node scripts/gen-images.mjs"` to package.json scripts (only that line).
+- Style per kind, colours from the item's tags and its ceremony palette (Hatch `#BFE3FF`, Match `#F7D6E0`, Dispatch `#D9CCF2`, cream `#FFF9F2`, soft accents only, never black backgrounds):
+  - coffin: an elegant, friendly box shape like a luxury trunk or jewellery case, wood tone from `elegance`, a small gold handle when elegance > 0.6, a bow or ribbon when smile > 0.6. Cute, never macabre: no crosses, skulls, bodies, dark colours.
+  - soil: a wine-tasting card: a glass or small jar with layered earth in a colour derived from the name (red clay, volcanic ash grey, forest loam brown, sand), plus a tiny landscape icon.
+  - venue: a simple building or terrace silhouette with sea/sky gradient and string lights when energy > 0.6.
+- `public/images/polychronis.svg` (256×256): the concierge avatar, a friendly older Greek host with a neat moustache, bow tie and a tiny golden key pin, flat pastel style.
+- Change every item's `image` from `/images/<id>.png` to `/images/<id>.svg`.
+
+Checks: 1) one SVG per item id, all valid XML (parse them in node); 2) every `image` path exists; 3) no `#000`/`black` fills, no text containing death words; 4) re-running the script gives byte-identical files; 5) `npx next build --webpack` and `npm run lint` pass.
+
+## V1: Browser face scanner (paths `lib/vision/browser.ts`, `public/models/`, `app/dev/vision/`; may add `@mediapipe/tasks-vision` to package.json)
+
+Build:
+- Download MediaPipe's `face_landmarker.task` model into `public/models/` and load WASM files from the installed package (copy them to `public/models/wasm/` with a `postinstall`-free approach: a small `scripts/copy-mediapipe.mjs` plus a `"vision:assets"` npm script is fine). Everything runs in the browser; no image or landmark ever leaves it.
+- `lib/vision/browser.ts` (client only, starts with `"use client"` safe code, dynamic-imports `@mediapipe/tasks-vision` so server builds never load it):
+  - `createFaceScanner(opts?: { maxFaces?: number }): Promise<FaceScanner>` with
+    - `scanImage(img: HTMLImageElement | HTMLCanvasElement | ImageBitmap): FaceResult[]`
+    - `scanVideoFrame(video: HTMLVideoElement, timestampMs: number): FaceResult[]`
+    - `close(): void`
+  - `type FaceResult = { persona: Persona; box: { x: number; y: number; w: number; h: number } /* 0..1 of frame */; landmarks; blendshapes: Record<string, number> }`, persona from `personaFromLandmarks` (B2).
+  - `startCamera(video: HTMLVideoElement): Promise<() => void>` (front camera, returns stop function; clear error message when permission is denied).
+  - Uses blendshapes output (`outputFaceBlendshapes: true`), running mode switched between IMAGE and VIDEO as needed.
+- `app/dev/vision/page.tsx`: a bare developer test page (not linked from the app) with a camera button, a photo-upload input, boxes drawn over each face, and the persona plus `auntScore` printed per face. It is a dev tool for the frontend team, minimal styling.
+
+Checks: 1) `npx next build --webpack` passes and the server bundle does not include mediapipe (dynamic import only); 2) `/dev/vision` serves 200 and the model and wasm files are served from `/models/`; 3) persona mapping goes through `personaFromLandmarks`, no duplicate logic; 4) camera stop function stops all tracks; 5) no network call sends image data anywhere (grep for fetch/XHR in browser.ts).
+
+---
+
+## N2: B10/B11 review nits (paths `app/api/eulogy/`, `app/api/dialogue/`, `lib/ai/dialogue.ts`, `lib/ai/eulogy.ts`, may add `lib/ai/providers.ts`)
+
+1. `/api/eulogy` sets `x-ai-mode` on every response, 400s included.
+2. `/api/eulogy` rejects empty or whitespace-only facts (400).
+3. Move the duplicated Anthropic and ElevenLabs fetch code in `app/api/dialogue/route.ts` into small helpers (reuse `lib/ai/llm.ts` and `lib/ai/elevenlabs.ts` where they fit; a new `lib/ai/providers.ts` is fine). Behaviour unchanged.
+
+Checks: 1) eulogy 400 has `x-ai-mode`; 2) `facts: ["a", " ", "c"]` → 400; 3) dialogue json/audio stub outputs are byte-identical before and after the refactor.
+
+## B9a: Demo script and recorder (paths `data/demo.ts`, `scripts/record-demo.mjs`, `public/cache/` README only)
+
+Build:
+- `data/demo.ts`: `demoSteps`, the 3-minute demo from docs/PLAN.md as data. Each step: `{ id, title, calls: DemoCall[] }`, where `DemoCall` is one API request the demo makes: `{ route: "/api/verdict" | "/api/tts" | "/api/sfx" | "/api/music" | "/api/dialogue" | "/api/eulogy" | "/api/voice-design", body: object }`. Cover: hook greeting (tts of `FIRST_MESSAGE` from `lib/agent/prompt.ts`), face-to-voice (voice-design face + tts "what your face sounds like"), Hatch (grandpa verdict line from `data/hatch.ts` + baby-at-30 tts), Match (aunt line tts + heckled speech json and audio), Dispatch (coffin verdict, soil verdict, soil narration tts, eulogy, send-off music, checkout chime sfx), Respect Mode replay of the coffin verdict and eulogy. Use real item ids from `data/`. Include both `respectMode: false` and `true` where the demo flips it.
+- `scripts/record-demo.mjs`: for every call, POSTs to a running server (`--base http://localhost:3000`) with `AI_MODE=live` on that server, and stores the result where the route's cached mode reads it (match each route's existing `cacheKey` usage exactly: read the route code). Default is `--dry-run`: print each call and the cache path it would write, exit 0. `--record` actually calls. Skips files that already exist unless `--force`. Prints a summary table.
+- `npm` script `"demo:record": "node scripts/record-demo.mjs"` (only that line in package.json).
+- `public/cache/README.md`: how to record (set keys in `.env.local`, `AI_MODE=live npm run build && npm start`, then `npm run demo:record -- --record`), and that cached files are committed so the demo works offline.
+
+Checks: 1) every `itemId` in `demoSteps` exists; 2) `--dry-run` lists every call with a cache path and exits 0; 3) the cache path for each route equals what that route's cached mode reads (show the matching code lines in your summary); 4) `npx next build --webpack` and `npm run lint` pass.
