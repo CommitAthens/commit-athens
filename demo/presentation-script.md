@@ -58,7 +58,7 @@ Fake ads and error dialogs pop up on their own the whole time. Close one with th
 
 **⌃⌥M** first (pause, so it doesn't talk over you). Back to the slides.
 
-> "Every 8 to 15 seconds, Ligbot takes a screenshot. Claude Haiku 4.5 reads it and writes one roast, and sometimes picks a prank from a fixed list of six harmless ones: it can never click, delete or send anything. ElevenLabs turns the roast into its voice. Electron keeps it floating on top of everything, and the sound effects are synthesized live with Web Audio."
+> "Every 10 to 18 seconds, Ligbot takes a screenshot. Claude Haiku 4.5 reads it and writes one roast, and sometimes picks a prank from a fixed list of six harmless ones: it can never click, delete or send anything. ElevenLabs turns the roast into its voice. Electron keeps it floating on top of everything, and the sound effects are synthesized live with Web Audio."
 
 > "We built it tonight, five people, each with our own AI agent, all sharing one GitHub repo."
 
