@@ -4,7 +4,7 @@ Hackathon project. Keep things simple and easy.
 
 ## The idea
 
-An eshop whose customers are not people. The customer is an animal, or a thing like a car.
+An eshop whose customers are not people. The customer is an animal, or a thing like a car. It can also be a character, like Hercules.
 
 - On first visit the customer picks what they are (monkey, cat, dog, car, more to come). The choice is kept in localStorage.
 - What they are decides everything they see:

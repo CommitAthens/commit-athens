@@ -20,17 +20,18 @@ export default function App() {
   return (
     <>
       <header className="header">
-        <Link to="/" className="brand">
-          Animal Shopping
-        </Link>
-        <div className="header-right">
-          <button className="link" onClick={resetKind} title="Change what you are">
-            {kind.name} · change
-          </button>
-          <Link to="/cart" className="cart-link">
-            Cart{cartCount > 0 && <span className="badge">{cartCount}</span>}
+        <div className="header-left">
+          <Link to="/" className="brand">
+            Animal Shopping
           </Link>
+          <span className="who">{kind.name}</span>
+          <button className="change" onClick={resetKind} title="Change what you are">
+            Change
+          </button>
         </div>
+        <Link to="/cart" className="cart-link">
+          Cart{cartCount > 0 && <span className="badge">{cartCount}</span>}
+        </Link>
       </header>
       <main className="page">
         <Routes>

@@ -96,7 +96,7 @@ export default function Checkout() {
           </li>
         </ul>
         <p className="muted small pay-note">
-          {kind.name}s pay in {kind.currency.name.toLowerCase()}. No cards, no cash.
+          {kind.plural} pay in {kind.currency.name.toLowerCase()}. No cards, no cash.
         </p>
       </section>
 

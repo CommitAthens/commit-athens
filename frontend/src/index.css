@@ -44,7 +44,9 @@ a { color: inherit; text-decoration: none; }
   padding: 14px 20px; background: var(--card); border-bottom: var(--border) var(--line);
 }
 .brand { font-weight: 800; font-size: 1.1rem; }
-.header-right { display: flex; align-items: center; gap: 16px; }
+.header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.who { padding-left: 10px; border-left: var(--border) var(--line); color: var(--muted); font-weight: 600; }
+.change { padding: 3px 10px; font-size: 0.8rem; }
 .cart-link { font-weight: 600; }
 .badge {
   display: inline-block; min-width: 22px; margin-left: 6px; padding: 2px 7px;

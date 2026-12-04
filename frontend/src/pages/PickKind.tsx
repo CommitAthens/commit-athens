@@ -30,7 +30,7 @@ export default function PickKind() {
             }}
           >
             <Photo src={kind.photo} alt={kind.name} />
-            <strong>I'm a {kind.name.toLowerCase()}</strong>
+            <strong>{kind.iAm}</strong>
             <span className="muted">{kind.tagline}</span>
             <span className="muted small">
               Pays in {kind.currency.name.toLowerCase()}

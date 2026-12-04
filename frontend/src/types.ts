@@ -23,6 +23,10 @@ export type Currency = {
 export type Kind = {
   id: string
   name: string
+  /** How the customer says what they are, like "I'm a monkey". */
+  iAm: string
+  /** Name for all customers of this kind, like "Monkeys". */
+  plural: string
   photo: string
   tagline: string
   currency: Currency

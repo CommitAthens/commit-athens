@@ -8,6 +8,8 @@ const kinds: Kind[] = [
   {
     id: 'monkey',
     name: 'Monkey',
+    iAm: "I'm a monkey",
+    plural: 'Monkeys',
     photo: photo('kind-monkey'),
     tagline: 'Swing in, stock up',
     currency: { name: 'Bananas', one: 'banana', many: 'bananas' },
@@ -29,6 +31,8 @@ const kinds: Kind[] = [
   {
     id: 'cat',
     name: 'Cat',
+    iAm: "I'm a cat",
+    plural: 'Cats',
     photo: photo('kind-cat'),
     tagline: 'Only the finest, obviously',
     currency: { name: 'Fish', one: 'fish', many: 'fish' },
@@ -50,6 +54,8 @@ const kinds: Kind[] = [
   {
     id: 'dog',
     name: 'Dog',
+    iAm: "I'm a dog",
+    plural: 'Dogs',
     photo: photo('kind-dog'),
     tagline: 'Everything is the best thing ever',
     currency: { name: 'Bones', one: 'bone', many: 'bones' },
@@ -71,6 +77,8 @@ const kinds: Kind[] = [
   {
     id: 'car',
     name: 'Car',
+    iAm: "I'm a car",
+    plural: 'Cars',
     photo: photo('kind-car'),
     tagline: 'Parts and pampering',
     currency: { name: 'Mileage', one: 'km', many: 'km', joined: true },
@@ -87,6 +95,29 @@ const kinds: Kind[] = [
       border: '2px solid',
       radius: '2px',
       font: "ui-monospace, 'SF Mono', Menlo, monospace",
+    },
+  },
+  {
+    id: 'hercules',
+    name: 'Hercules',
+    iAm: "I'm Hercules",
+    plural: 'Heroes',
+    photo: photo('kind-hercules'),
+    tagline: 'From zero to hero',
+    currency: { name: 'Drachmas', one: 'drachma', many: 'drachmas' },
+    addressHint: 'Top of Mount Olympus, ask for Dad',
+    theme: {
+      bg: '#f4f1e8',
+      card: '#fffdf7',
+      text: '#1d2540',
+      muted: '#6b7088',
+      line: '#d4b25a',
+      accent: '#2456a6',
+      accentDark: '#1b4283',
+      onAccent: '#ffffff',
+      border: '3px double',
+      radius: '0px',
+      font: "'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif",
     },
   },
 ]
@@ -120,6 +151,13 @@ const couriers: Record<string, Courier> = {
     options: [
       { id: 'standard', name: 'Sunday drive', description: 'A pickup truck, obeying every speed limit', fee: 3, eta: '2 traffic lights away', fast: false, message: 'A pickup truck will haul your items over' },
       { id: 'fast', name: 'Pedal to the metal', description: 'Takes the motorway, skips the queue', fee: 9, eta: 'just around the corner', fast: true, message: 'A pickup truck is racing over with your items' },
+    ],
+  },
+  hercules: {
+    photo: photo('del-hercules'),
+    options: [
+      { id: 'standard', name: 'Chariot', description: 'A sturdy chariot, mind the potholes', fee: 3, eta: 'two city-states away', fast: false, message: 'A chariot will bring your items' },
+      { id: 'fast', name: 'Pegasus air', description: 'Winged horse, straight over the traffic', fee: 10, eta: 'one flap of the wings away', fast: true, message: 'A winged horse is flying over with your items' },
     ],
   },
 }
@@ -161,6 +199,13 @@ const products: Product[] = [
   p('car', 'Spare Battery', 'car-battery', 22, 'For cold mornings'),
   p('car', 'Wrench Set', 'car-wrench', 16, 'For your mechanic'),
   p('car', 'Fuzzy Dice', 'car-dice', 4, 'Hang them with pride'),
+
+  p('hercules', 'Hero Sandals', 'hercules-sandals', 18, 'For going the distance'),
+  p('hercules', 'Training Weights', 'hercules-weights', 25, 'Trainer with hooves not included'),
+  p('hercules', 'Flexing Oil', 'hercules-oil', 8, 'Extra virgin, extra shiny'),
+  p('hercules', 'Lion Skin Cloak', 'hercules-lion', 40, 'The lion had it coming'),
+  p('hercules', 'Fan Vase', 'hercules-vase', 30, 'Your greatest hits, painted on pottery'),
+  p('hercules', 'Thunderbolt', 'hercules-bolt', 60, 'A little gift from Dad'),
 ]
 
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))

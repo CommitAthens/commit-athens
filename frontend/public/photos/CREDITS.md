@@ -37,3 +37,11 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | car-battery.jpg | [Battery-boost-whitby.jpg](https://commons.wikimedia.org/wiki/File:Battery-boost-whitby.jpg) | CC BY-SA 4.0 |
 | car-wrench.jpg | [SERVICE STATION MECHANIC ADJUSTS THE ENGINE FOR A YOUNG WOMAN WHOSE VEHICLE HAD FAILED THE EMISSIONS TEST AT AN AUTO... - NARA - 557926.jpg](https://commons.wikimedia.org/wiki/File:SERVICE_STATION_MECHANIC_ADJUSTS_THE_ENGINE_FOR_A_YOUNG_WOMAN_WHOSE_VEHICLE_HAD_FAILED_THE_EMISSIONS_TEST_AT_AN_AUTO..._-_NARA_-_557926.jpg) | Public domain |
 | car-dice.jpg | [1958 Ambassador 4-d hardtop fuzzy dice.jpg](https://commons.wikimedia.org/wiki/File:1958_Ambassador_4-d_hardtop_fuzzy_dice.jpg) | CC BY-SA 4.0 |
+| kind-hercules.jpg | [Herakles Farnese MAN Napoli Inv6001 n01.jpg](https://commons.wikimedia.org/wiki/File:Herakles_Farnese_MAN_Napoli_Inv6001_n01.jpg) | CC BY 2.5 |
+| del-hercules.jpg | [Powis Castle 2016 004.jpg](https://commons.wikimedia.org/wiki/File:Powis_Castle_2016_004.jpg) | CC BY-SA 4.0 |
+| hercules-sandals.jpg | [Men's Leather Grecian Sandals (sandalishop) 1.jpg](https://commons.wikimedia.org/wiki/File:Men%27s_Leather_Grecian_Sandals_(sandalishop)_1.jpg) | CC BY-SA 4.0 |
+| hercules-weights.jpg | [New Drawsko Pomorskie Training Area Gym (7411444).jpg](https://commons.wikimedia.org/wiki/File:New_Drawsko_Pomorskie_Training_Area_Gym_(7411444).jpg) | Public domain |
+| hercules-oil.jpg | [Olive oil from Oneglia.jpg](https://commons.wikimedia.org/wiki/File:Olive_oil_from_Oneglia.jpg) | CC BY-SA 4.0 |
+| hercules-lion.jpg | [Panthera leo yawn (Kgalagadi, 2012).jpg](https://commons.wikimedia.org/wiki/File:Panthera_leo_yawn_(Kgalagadi,_2012).jpg) | CC BY-SA 3.0 |
+| hercules-vase.jpg | [Attic black-figure Neck amphora MKG 1917.471.jpg](https://commons.wikimedia.org/wiki/File:Attic_black-figure_Neck_amphora_MKG_1917.471.jpg) | CC BY 3.0 de |
+| hercules-bolt.jpg | [Lightning 14.07.2009 20-42-33.JPG](https://commons.wikimedia.org/wiki/File:Lightning_14.07.2009_20-42-33.JPG) | CC BY-SA 3.0 |
