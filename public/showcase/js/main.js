@@ -19,6 +19,9 @@
 
   const ages = () => PC.CHAPTERS.map((c) => c.age);
   const railY = (p) => 13 + 79 * p; // vh, matches .rail in CSS
+  const railPx = (p) => (railY(p) / 100) * innerHeight;
+  const walker = $("#walker");
+  let wsvg = null;
 
   function ageAt(p) {
     const st = S.stops, A = ages();
@@ -37,6 +40,13 @@
     S.stops[0] = 0; S.stops[S.stops.length - 1] = 1;
     stations.forEach((st) => { const i = secs.findIndex((s) => s.id === st.dataset.for); st._p = S.stops[i]; st.style.top = `${railY(S.stops[i])}vh`; });
     $("#ticks").innerHTML = [10, 20, 30, 40, 50, 60, 70, 80].map((a) => `<div class="tick" style="top:${railY(pAtAge(a))}vh"><b>${a}</b></div>`).join("");
+    // size the props (and the walker) so the bride and coffin fit between stations
+    const ys = stations.map((st) => railPx(st._p)).sort((a, b) => a - b);
+    const gap = Math.min(...ys.slice(1).map((y, k) => y - ys[k]));
+    S.s = U.clamp(Math.min(innerHeight / 900, (gap - 52) / 160), 0.5, 1);
+    document.documentElement.style.setProperty("--s", S.s.toFixed(3));
+    const rr = $(".rail").getBoundingClientRect();
+    S.railX = rr.left + rr.width / 2;
     PC.sky.resize(); PC.fx.resize(); PC.scenery.layout(); PC.person.layout();
   }
 
@@ -80,9 +90,18 @@
 
     // the person on the timeline
     if (Math.abs(S.vel) > 0.5) walkT = now;
-    $("#walker").style.top = `${railY(p)}vh`;
     $("#railFill").style.height = `${p * 100}%`;
     PC.person.update(ageAt(p), now - walkT < 220, now, S.respect);
+
+    // the rites (baptism splash, wedding kiss, into the coffin) move the walker around
+    const o = PC.rites.update(p, railPx, S.railX, S.s);
+    walker.style.top = `${o.y.toFixed(1)}px`;
+    walker.style.transform = `translate(calc(-50% + ${o.dx.toFixed(1)}px), -100%)`;
+    wsvg.style.transform = o.lean ? `rotate(${o.lean.toFixed(2)}deg)` : "";
+    wsvg.style.clipPath = o.clip > 0.5 ? `inset(0 0 ${o.clip.toFixed(1)}px 0)` : "";
+    walker.classList.toggle("gone", o.hide);
+    walker.classList.toggle("busy", o.busy);
+    walker.classList.toggle("kissing", o.kiss);
     stations.forEach((s) => s.classList.toggle("on", Math.abs(p - s._p) < 0.08));
 
     // world
@@ -171,6 +190,8 @@
   PC.fx.init($("#fx"));
   PC.scenery.init();
   PC.person.init();
+  wsvg = walker.querySelector("svg");
+  PC.rites.init();
   PC.voice.init();
   PC.demos.init();
   wire();

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/showcase/css/styles.css">
+<link rel="stylesheet" href="/showcase/css/eternal.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>/* Respect Mode is off the screen by the frontend owner's call */ .respect{display:none!important} .btn.full{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor;text-decoration:none}</style>
 </head>
@@ -37,14 +38,68 @@
   </div>
 
   <a class="station" data-for="hatch" href="#hatch" aria-label="Jump to Hatch, the baptism">
-    <svg viewBox="0 0 100 100" class="bobA"><circle cx="50" cy="56" r="30" fill="#ffd9bf"/><path d="M20 48a30 26 0 0 1 60 0z" fill="#8fd0ff"/><circle cx="50" cy="20" r="7" fill="#ff9ec4"/><circle cx="39" cy="58" r="4.5" fill="#2b3a55"/><circle cx="61" cy="58" r="4.5" fill="#2b3a55"/><circle cx="37.5" cy="56.5" r="1.4" fill="#fff"/><circle cx="59.5" cy="56.5" r="1.4" fill="#fff"/><path d="M42 70q8 8 16 0" stroke="#2b3a55" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="68" r="5" fill="#ffb3c7" opacity=".7"/><circle cx="70" cy="68" r="5" fill="#ffb3c7" opacity=".7"/></svg>
-    <span>Baptism</span></a>
+    <svg class="prop font" viewBox="0 0 76 72" aria-hidden="true">
+      <defs><linearGradient id="stone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6cdea"/></linearGradient></defs>
+      <rect x="18" y="64" width="40" height="8" rx="3" fill="#cfc6e2"/>
+      <path d="M30 40h16l3 24H27z" fill="url(#stone)"/>
+      <path d="M37 47h2v12h-2zM34 51h8v2h-8z" fill="#e8b84a"/>
+      <path d="M3 24Q7 47 38 47Q69 47 73 24Z" fill="url(#stone)"/>
+      <ellipse cx="38" cy="24" rx="35" ry="7" fill="#f1ebf8"/>
+      <ellipse class="water" cx="38" cy="25" rx="29" ry="4.6" fill="#8fd0ff"/>
+      <ellipse cx="29" cy="24" rx="8" ry="1.2" fill="#fff" opacity=".75"/>
+    </svg>
+    <span>Baptism</span>
+  </a>
+
   <a class="station" data-for="match" href="#match" aria-label="Jump to Match, the wedding">
-    <svg viewBox="0 0 100 100" class="tap"><path d="M26 90c0-30 10-44 24-44s24 14 24 44z" fill="#fff"/><path d="M50 8c-22 0-30 22-30 44 10-6 20-8 30-8s20 2 30 8c0-22-8-44-30-44z" fill="#f7d6e0" opacity=".9"/><circle cx="50" cy="36" r="17" fill="#ffd9bf"/><path d="M33 34c4-14 30-14 34 0-8-4-26-4-34 0z" fill="#5a3b2e"/><circle cx="44" cy="38" r="2.6" fill="#2b3a55"/><circle cx="57" cy="38" r="2.6" fill="#2b3a55"/><path d="M45 45q5 4 10 0" stroke="#d6336c" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="72" cy="66" r="9" fill="#ff6f9c"/><circle cx="66" cy="62" r="6" fill="#ff9ec4"/><path d="M72 74v14" stroke="#4caf50" stroke-width="3"/></svg>
-    <span>Waiting…</span></a>
+    <svg class="prop bride" viewBox="-50 -210 100 210" aria-hidden="true">
+      <ellipse cx="0" cy="0" rx="28" ry="4.5" fill="rgba(0,0,0,.2)"/>
+      <g class="bride-body">
+        <path d="M6 -150Q40 -140 42 -60Q38 -20 30 -4L8 -40Z" fill="#fff" opacity=".55"/>
+        <path d="M-36 -2Q-28 -58 -14 -90H14Q28 -58 36 -2Q0 6 -36 -2Z" fill="#fff"/>
+        <path d="M-36 -2Q0 6 36 -2" stroke="#f1dbe6" stroke-width="3" fill="none"/>
+        <path d="M-20 -60q20 8 40 0M-27 -30q27 9 54 0" stroke="#f7e6ee" stroke-width="2" fill="none"/>
+        <rect x="-15" y="-134" width="30" height="48" rx="12" fill="#fff"/>
+        <path d="M-15 -100h30" stroke="#f7d6e0" stroke-width="5"/>
+        <path d="M-13 -126q-12 16 2 28M13 -126q10 16 -8 28" stroke="#ffd9bf" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <g class="bouquet"><path d="M-6 -96l-4 14M-3 -96l2 14" stroke="#4caf50" stroke-width="2"/><circle cx="-9" cy="-100" r="6.5" fill="#ff6f9c"/><circle cx="-1" cy="-103" r="6" fill="#ff9ec4"/><circle cx="-13" cy="-106" r="4.5" fill="#fff"/><circle cx="4" cy="-97" r="4.5" fill="#ffd166"/></g>
+        <g transform="translate(0,-152)">
+          <circle cx="-18" cy="3" r="4" fill="#ffd9bf"/><circle cx="18" cy="3" r="4" fill="#ffd9bf"/>
+          <circle r="18" fill="#ffd9bf"/>
+          <circle cx="9" cy="-15" r="8" fill="#5a3b2e"/>
+          <path d="M-19 -1A19 19 0 0 1 19 -1Q12 -12 0 -9Q-12 -12 -19 -1Z" fill="#5a3b2e"/>
+          <g fill="#fff"><circle cx="-8" cy="-15" r="2"/><circle cx="-2" cy="-17" r="2.3"/><circle cx="4" cy="-17" r="2"/></g>
+          <circle cx="-10" cy="7" r="3.4" fill="#ff9ec4" opacity=".5"/><circle cx="10" cy="7" r="3.4" fill="#ff9ec4" opacity=".5"/>
+          <g class="eyes"><circle cx="-6" cy="1" r="2.4" fill="#2b3a55"/><circle cx="6" cy="1" r="2.4" fill="#2b3a55"/><circle cx="-5.3" cy="0.2" r=".8" fill="#fff"/><circle cx="6.7" cy="0.2" r=".8" fill="#fff"/></g>
+          <g class="eyes-closed" stroke="#2b3a55" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M-9 1q3 2.5 6 0M3 1q3 2.5 6 0"/></g>
+          <path d="M-4 9q4 3.5 8 0" stroke="#d6336c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+    <span>Waiting…</span>
+  </a>
+
   <a class="station" data-for="dispatch" href="#dispatch" aria-label="Jump to Dispatch, the send-off">
-    <svg viewBox="0 0 100 100" class="wob"><path d="M34 8h32l22 24-14 62H26L12 32z" fill="#b9a6e8"/><path d="M34 8h32l22 24H12z" fill="#d9ccf2"/><rect x="36" y="46" width="28" height="9" rx="4" fill="#fff" opacity=".8"/><circle cx="50" cy="26" r="4" fill="#ff9ec4"/><circle cx="41" cy="22" r="3" fill="#ffd166"/><circle cx="59" cy="22" r="3" fill="#8fd0ff"/><rect x="62" y="66" width="30" height="20" rx="5" fill="#fff9f2"/><text x="77" y="80" font-size="9" text-anchor="middle" fill="#2b3a55" font-family="sans-serif" font-weight="800">TBD</text></svg>
-    <span>Booked</span></a>
+    <svg class="prop coffin-back" viewBox="0 0 76 150" aria-hidden="true">
+      <path d="M20 0H56L76 32L64 150H12L0 32Z" fill="#7a5a8c"/>
+      <path d="M23 6H53L69 33L58 144H18L7 33Z" fill="#2f2950"/>
+      <path d="M22 40V140M31 40V142M40 40V142M49 40V142M57 40V140" stroke="#463c78" stroke-width="2"/>
+      <ellipse cx="38" cy="22" rx="14" ry="6" fill="#e9e1ff" opacity=".85"/>
+    </svg>
+    <span>Booked</span><b class="vac">✈ on vacation</b>
+  </a>
+  <svg class="coffin-door" id="coffinDoor" viewBox="0 0 76 150" aria-hidden="true">
+    <defs><linearGradient id="lac" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#dccdfb"/><stop offset="1" stop-color="#9a84e0"/></linearGradient></defs>
+    <g class="lid">
+      <path d="M20 0H56L76 32L64 150H12L0 32Z" fill="url(#lac)"/>
+      <path d="M23 6H53L69 33L58 144H18L7 33Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+      <circle cx="38" cy="22" r="5" fill="#ff9ec4"/><circle cx="30" cy="19" r="3.6" fill="#ffd166"/><circle cx="46" cy="19" r="3.6" fill="#8fd0ff"/><circle cx="38" cy="14" r="3" fill="#fff"/>
+      <rect x="62" y="70" width="4" height="22" rx="2" fill="#e8b84a"/>
+      <rect x="22" y="76" width="32" height="16" rx="4" fill="#fff9f2"/>
+      <text x="38" y="88" font-size="10" text-anchor="middle" fill="#2b3a55" font-family="sans-serif" font-weight="800">TBD</text>
+    </g>
+  </svg>
+  <div class="kiss-heart" id="kissHeart" aria-hidden="true">♥</div>
 </nav>
 
 <main>
@@ -337,6 +392,8 @@
 <script src="/showcase/js/person.js"></script>
 <script src="/showcase/js/voice.js"></script>
 <script src="/showcase/js/demos.js"></script>
+<script src="/showcase/js/rites.js"></script>
 <script src="/showcase/js/main.js"></script>
+<script src="/showcase/js/eternal.js"></script>
 </body>
 </html>

@@ -33,8 +33,8 @@
           <path id="pHair" d="M-21 -2A21 21 0 0 1 21 -2Q15 -12 0 -8Q-15 -12 -21 -2Z"/>
           <path id="pTuft" d="M-1 -19q-3 -11 6 -11q-5 3 -2 10" fill="none" stroke-width="2.6" stroke-linecap="round"/>
           <circle cx="-11" cy="8" r="3.6" fill="#ff9ec4" opacity=".45"/><circle cx="11" cy="8" r="3.6" fill="#ff9ec4" opacity=".45"/>
-          <g class="eyes"><circle id="pEyeL" cx="-7" cy="2" r="2.6" fill="#2b3a55"/><circle id="pEyeR" cx="7" cy="2" r="2.6" fill="#2b3a55"/></g>
-          <circle cx="-6.2" cy="1" r=".9" fill="#fff"/><circle cx="7.8" cy="1" r=".9" fill="#fff"/>
+          <g class="eyes"><circle id="pEyeL" cx="-7" cy="2" r="2.6" fill="#2b3a55"/><circle id="pEyeR" cx="7" cy="2" r="2.6" fill="#2b3a55"/><circle cx="-6.2" cy="1" r=".9" fill="#fff"/><circle cx="7.8" cy="1" r=".9" fill="#fff"/></g>
+          <g class="eyes-closed" stroke="#2b3a55" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M-10 2q3 2.5 6 0M4 2q3 2.5 6 0"/></g>
           <path d="M-6 10Q0 16 6 10" stroke="#b5453b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
           <g id="pWrinkles" opacity="0" stroke="rgba(60,40,40,.35)" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M-10 -9q10 -3 20 0"/><path d="M-17 5l-3 2M-17 8h-3M17 5l3 2M17 8h3"/></g>
           <g id="pGlasses" opacity="0" stroke="#5a4a6a" stroke-width="1.8" fill="rgba(255,255,255,.15)"><circle cx="-7" cy="2" r="6.2"/><circle cx="7" cy="2" r="6.2"/><path d="M-1 2h2"/></g>
