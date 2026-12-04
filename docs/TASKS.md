@@ -76,6 +76,7 @@ Acceptance checks:
 3. Clicking Dispatch goes to `/dispatch`.
 4. The header has a switch with accessible name "Respect Mode"; toggling it sets `aria-checked`.
 5. `reduce` handles `setCeremony`, `toggleRespect`, `setPersona`, `addToCart`, `clearCart`; `addToCart` ignores an item already in the cart.
+   Action shapes: `{ type: "setCeremony", ceremony }`, `{ type: "toggleRespect" }`, `{ type: "setPersona", persona }`, `{ type: "addToCart", item }`, `{ type: "clearCart" }`. `initialState` = `{ ceremony: null, respectMode: false, persona: null, cart: [] }`.
 6. `getMode()` returns `"stub"` when `AI_MODE` is unset or invalid.
 
 Tester: `tests/unit/state.test.ts`, `tests/unit/mode.test.ts`, `tests/e2e/home.spec.ts`. Import from `@/lib/state`, `@/lib/ai/mode`; the reducer is exported as `reduce` and the initial state as `initialState`.
