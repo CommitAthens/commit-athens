@@ -37,7 +37,21 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 Never: click, close, delete, send, submit, key combos.
 
 ## Safety
-Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit, `⌃⌥1`–`⌃⌥6` fire an action now (1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search), `⌃⌥7` fake ad, `⌃⌥H` "Want help?", `⌃⌥S` surveillance report, `⌃⌥G` song (finale).
+Hotkeys, all Control+Option (Cmd+Shift+Q is macOS log out):
+
+| Key | Does |
+|---|---|
+| ⌃⌥M | Mute + pause everything and close all popups (again to resume) |
+| ⌃⌥Q | Quit |
+| ⌃⌥R | Roast now |
+| ⌃⌥1–6 | Action now: 1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search |
+| ⌃⌥7 | Fake ad |
+| ⌃⌥8 | Fake error dialog |
+| ⌃⌥P | Finale cascade: 6–8 ads + dialogs with sounds, auto-close after 10 s |
+| ⌃⌥H | "Want help?" |
+| ⌃⌥U | Cycle annoyance level (mild → spicy → unhinged), announced out loud |
+| ⌃⌥S | Surveillance report |
+| ⌃⌥G | Song (finale) |
 
 ## Code layout and contracts (so 5 people don't collide)
 ```
@@ -82,6 +96,11 @@ Status (built and tested on Philip's Mac):
 - Fillers per voice in `assets/fillers/{say,eleven}`; fixed lines cached in `app/.voice-cache/`.
 - Placeholder green blob until sprites land in `assets/sprites/`.
 - From Fotis's spec (`docs/annoying-assistant-spec.md`): popup fake ads every 40–80 s (dodging X, real "close ad" link), "Want help?" popup on ~1 in 4 app switches (Yes/No both get "No. Figure it out."), fake CS facts (~12% of turns), surveillance report from in-memory session stats, original song about the session.
+- Sound effects: synthesized locally with Web Audio (`renderer/sfx.js`): bonk, ding, dial-up modem (2 s), sad trombone, "ah-ah-ah" buzz. Played sometimes on ads, dodging X, refused help, actions. Quiet (gain 0.12). `SFX=off` disables.
+- Fake error dialogs: "NuisanceOS 98½" retro style (17 messages). Any button = OK, which spawns one more dialog (once, max depth 2). Title-bar X and "close" always close.
+- Pet reacts to its own popups with cached lines ("Oh, an ad. Not mine. Probably.").
+- `ANNOYANCE=mild|spicy|unhinged` (spicy default): ads every 90–150 / 40–80 / 15–30 s, dialogs 120–200 / 60–110 / 20–40 s, sound chance 0.3 / 0.6 / 0.9, popup-comment chance 0.2 / 0.35 / 0.5.
+- Popups are non-focusable: they never steal focus, and closing the last one no longer quits the app (bug fixed).
 - Privacy: Claude Code injects the account email into every call; `brain.js` strips emails and `PRIVATE_WORDS` from all output.
 
 ## Roles
