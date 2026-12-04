@@ -14,11 +14,12 @@ const lines = require('./src/lines');
 const popups = require('./src/popups');
 const annoyance = require('./src/annoyance');
 
-const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
-const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
+const ROAST_MIN = Number(process.env.ROAST_MIN || 10) * 1000;
+const ROAST_MAX = Number(process.env.ROAST_MAX || 18) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SING_ON = process.env.SING !== 'off';
+const HELP_COOLDOWN = 60 * 1000; // automatic "Want help?" at most once a minute (⌃⌥H ignores it)
 const WIN_W = 380;
 const WIN_H = 560; // tall enough for a full song in the bubble; the empty part is transparent and click-through
 
@@ -35,6 +36,9 @@ let resolveDone = null;
 let turnCount = 0;
 let switchedTo = null; // app the human just switched to, roasted on the next turn
 let lastTurnEnd = 0;
+let lastPopup = 0; // last timed ad, dialog or help offer
+let lastHelp = 0;
+let helpShown = false;
 
 function assetList(dir, exts) {
   const full = path.join(__dirname, 'assets', dir);
@@ -89,7 +93,20 @@ const sfxChance = () => (SFX_ON ? annoyance.settings().sfx : 0);
 // Every screen action goes through here so it gets its sound.
 async function doAction(name) {
   sfx(Math.random() < 0.5 ? 'bonk' : 'denied');
-  await runAction(name, win);
+  // block_view glides the window like a song does: keep it click-through while it moves.
+  const glides = name === 'block_view';
+  if (glides) setMoving(true);
+  try {
+    await runAction(name, win);
+  } finally {
+    if (glides) setMoving(false);
+  }
+}
+
+function setMoving(on) {
+  moving = on;
+  win.setIgnoreMouseEvents(true, { forward: true });
+  win.webContents.send('moving', on);
 }
 
 function schedule(delay) {
@@ -124,22 +141,20 @@ async function surpriseSong({ session = false, manual = false } = {}) {
     const lyrics = session ? await song(stats.summary()) : lines.sing();
     // While gliding, hover events are unreliable: keep the window click-through
     // so a click can't land on a stale hover target or race the song's audio.
-    moving = true;
-    win.setIgnoreMouseEvents(true, { forward: true });
-    win.webContents.send('moving', true);
-    float = singFloat(win, Math.max(6000, Math.min(12000, lyrics.length * 130)));
+    setMoving(true);
+    // Float for about as long as the song lasts (~14 spoken chars/s), so it isn't home mid-verse.
+    float = singFloat(win, Math.max(6000, Math.min(20000, lyrics.length * 70)));
     await sayFixed(lyrics, { wait: true, cache: false });
   } catch (e) {
     console.error('[song] failed:', e.message);
   } finally {
     await stopFloat(win);
-    moving = false;
-    win.setIgnoreMouseEvents(true, { forward: true }); // default: let renderer re-arm on hover
-    win.webContents.send('moving', false);
+    setMoving(false); // click-through by default; the renderer re-arms on hover
     win.webContents.send('singing', false);
     singing = false;
     await float.catch(() => {});
     schedule(manual ? 1000 : undefined);
+    scheduleSing(); // full gap after any song, so a spontaneous one never follows the finale song
   }
 }
 
@@ -214,11 +229,14 @@ async function sayFixed(line, { wait = false, cache = true } = {}) {
 let helpTimer = null;
 async function offerHelp(appName) {
   if (paused || busy || singing) return;
+  lastHelp = lastPopup = Date.now();
+  helpShown = true;
   const line = appName ? `Looks like you're trying to do something in ${appName}. Want help?` : "Looks like you're trying to do something. Want help?";
   win.webContents.send('help', { show: true });
   await sayFixed(line);
   clearTimeout(helpTimer);
   helpTimer = setTimeout(() => {
+    helpShown = false;
     win.webContents.send('help', { show: false });
     sayFixed(lines.ignored());
   }, 9000);
@@ -228,6 +246,7 @@ async function offerHelp(appName) {
 ipcMain.on('help-answer', () => {
   stats.count('help');
   clearTimeout(helpTimer);
+  helpShown = false;
   win.webContents.send('help', { show: false });
   sfx(Math.random() < 0.5 ? 'trombone' : 'denied', 0.8);
   sayFixed(lines.refusal(), { wait: true });
@@ -247,19 +266,25 @@ ipcMain.on('mouse', (_e, overCharacter) => {
 });
 
 // Fake ads and fake error dialogs, each on its own random timer scaled by the annoyance level.
+// Timed popups keep a minimum gap from each other and from "Want help?", skip songs, and close themselves.
 const popupTimers = {};
 function startPopupLoops() {
-  const loop = (kind) => {
+  const loop = (kind, ms = annoyance.delay(kind)) => {
     clearTimeout(popupTimers[kind]);
     popupTimers[kind] = setTimeout(() => {
-      if (!paused) {
-        if (kind === 'ad') {
-          popups.spawnAd({ sfx: sfxChance() });
-          stats.count('ads');
-        } else popups.spawnDialog({ sfx: sfxChance() });
-      }
+      if (paused) return loop(kind);
+      const { gap, close } = annoyance.settings();
+      const wait = lastPopup + gap * 1000 - Date.now();
+      // Too soon after another popup, or mid-song / mid-help: try again shortly instead of stacking.
+      if (wait > 0 || singing || helpShown) return loop(kind, Math.max(wait, 4000));
+      lastPopup = Date.now();
+      const opts = { sfx: sfxChance(), autoClose: close * 1000 };
+      if (kind === 'ad') {
+        popups.spawnAd(opts);
+        stats.count('ads');
+      } else popups.spawnDialog(opts);
       loop(kind);
-    }, annoyance.delay(kind));
+    }, ms);
   };
   loop('ad');
   loop('dialog');
@@ -274,9 +299,7 @@ function registerHotkeys() {
       popups.closeAllPopups();
       clearTimeout(singTimer);
       stopFloat(win);
-      moving = false;
-      win.setIgnoreMouseEvents(true, { forward: true });
-      win.webContents.send('moving', false);
+      setMoving(false);
       win.webContents.send('singing', false);
       singing = false;
     } else {
@@ -397,7 +420,7 @@ app.whenReady().then(() => {
     sfxChance,
     // Sometimes the pet comments on its own popup (only single popups; sayFixed skips if it's mid-sentence).
     onPopup: (kind, opts) => {
-      if (!opts.autoClose && (opts.depth || 1) === 1 && Math.random() < annoyance.settings().react) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
+      if (!opts.cascade && (opts.depth || 1) === 1 && Math.random() < annoyance.settings().react) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
     },
   });
   startPopupLoops();
@@ -405,8 +428,9 @@ app.whenReady().then(() => {
   watchApps((app) => {
     console.log(`[switch] ${app}`);
     stats.app(app);
-    // About 1 switch in 4: offer "help" instead of a roast.
-    if (!paused && !busy && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
+    // About 1 switch in 4, at most once a minute and never right on top of a popup: offer "help" instead of a roast.
+    const helpOk = Date.now() - lastHelp > HELP_COOLDOWN && Date.now() - lastPopup > annoyance.settings().gap * 1000;
+    if (!paused && !busy && helpOk && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
     switchedTo = app;
     if (!paused && !busy && Date.now() - lastTurnEnd > 4000) schedule(1200);
   });

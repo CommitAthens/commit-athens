@@ -30,7 +30,7 @@ function pickIndex(kind) {
   return i;
 }
 
-// opts: { sfx: 0..1 chance of sounds, depth: dialog chain depth, force: ignore the max, autoClose: ms }
+// opts: { sfx: 0..1 chance of sounds, depth: dialog chain depth, force: ignore the max, autoClose: ms, cascade: part of the finale }
 function spawn(kind, opts = {}) {
   const k = KINDS[kind];
   if (!opts.force && count(kind) >= k.max) return null;
@@ -80,7 +80,7 @@ function cascade({ sfx = 0 } = {}) {
   for (let i = 0; i < n; i++) {
     pending.push(setTimeout(() => {
       const pos = { x: start.x + i * 70, y: Math.min(start.y + i * 55, area.y + area.height - 320) };
-      spawn(i % 3 === 1 ? 'ad' : 'dialog', { sfx, force: true, autoClose: 10000 - i * 150, pos });
+      spawn(i % 3 === 1 ? 'ad' : 'dialog', { sfx, force: true, cascade: true, autoClose: 10000 - i * 150, pos });
     }, i * 160));
   }
   console.log(`[popup] cascade x${n}`);
