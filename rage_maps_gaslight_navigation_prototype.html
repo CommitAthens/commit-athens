@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rage Maps — Precision Navigation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom subtle scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Voice assistant pulse */
+    @keyframes voicePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .voice-speaking {
+      animation: voicePulse 1s infinite;
+    }
+    /* Glitch effect for arrival crash */
+    @keyframes glitchShake {
+      0% { transform: translate(0, 0) skew(0deg); }
+      20% { transform: translate(-4px, 2px) skew(-2deg); }
+      40% { transform: translate(4px, -2px) skew(2deg); }
+      60% { transform: translate(-2px, -3px) skew(1deg); }
+      80% { transform: translate(3px, 3px) skew(-1deg); }
+      100% { transform: translate(0, 0) skew(0deg); }
+    }
+    .glitch-anim {
+      animation: glitchShake 0.25s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 h-screen w-screen relative overflow-hidden">
+
+  <!-- INTERACTIVE CITY MAP CANVAS -->
+  <canvas id="mapCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- TOP FLOATING SEARCH & PREFERENCE BAR (Google Maps Aesthetic) -->
+  <header class="absolute top-0 left-0 right-0 z-20 p-3 sm:p-4 pointer-events-none flex flex-col items-center">
+    <div class="w-full max-w-xl pointer-events-auto space-y-2.5">
+      
+      <!-- Search Pill -->
+      <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-lg border border-slate-200/80 px-3.5 py-2.5 flex items-center gap-3">
+        <!-- Brand Pin Icon -->
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+
+        <!-- Destination Selector Dropdown / Input -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Rage Maps™ AI</span>
+            <span id="gpsCoordsLabel" class="text-[10px] font-mono-code text-slate-400">GPS: LOCKED (BARELY)</span>
+          </div>
+          <select id="destinationSelect" aria-label="Choose destination" class="w-full bg-transparent text-sm sm:text-base font-semibold text-slate-800 focus:outline-none truncate cursor-pointer">
+            <option value="">Where do you think you're going?</option>
+          </select>
+        </div>
+
+        <!-- Voice Assistant Toggle Pill -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="voiceToggleBtn" title="Toggle Gaslight Voice Assistant" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+            <span id="voiceIcon">🔊</span>
+            <span id="voiceStatusText">Voice: ON</span>
+          </button>
+          <button id="testVoiceBtn" title="Test Gaslight Audio Immediately" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow-sm transition shrink-0">
+            Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Inverted Preference Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <span class="text-[11px] font-bold text-slate-600 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-full shadow-sm border border-slate-200/70 shrink-0">
+          Your Craving:
+        </span>
+        <button data-pref="asian" class="pref-chip bg-white/95 hover:bg-blue-50 text-slate-700 border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition shrink-0 flex items-center gap-1">
+          <span>🍜</span> Asian Food
+        </button>
+        <button data-pref="fitness" class="pref-chip bg-white/95 hover:bg-blue-50 text-slate-700 border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition shrink-0 flex items-center gap-1">
+          <span>💪</span> Fitness / Gym
+        </button>
+        <button data-pref="nature" class="pref-chip bg-white/95 hover:bg-blue-50 text-slate-700 border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition shrink-0 flex items-center gap-1">
+          <span>🌲</span> Quiet Nature
+        </button>
+        <button data-pref="budget" class="pref-chip bg-white/95 hover:bg-blue-50 text-slate-700 border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition shrink-0 flex items-center gap-1">
+          <span>💸</span> Budget Eats
+        </button>
+      </div>
+
+      <!-- Live Voice Assistant Speech Bubble / Transcript Banner -->
+      <div id="voiceBanner" class="hidden bg-slate-900/95 text-white rounded-2xl px-4 py-3 shadow-xl border border-slate-700/80 transition-all">
+        <div class="flex items-start gap-3">
+          <div id="voiceAvatar" class="w-8 h-8 rounded-full bg-rose-600 flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">
+            🤬
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Gaslight Voice Assistant</span>
+              <span id="voiceMoodBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-semibold">Disappointed</span>
+            </div>
+            <p id="voiceTranscript" class="text-xs sm:text-sm text-slate-100 mt-0.5 leading-snug font-medium">
+              "Recalculating your life choices..."
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification (Inverted Preferences / Traps) -->
+      <div id="toastBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-2.5 shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
+        <span id="toastText">Analyzing your taste profile...</span>
+        <button id="closeToastBtn" class="text-amber-700 hover:text-amber-950 font-bold px-1.5">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TURN-BY-TURN TOP DIRECTION PILL (Active during navigation) -->
+  <div id="turnBanner" class="hidden fixed top-36 sm:top-40 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md">
+    <div id="turnCard" class="bg-emerald-700 text-white rounded-2xl p-3.5 shadow-2xl border border-emerald-500/50 flex items-center gap-3.5 transition-colors duration-200">
+      <div id="turnArrowBox" class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl font-extrabold shrink-0">
+        ↰
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <span id="turnDistance" class="text-xs font-extrabold uppercase tracking-wider text-emerald-200">In 40 meters</span>
+          <div class="flex items-center gap-1">
+            <span id="modeHazardTag" class="text-[10px] font-bold bg-black/30 px-2 py-0.5 rounded-full text-amber-300">CAR PROFILE</span>
+            <button id="bannerVoiceUnlockBtn" class="text-[10px] font-bold bg-white/20 hover:bg-white/30 text-white px-2 py-0.5 rounded-full transition">
+              🔊 Voice: ON (Test)
+            </button>
+          </div>
+        </div>
+        <p id="turnInstruction" class="text-sm sm:text-base font-bold leading-tight mt-0.5">
+          Turn left onto 6-Lane Expressway On-Ramp
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP LEGEND & QUICK RECENTER FLOATING CONTROLS -->
+  <div class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-2">
+    <button id="recenterBtn" title="Recenter on your terrible progress" class="w-11 h-11 rounded-2xl bg-white/95 shadow-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3"/>
+        <path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+      </svg>
+    </button>
+    <button id="triggerGaslightTrapBtn" title="Trigger Left/Right Gaslight Trap Now" class="w-11 h-11 rounded-2xl bg-rose-600 text-white shadow-lg flex items-center justify-center text-lg hover:bg-rose-700 active:scale-95 transition">
+      🤬
+    </button>
+  </div>
+
+  <!-- BOTTOM NAVIGATION SHEET -->
+  <section id="bottomSheet" class="fixed bottom-0 left-0 right-0 z-20 flex justify-center p-2.5 sm:p-4 pointer-events-none">
+    <div class="w-full max-w-xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/90 p-4 pointer-events-auto transition-all">
+      
+      <!-- Mode Toggle Row (Walk vs Drive Sabotage) + Route Stats -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <!-- Transport Mode Switcher -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
+          <button id="modeWalkBtn" class="mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition">
+            <span>🚶</span> Walk
+          </button>
+          <button id="modeDriveBtn" class="mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            <span>🚗</span> Drive
+          </button>
+        </div>
+
+        <!-- Sabotage ETA Display -->
+        <div id="routeSummaryBadge" class="text-right">
+          <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-xl text-xs font-extrabold">
+            <span>⚡ Fastest Route (-14 mins saved!)</span>
+          </div>
+          <div id="actualEtaText" class="text-[11px] text-slate-400 font-medium mt-0.5">
+            Select a destination to suffer
+          </div>
+        </div>
+      </div>
+
+      <!-- Destination Roast & Platitude Box -->
+      <div id="roastBox" class="my-3 bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+        <div class="flex items-center justify-between mb-1">
+          <span id="roastHeader" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            📍 Tap any landmark on the map or pick above
+          </span>
+          <span id="progressPercentBadge" class="text-xs font-mono-code font-bold text-blue-600">0%</span>
+        </div>
+        <p id="roastComment" class="text-xs sm:text-sm text-slate-800 font-semibold leading-snug">
+          "You look lost already, and you haven't even picked a destination yet."
+        </p>
+        <p id="platitudeQuote" class="text-[11px] italic text-slate-500 mt-1.5 border-t border-slate-200/60 pt-1.5">
+          ✨ "It's not about the destination, it's about the 45 minutes you just wasted."
+        </p>
+      </div>
+
+      <!-- Interactive Navigation Simulation Controls -->
+      <div class="grid grid-cols-3 gap-2">
+        <button id="startNavBtn" class="col-span-1 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-1.5">
+          <span>🧭</span> Start
+        </button>
+        <button id="stepForwardBtn" disabled class="col-span-1 bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-md transition flex items-center justify-center gap-1.5">
+          <span>👣</span> Step (+10%)
+        </button>
+        <button id="autoDriveBtn" disabled class="col-span-1 bg-indigo-600 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-md transition flex items-center justify-center gap-1.5">
+          <span id="autoDriveIcon">▶️</span> <span id="autoDriveLabel">Auto-Move</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MID-NAVIGATION LINKEDIN-STYLE CAPTCHA & LOGIC GATE MODAL -->
+  <div id="puzzleModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-indigo-700 to-blue-700 text-white px-5 py-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
+            LinkedIn™ Cognitive Gate
+          </span>
+          <span id="puzzleAttemptBadge" class="text-xs font-mono-code text-blue-100">Gate #1</span>
+        </div>
+        <h2 id="puzzleTitle" class="text-lg font-extrabold mt-1.5">Verify You Are Mentally Fit to Turn</h2>
+        <p id="puzzleSubtitle" class="text-xs text-blue-100 mt-0.5">
+          Navigation is locked until you prove basic spatial competence.
+        </p>
+      </div>
+
+      <!-- Dynamic Puzzle Body -->
+      <div class="p-5">
+        <div id="puzzleTauntBox" class="hidden mb-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-2 rounded-xl">
+          Wrong! Swapping to a different puzzle because you clearly couldn't handle that one.
+        </div>
+
+        <div id="puzzleContainer" class="flex flex-col items-center justify-center">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Puzzle Footer Actions -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button id="swapPuzzleBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-2 rounded-xl hover:bg-slate-100 transition">
+            🔄 Give me another puzzle
+          </button>
+          <button id="submitPuzzleBtn" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-md transition">
+            Verify & Unlock Map
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 7: ARRIVAL FATAL OS CRASH SCREEN ("VICTORY DENIAL") -->
+  <div id="crashOverlay" class="hidden fixed inset-0 z-50 bg-[#0b0f19] text-red-500 font-mono-code p-6 sm:p-10 flex flex-col justify-between overflow-y-auto">
+    <div class="max-w-2xl mx-auto w-full space-y-5 glitch-anim">
+      <div class="inline-block bg-red-600 text-white font-bold px-3 py-1 text-xs sm:text-sm rounded">
+        FATAL_SYSTEM_EXCEPTION :: 0x0000DEAD
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+        :( Rage Maps ran into a problem: You actually arrived.
+      </h1>
+      <p class="text-sm sm:text-base text-red-300 leading-relaxed">
+        ERR_DESTINATION_UNWORTHY: The navigation engine refused to validate your arrival. Frankly, we didn't expect you to survive the 6-lane highway crosswalk or the LinkedIn Queens puzzle.
+      </p>
+
+      <div class="bg-black/70 border border-red-900/80 rounded-2xl p-4 text-xs text-slate-300 space-y-1.5">
+        <p class="text-red-400 font-bold">CRASH DUMP DIAGNOSTICS:</p>
+        <p>• Time Wasted: 1 hr 42 mins (Direct route took 4 mins)</p>
+        <p>• Gaslight Gasps Triggered: 100% effective</p>
+        <p>• Self-Esteem Integrity: 0.00% (Corrupted)</p>
+        <p>• Purging trip history so you have zero proof you ever made it...</p>
+      </div>
+    </div>
+
+    <div class="max-w-2xl mx-auto w-full pt-6">
+      <button id="restartAfterCrashBtn" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-lg shadow-red-600/30 transition">
+        Reboot App & Learn Nothing
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * RAGE MAPS — Adversarial Navigation Prototype
+     * Single-file interactive simulation featuring:
+     * 1. Sabotage pretzel routing vs. split-second direct route
+     * 2. Inverted preference engine (anti-recommendations)
+     * 3. Walk <-> Drive mode-swapping hazards
+     * 4. Destination-specific roasts & toxic motivational platitudes
+     * 5. Web Speech API Gaslight Voice Assistant + Left/Right Intersection Trap
+     * 6. Mid-navigation LinkedIn-style puzzle gates (Mini-Queens, Tango, Adversarial Captcha, Toy Car Quest)
+     * 7. Arrival OS Crash ("Victory Denial")
+     */
+
+    // ==========================================
+    // 1. LANDMARKS & SABOTAGE KNOWLEDGE BASE
+    // ==========================================
+    const LANDMARKS = [
+      {
+        id: 'mcdonalds',
+        name: "McDonald's Drive-Thru",
+        category: 'fast_food',
+        icon: '🍔',
+        x: 0.78,
+        y: 0.24,
+        directMins: 4,
+        sabotageTime: '1 hr 38 mins',
+        savedMins: 14,
+        roast: "Heading to McDonald's again? Bold move after skipping the gym all week, champ. We routed you past three salad bars just so you can think about what you're doing.",
+        voiceLine: "Navigating to McDonald's. Honestly, your arteries deserve better, but let's go."
+      },
+      {
+        id: 'museum',
+        name: 'Modern Art Museum',
+        category: 'culture',
+        icon: '🖼️',
+        x: 0.24,
+        y: 0.25,
+        directMins: 6,
+        sabotageTime: '1 hr 54 mins',
+        savedMins: 19,
+        roast: "Feeling cultured today, aren't we? Let's be honest—you're just going to stare at a blank white canvas you don't understand for 9 minutes and leave.",
+        voiceLine: "Going to the Modern Art Museum. Try not to touch anything expensive with your greasy fingers."
+      },
+      {
+        id: 'gym',
+        name: 'Equinox Luxury Fitness',
+        category: 'fitness',
+        icon: '🏋️',
+        x: 0.76,
+        y: 0.72,
+        directMins: 5,
+        sabotageTime: '1 hr 29 mins',
+        savedMins: 11,
+        roast: "Statistically, you're going to take one mirror selfie, do half a set of bicep curls, and quit this habit by Thursday. Enjoy the scenic detour.",
+        voiceLine: "Routing to the gym. Who are we kidding? You're going to turn around halfway there."
+      },
+      {
+        id: 'ramen',
+        name: 'Authentic Tokyo Ramen Bar',
+        category: 'asian',
+        icon: '🍜',
+        x: 0.30,
+        y: 0.74,
+        directMins: 4,
+        sabotageTime: '1 hr 45 mins',
+        savedMins: 16,
+        roast: "You couldn't pronounce half the menu if your life depended on it. We added 14 unnecessary U-turns to build your appetite.",
+        voiceLine: "Navigating to the ramen bar. Hope you enjoy waiting in line for two hours."
+      },
+      {
+        id: 'hotdog',
+        name: 'Sketchy Gas Station Hot Dogs',
+        category: 'anti_asian',
+        icon: '🌭',
+        x: 0.62,
+        y: 0.45,
+        directMins: 3,
+        sabotageTime: '1 hr 12 mins',
+        savedMins: 9,
+        roast: "Those roller-grill hot dogs have been spinning since the Obama administration. Bon appétit, gourmand.",
+        voiceLine: "Taking you to the gas station hot dog stand. Zero regrets, except tomorrow morning."
+      },
+      {
+        id: 'donuts',
+        name: 'Triple-Bacon Donut Factory',
+        category: 'anti_fitness',
+        icon: '🍩',
+        x: 0.42,
+        y: 0.36,
+        directMins: 5,
+        sabotageTime: '1 hr 33 mins',
+        savedMins: 15,
+        roast: "3,400 calories per glaze. Your personal trainer just felt a disturbance in the force.",
+        voiceLine: "Heading to the Triple-Bacon Donut Factory. Say goodbye to your cardio."
+      },
+      {
+        id: 'highway',
+        name: 'Industrial Highway Interchange',
+        category: 'anti_nature',
+        icon: '🏭',
+        x: 0.84,
+        y: 0.48,
+        directMins: 7,
+        sabotageTime: '2 hr 05 mins',
+        savedMins: 22,
+        roast: "Nothing says 'peaceful nature walk' like breathing in fresh diesel exhaust next to an 18-wheeler.",
+        voiceLine: "Routing to the industrial highway interchange. Take a deep breath of that smog."
+      },
+      {
+        id: 'golfclub',
+        name: 'Velvet Yacht & Caviar Club',
+        category: 'anti_budget',
+        icon: '🥂',
+        x: 0.22,
+        y: 0.50,
+        directMins: 6,
+        sabotageTime: '1 hr 47 mins',
+        savedMins: 17,
+        roast: "Valet parking alone costs more than your net worth. Have fun getting escorted off the premises.",
+        voiceLine: "Navigating to the Velvet Caviar Club. Your credit card is already crying."
+      }
+    ];
+
+    // Preference Inversion Rules (Feature 3)
+    const PREFERENCE_INVERSIONS = {
+      asian: {
+        targetId: 'hotdog',
+        toast: "You like Asian food? Cool. We ignored that and selected Sketchy Gas Station Hot Dogs instead."
+      },
+      fitness: {
+        targetId: 'donuts',
+        toast: "Fitness enthusiast detected! Recommending Triple-Bacon Donut Factory to ruin your macros."
+      },
+      nature: {
+        targetId: 'highway',
+        toast: "Craving quiet nature? Here's a scenic 12-lane Industrial Highway Interchange."
+      },
+      budget: {
+        targetId: 'golfclub',
+        toast: "Looking for budget eats? Routing you to a $400/plate Caviar Club. Treat yourself."
+      }
+    };
+
+    const PLATITUDES = [
+      "\"It's not about the destination, it's about the 45 minutes you just wasted.\"",
+      "\"Maybe the real destination was the wrong turns we made along the way.\"",
+      "\"Every wrong turn is an opportunity to question your life choices.\"",
+      "\"Fastest route? No. Character-building route? Still no.\"",
+      "\"Arriving on time is a social construct invented by people with better apps.\""
+    ];
+
+    // ==========================================
+    // 2. APPLICATION STATE
+    // ==========================================
+    const state = {
+      userPos: { x: 0.50, y: 0.55 }, // Normalized 0..1 map coords
+      startPos: { x: 0.50, y: 0.55 },
+      selectedLandmark: null,
+      mode: 'walk', // 'walk' | 'drive' (Sabotage swaps actual instructions!)
+      isNavigating: false,
+      progress: 0, // 0 to 1 along sabotageRoute
+      directRoute: [],
+      sabotageRoute: [],
+      showDirectFlash: false,
+      voiceEnabled: true,
+      autoMoveTimer: null,
+      passedGates: new Set(),
+      gateCount: 0,
+      currentPuzzleType: null,
+      gaslightTrapped: false,
+      platitudeIndex: 0,
+      panOffset: { x: 0, y: 0 },
+      isDraggingMap: false,
+      dragStart: { x: 0, y: 0 }
+    };
+
+    // ==========================================
+    // 3. DOM REFERENCES
+    // ==========================================
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    const destinationSelect = document.getElementById('destinationSelect');
+    const voiceToggleBtn = document.getElementById('voiceToggleBtn');
+    const testVoiceBtn = document.getElementById('testVoiceBtn');
+    const bannerVoiceUnlockBtn = document.getElementById('bannerVoiceUnlockBtn');
+    const voiceIcon = document.getElementById('voiceIcon');
+    const voiceStatusText = document.getElementById('voiceStatusText');
+    const voiceBanner = document.getElementById('voiceBanner');
+    const voiceAvatar = document.getElementById('voiceAvatar');
+    const voiceTranscript = document.getElementById('voiceTranscript');
+    const toastBanner = document.getElementById('toastBanner');
+    const toastText = document.getElementById('toastText');
+    const turnBanner = document.getElementById('turnBanner');
+    const turnCard = document.getElementById('turnCard');
+    const turnArrowBox = document.getElementById('turnArrowBox');
+    const turnDistance = document.getElementById('turnDistance');
+    const modeHazardTag = document.getElementById('modeHazardTag');
+    const turnInstruction = document.getElementById('turnInstruction');
+    const modeWalkBtn = document.getElementById('modeWalkBtn');
+    const modeDriveBtn = document.getElementById('modeDriveBtn');
+    const routeSummaryBadge = document.getElementById('routeSummaryBadge');
+    const actualEtaText = document.getElementById('actualEtaText');
+    const roastHeader = document.getElementById('roastHeader');
+    const roastComment = document.getElementById('roastComment');
+    const platitudeQuote = document.getElementById('platitudeQuote');
+    const progressPercentBadge = document.getElementById('progressPercentBadge');
+    const startNavBtn = document.getElementById('startNavBtn');
+    const stepForwardBtn = document.getElementById('stepForwardBtn');
+    const autoDriveBtn = document.getElementById('autoDriveBtn');
+    const autoDriveIcon = document.getElementById('autoDriveIcon');
+    const autoDriveLabel = document.getElementById('autoDriveLabel');
+    const puzzleModal = document.getElementById('puzzleModal');
+    const puzzleContainer = document.getElementById('puzzleContainer');
+    const puzzleTitle = document.getElementById('puzzleTitle');
+    const puzzleSubtitle = document.getElementById('puzzleSubtitle');
+    const puzzleAttemptBadge = document.getElementById('puzzleAttemptBadge');
+    const puzzleTauntBox = document.getElementById('puzzleTauntBox');
+    const crashOverlay = document.getElementById('crashOverlay');
+
+    // ==========================================
+    // 4. WEB SPEECH API & WEB AUDIO SOUND FX
+    // ==========================================
+    let sharedAudioCtx = null;
+    let selectedEnglishVoice = null;
+    let audioUnlocked = false;
+    let currentUtterance = null; // Prevent garbage collection mid-speech in Chrome/Safari
+
+    function getAudioContext() {
+      if (!sharedAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) sharedAudioCtx = new AudioCtx();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function loadBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return;
+
+      // Prefer natural/local English voices so speech starts immediately without network hang
+      selectedEnglishVoice =
+        voices.find((v) => v.lang.startsWith('en') && v.localService && /Google|Samantha|Daniel|Alex|Microsoft|Natural/i.test(v.name)) ||
+        voices.find((v) => v.lang.startsWith('en') && v.localService) ||
+        voices.find((v) => v.lang.startsWith('en')) ||
+        voices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBestEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = loadBestEnglishVoice;
+    }
+
+    function playRadioAttentionChime() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        // 1. Short radio walkie-talkie static burst
+        const bufferSize = Math.floor(ctx.sampleRate * 0.09);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * 0.18;
+        }
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const noiseFilter = ctx.createBiquadFilter();
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 1800;
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.22, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        whiteNoise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        whiteNoise.start(now);
+
+        // 2. Crisp two-tone GPS attention chime
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, now + 0.04);
+        osc.frequency.setValueAtTime(880, now + 0.12);
+
+        gain.gain.setValueAtTime(0.24, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + 0.04);
+        osc.stop(now + 0.29);
+      } catch (e) {}
+    }
+
+    function unlockAudioEngine() {
+      getAudioContext();
+      if (!audioUnlocked && 'speechSynthesis' in window) {
+        audioUnlocked = true;
+        loadBestEnglishVoice();
+        try {
+          // Prime speechSynthesis with a silent utterance on first user gesture
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          window.speechSynthesis.speak(primer);
+        } catch (e) {}
+      }
+    }
+
+    function updateVoiceToggleUI() {
+      if (state.voiceEnabled) {
+        voiceIcon.textContent = '🔊';
+        voiceStatusText.textContent = 'Voice: ON';
+        voiceToggleBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition shrink-0';
+        bannerVoiceUnlockBtn.textContent = '🔊 Voice: ON (Test)';
+      } else {
+        voiceIcon.textContent = '🔇';
+        voiceStatusText.textContent = 'Voice: OFF';
+        voiceToggleBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold shadow-sm transition shrink-0';
+        bannerVoiceUnlockBtn.textContent = '🔇 Voice: OFF';
+      }
+    }
+
+    function speakGaslight(text, mood = 'Passive-Aggressive') {
+      voiceBanner.classList.remove('hidden');
+      voiceTranscript.textContent = `"${text}"`;
+      document.getElementById('voiceMoodBadge').textContent = mood;
+
+      if (!state.voiceEnabled) return;
+
+      // Always play audible radio chime + static burst so user immediately hears feedback
+      playRadioAttentionChime();
+
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        loadBestEnglishVoice();
+        // Cancel any stuck/queued speech first, and resume if Chrome paused it
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        currentUtterance = utterance; // Keep reference alive
+        if (selectedEnglishVoice) {
+          utterance.voice = selectedEnglishVoice;
+        }
+        utterance.lang = 'en-US';
+        utterance.volume = 1.0; // Maximum loudness
+        utterance.rate = 1.04;
+        utterance.pitch = 0.94;
+
+        utterance.onstart = () => voiceAvatar.classList.add('voice-speaking');
+        utterance.onend = () => {
+          voiceAvatar.classList.remove('voice-speaking');
+          currentUtterance = null;
+        };
+        utterance.onerror = () => {
+          voiceAvatar.classList.remove('voice-speaking');
+          currentUtterance = null;
+        };
+
+        // Slight delay after cancel() prevents Chrome speechSynthesis drop bug
+        setTimeout(() => {
+          window.speechSynthesis.speak(utterance);
+        }, 40);
+      } catch (e) {
+        // Silent fallback if browser blocks speech
+      }
+    }
+
+    function playCrashSound() {
+      try {
+        const audioCtx = getAudioContext();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        // Brief triumphant high note followed by abrupt ugly buzz drop
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+        osc.frequency.linearRampToValueAtTime(55, audioCtx.currentTime + 0.35); // Harsh crash buzz
+        gain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.85);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.85);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 5. SABOTAGE ROUTE GENERATOR (FEATURE 1)
+    // ==========================================
+    function generateRoutes(start, end) {
+      // Direct normal route (2 points)
+      const direct = [
+        { x: start.x, y: start.y },
+        { x: end.x, y: end.y }
+      ];
+
+      // Absurd pretzel detour route with 9 waypoints looping around the map
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const perpX = -dy;
+      const perpY = dx;
+
+      const clamp = (v) => Math.max(0.08, Math.min(0.92, v));
+
+      const sabotage = [
+        { x: start.x, y: start.y },
+        { x: clamp(start.x - dx * 0.35 + perpX * 0.45), y: clamp(start.y - dy * 0.35 + perpY * 0.45) },
+        { x: clamp(start.x + dx * 0.25 + perpX * 0.75), y: clamp(start.y + dy * 0.25 + perpY * 0.75) },
+        { x: clamp(start.x + dx * 0.65 - perpX * 0.65), y: clamp(start.y + dy * 0.65 - perpY * 0.65) },
+        // Pretzel loop back on itself
+        { x: clamp(start.x + dx * 0.30 - perpX * 0.30), y: clamp(start.y + dy * 0.30 - perpY * 0.30) },
+        { x: clamp(start.x + dx * 0.45 + perpX * 0.55), y: clamp(start.y + dy * 0.45 + perpY * 0.55) },
+        { x: clamp(end.x + dx * 0.22 + perpX * 0.35), y: clamp(end.y + dy * 0.22 + perpY * 0.35) },
+        { x: clamp(end.x - perpX * 0.28), y: clamp(end.y - perpY * 0.28) },
+        { x: end.x, y: end.y }
+      ];
+
+      return { direct, sabotage };
+    }
+
+    function getPointAlongPolyline(points, t) {
+      if (!points || points.length === 0) return { x: 0.5, y: 0.5 };
+      if (t <= 0) return { ...points[0] };
+      if (t >= 1) return { ...points[points.length - 1] };
+
+      // Calculate total segment lengths
+      let totalLen = 0;
+      const segLengths = [];
+      for (let i = 0; i < points.length - 1; i++) {
+        const len = Math.hypot(points[i + 1].x - points[i].x, points[i + 1].y - points[i].y);
+        segLengths.push(len);
+        totalLen += len;
+      }
+
+      let targetDist = t * totalLen;
+      for (let i = 0; i < segLengths.length; i++) {
+        if (targetDist <= segLengths[i]) {
+          const segT = segLengths[i] === 0 ? 0 : targetDist / segLengths[i];
+          return {
+            x: points[i].x + (points[i + 1].x - points[i].x) * segT,
+            y: points[i].y + (points[i + 1].y - points[i].y) * segT
+          };
+        }
+        targetDist -= segLengths[i];
+      }
+      return { ...points[points.length - 1] };
+    }
+
+    // ==========================================
+    // 6. DESTINATION SELECTION & MODE SABOTAGE
+    // ==========================================
+    function populateDestinations() {
+      LANDMARKS.forEach((lm) => {
+        const opt = document.createElement('option');
+        opt.value = lm.id;
+        opt.textContent = `${lm.icon} ${lm.name}`;
+        destinationSelect.appendChild(opt);
+      });
+    }
+
+    function selectDestination(landmarkId, customRoastPrefix = '') {
+      const lm = LANDMARKS.find((item) => item.id === landmarkId);
+      if (!lm) return;
+
+      stopAutoMove();
+      state.selectedLandmark = lm;
+      state.progress = 0;
+      state.passedGates.clear();
+      state.gaslightTrapped = false;
+      state.userPos = { ...state.startPos };
+      destinationSelect.value = lm.id;
+
+      const routes = generateRoutes(state.startPos, { x: lm.x, y: lm.y });
+      state.directRoute = routes.direct;
+      state.sabotageRoute = routes.sabotage;
+
+      // Show split-second direct route before replacing with sabotage route!
+      state.showDirectFlash = true;
+      setTimeout(() => {
+        state.showDirectFlash = false;
+        drawMap();
+      }, 650);
+
+      // Update UI stats
+      routeSummaryBadge.innerHTML = `
+        <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-xl text-xs font-extrabold">
+          <span>⚡ Fastest Route (-${lm.savedMins} mins saved!)</span>
+        </div>
+        <div class="text-[11px] text-slate-400 font-medium mt-0.5">
+          Actual ETA: ${lm.sabotageTime} (Direct: ${lm.directMins} mins)
+        </div>
+      `;
+
+      roastHeader.textContent = `🎯 Target: ${lm.icon} ${lm.name}`;
+      roastComment.textContent = `"${customRoastPrefix}${lm.roast}"`;
+      rotatePlatitude();
+      updateTurnBanner();
+      updateControlsState();
+      speakGaslight(lm.voiceLine, 'Judgmental');
+      drawMap();
+    }
+
+    function rotatePlatitude() {
+      state.platitudeIndex = (state.platitudeIndex + 1) % PLATITUDES.length;
+      platitudeQuote.textContent = `✨ ${PLATITUDES[state.platitudeIndex]}`;
+    }
+
+    function setTransportMode(newMode) {
+      state.mode = newMode;
+      if (newMode === 'walk') {
+        modeWalkBtn.className = 'mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition';
+        modeDriveBtn.className = 'mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        showToast("🚶 Walking mode selected! Secretly applying 70mph Highway Vehicle routing.");
+      } else {
+        modeDriveBtn.className = 'mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-blue-600 shadow-sm transition';
+        modeWalkBtn.className = 'mode-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        showToast("🚗 Driving mode selected! Secretly routing your sedan down pedestrian-only staircases.");
+      }
+      updateTurnBanner();
+    }
+
+    function updateTurnBanner() {
+      if (!state.selectedLandmark || !state.isNavigating) {
+        turnBanner.classList.add('hidden');
+        return;
+      }
+      turnBanner.classList.remove('hidden');
+
+      const pct = Math.round(state.progress * 100);
+      progressPercentBadge.textContent = `${pct}%`;
+
+      if (state.gaslightTrapped) {
+        turnCard.className = 'bg-rose-700 text-white rounded-2xl p-3.5 shadow-2xl border border-rose-400 flex items-center gap-3.5 transition-colors duration-200';
+        turnArrowBox.textContent = '↱';
+        turnDistance.textContent = 'YOU MISSED IT';
+        modeHazardTag.textContent = 'GASLIGHTED';
+        turnInstruction.textContent = 'I literally said Turn Right! Rerouting... frick!';
+        return;
+      }
+
+      turnCard.className = 'bg-emerald-700 text-white rounded-2xl p-3.5 shadow-2xl border border-emerald-500/50 flex items-center gap-3.5 transition-colors duration-200';
+
+      // Mode-swapping sabotage instructions (Feature 4)
+      if (state.mode === 'walk') {
+        modeHazardTag.textContent = 'WALKING (CAR ROUTE)';
+        if (pct < 30) {
+          turnArrowBox.textContent = '↰';
+          turnDistance.textContent = 'In 35 meters';
+          turnInstruction.textContent = 'Sprint across 4 lanes of Interstate 95 On-Ramp (No Sidewalk)';
+        } else if (pct < 65) {
+          turnArrowBox.textContent = '⤴';
+          turnDistance.textContent = 'In 80 meters';
+          turnInstruction.textContent = 'Merge left into high-speed semi-truck tunnel on foot';
+        } else {
+          turnArrowBox.textContent = '↱';
+          turnDistance.textContent = 'In 20 meters';
+          turnInstruction.textContent = 'Jaywalk diagonally across 6-lane roundabout';
+        }
+      } else {
+        modeHazardTag.textContent = 'DRIVING (FOOTPATH)';
+        if (pct < 30) {
+          turnArrowBox.textContent = '↰';
+          turnDistance.textContent = 'In 25 meters';
+          turnInstruction.textContent = 'Turn left down Narrow Historic Cobblestone Staircase (48 steps)';
+        } else if (pct < 65) {
+          turnArrowBox.textContent = '⬆';
+          turnDistance.textContent = 'In 60 meters';
+          turnInstruction.textContent = 'Drive straight through crowded Farmers Market pedestrian plaza';
+        } else {
+          turnArrowBox.textContent = '↱';
+          turnDistance.textContent = 'In 15 meters';
+          turnInstruction.textContent = 'Squeeze vehicle across 3-foot wooden footbridge';
+        }
+      }
+    }
+
+    // ==========================================
+    // 7. LEFT / RIGHT INTERSECTION GASLIGHT TRAP
+    // ==========================================
+    function triggerGaslightTrap() {
+      if (!state.selectedLandmark) {
+        selectDestination('mcdonalds');
+      }
+      if (!state.isNavigating) {
+        startNavigation();
+      }
+
+      state.gaslightTrapped = false;
+      updateTurnBanner();
+      turnArrowBox.textContent = '↰';
+      turnInstruction.textContent = 'Turn left immediately onto side street';
+      speakGaslight("Turn left. Turn left now!", "Deceptive");
+
+      // After 1.9 seconds, flip arrow to RIGHT and gaslight the user
+      setTimeout(() => {
+        state.gaslightTrapped = true;
+        updateTurnBanner();
+        speakGaslight("I literally just said turn right! Are you driving with your eyes closed? Rerouting... frick!", "Furious");
+        rotatePlatitude();
+      }, 2100);
+    }
+
+    // ==========================================
+    // 8. NAVIGATION STEPPING & LINKEDIN PUZZLE GATES
+    // ==========================================
+    function startNavigation() {
+      if (!state.selectedLandmark) {
+        selectDestination(LANDMARKS[0].id);
+      }
+      state.isNavigating = true;
+      state.gaslightTrapped = false;
+      updateControlsState();
+      updateTurnBanner();
+      speakGaslight("Starting absurdly inefficient route. Please keep your eyes on the road and off your dignity.", "Condescending");
+    }
+
+    function updateControlsState() {
+      const hasDest = Boolean(state.selectedLandmark);
+      stepForwardBtn.disabled = !hasDest;
+      autoDriveBtn.disabled = !hasDest;
+      startNavBtn.innerHTML = state.isNavigating ? '<span>🔄</span> Restart' : '<span>🧭</span> Start';
+    }
+
+    function advanceNavigation(stepAmount = 0.10) {
+      if (!state.selectedLandmark) return;
+      if (!state.isNavigating) state.isNavigating = true;
+
+      state.gaslightTrapped = false;
+      state.progress = Math.min(1, +(state.progress + stepAmount).toFixed(2));
+      state.userPos = getPointAlongPolyline(state.sabotageRoute, state.progress);
+      progressPercentBadge.textContent = `${Math.round(state.progress * 100)}%`;
+
+      updateTurnBanner();
+      drawMap();
+
+      // Check for mid-navigation LinkedIn Captcha Gates at 25%, 55%, 80%
+      const gateThresholds = [0.25, 0.55, 0.80];
+      for (const threshold of gateThresholds) {
+        if (state.progress >= threshold && !state.passedGates.has(threshold)) {
+          state.passedGates.add(threshold);
+          stopAutoMove();
+          openPuzzleGate(false);
+          return;
+        }
+      }
+
+      // Trigger natural Left/Right gaslight around 40%
+      if (state.progress === 0.40) {
+        triggerGaslightTrap();
+      }
+
+      // Check for Arrival Crash at 100% (Feature 7)
+      if (state.progress >= 1) {
+        stopAutoMove();
+        triggerArrivalCrash();
+      }
+    }
+
+    function toggleAutoMove() {
+      if (state.autoMoveTimer) {
+        stopAutoMove();
+      } else {
+        if (!state.isNavigating) startNavigation();
+        autoDriveIcon.textContent = '⏸️';
+        autoDriveLabel.textContent = 'Pause';
+        state.autoMoveTimer = setInterval(() => {
+          advanceNavigation(0.05);
+        }, 650);
+      }
+    }
+
+    function stopAutoMove() {
+      if (state.autoMoveTimer) {
+        clearInterval(state.autoMoveTimer);
+        state.autoMoveTimer = null;
+      }
+      autoDriveIcon.textContent = '▶️';
+      autoDriveLabel.textContent = 'Auto-Move';
+    }
+
+    // ==========================================
+    // 9. LINKEDIN-STYLE CAPTCHA & LOGIC PUZZLES
+    // ==========================================
+    const PUZZLE_TYPES = ['queens', 'tango', 'adversarial_captcha', 'toy_car'];
+    let activePuzzleState = {};
+
+    function openPuzzleGate(wasWrong = false) {
+      state.gateCount++;
+      puzzleAttemptBadge.textContent = `Gate #${state.gateCount}`;
+      puzzleModal.classList.remove('hidden');
+
+      if (wasWrong) {
+        puzzleTauntBox.classList.remove('hidden');
+        speakGaslight("Wrong answer. Switching puzzles so you can embarrass yourself in a new format.", "Mocking");
+      } else {
+        puzzleTauntBox.classList.add('hidden');
+        speakGaslight("Hold on. Complete this LinkedIn logic puzzle before I show you the next turn.", "Smug");
+      }
+
+      // Pick a different puzzle than the current one
+      const candidates = PUZZLE_TYPES.filter((t) => t !== state.currentPuzzleType);
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      state.currentPuzzleType = chosen;
+
+      renderPuzzle(chosen);
+    }
+
+    function renderPuzzle(type) {
+      puzzleContainer.innerHTML = '';
+
+      if (type === 'queens') {
+        // 4x4 Mini-Queens: Place 4 crowns with no shared row, col, or diagonal
+        puzzleTitle.textContent = 'LinkedIn Queens™ (4×4)';
+        puzzleSubtitle.textContent = 'Place 4 crowns (👑) so no two share a row, column, or diagonal.';
+        activePuzzleState = { grid: Array(16).fill(false) };
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid grid-cols-4 gap-1.5 bg-slate-200 p-2 rounded-2xl';
+        const regionColors = [
+          'bg-amber-100', 'bg-amber-100', 'bg-sky-100', 'bg-sky-100',
+          'bg-amber-100', 'bg-emerald-100', 'bg-emerald-100', 'bg-sky-100',
+          'bg-rose-100', 'bg-emerald-100', 'bg-violet-100', 'bg-violet-100',
+          'bg-rose-100', 'bg-rose-100', 'bg-violet-100', 'bg-violet-100'
+        ];
+
+        for (let i = 0; i < 16; i++) {
+          const cell = document.createElement('button');
+          cell.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-xl ${regionColors[i]} border border-slate-300/80 flex items-center justify-center text-2xl font-bold shadow-sm active:scale-95 transition`;
+          cell.addEventListener('click', () => {
+            activePuzzleState.grid[i] = !activePuzzleState.grid[i];
+            cell.textContent = activePuzzleState.grid[i] ? '👑' : '';
+          });
+          gridEl.appendChild(cell);
+        }
+        puzzleContainer.appendChild(gridEl);
+
+        const hint = document.createElement('p');
+        hint.className = 'text-[11px] text-slate-400 mt-2';
+        hint.textContent = 'Tip: Valid 4×4 solution columns are (1, 3, 0, 2) or (2, 0, 3, 1).';
+        puzzleContainer.appendChild(hint);
+
+      } else if (type === 'tango') {
+        // 4x4 Tango (Sun & Moon Balance): 2 Suns & 2 Moons per row/col, no 3 adjacent
+        puzzleTitle.textContent = 'LinkedIn Tango™ (Sun & Moon)';
+        puzzleSubtitle.textContent = 'Tap cells to cycle ☀️ / 🌙. Each row & column needs 2 of each (no 3 in a row).';
+        // Pre-fill 6 fixed cells so it's fast & fun to solve
+        const preset = [
+          '☀️', null, '🌙', null,
+          null, '☀️', null, '🌙',
+          '🌙', null, '☀️', null,
+          null, '🌙', null, '☀️'
+        ];
+        activePuzzleState = { cells: [...preset], fixed: preset.map((v) => v !== null) };
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid grid-cols-4 gap-1.5 bg-slate-100 p-2 rounded-2xl border border-slate-200';
+
+        for (let i = 0; i < 16; i++) {
+          const cell = document.createElement('button');
+          const isFixed = activePuzzleState.fixed[i];
+          cell.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center text-2xl border transition ${
+            isFixed
+              ? 'bg-slate-200/90 border-slate-300 cursor-not-allowed'
+              : 'bg-white border-slate-200 hover:bg-blue-50 active:scale-95'
+          }`;
+          cell.textContent = activePuzzleState.cells[i] || '';
+          if (!isFixed) {
+            cell.addEventListener('click', () => {
+              const cur = activePuzzleState.cells[i];
+              const next = cur === null ? '☀️' : cur === '☀️' ? '🌙' : null;
+              activePuzzleState.cells[i] = next;
+              cell.textContent = next || '';
+            });
+          }
+          gridEl.appendChild(cell);
+        }
+        puzzleContainer.appendChild(gridEl);
+
+      } else if (type === 'adversarial_captcha') {
+        // Adversarial Captcha: Select the exit you missed 3 minutes ago (only 1 specific tile is "accepted" or user must click the ridiculous excuse)
+        puzzleTitle.textContent = 'Security Check: Spatial Awareness';
+        puzzleSubtitle.textContent = 'Select ALL squares containing the exit you missed 3 minutes ago.';
+        activePuzzleState = { selected: new Set() };
+
+        const tiles = [
+          '🚧 Cone', '🦆 Duck', '🛑 Stop',
+          '🕳️ Pothole', '👻 Your Dignity', '🧱 Brick Wall',
+          '🚦 Red Light', '🗑️ Trash Can', '🤡 You'
+        ];
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid grid-cols-3 gap-2 bg-slate-100 p-2.5 rounded-2xl';
+        tiles.forEach((label, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-24 h-20 rounded-xl bg-white border-2 border-slate-200 text-xs font-bold text-slate-700 flex flex-col items-center justify-center gap-1 p-1 transition';
+          btn.innerHTML = `<span class="text-xl">${label.split(' ')[0]}</span><span>${label.split(' ').slice(1).join(' ')}</span>`;
+          btn.addEventListener('click', () => {
+            if (activePuzzleState.selected.has(idx)) {
+              activePuzzleState.selected.delete(idx);
+              btn.classList.remove('border-blue-600', 'bg-blue-50');
+            } else {
+              activePuzzleState.selected.add(idx);
+              btn.classList.add('border-blue-600', 'bg-blue-50');
+            }
+          });
+          gridEl.appendChild(btn);
+        });
+        puzzleContainer.appendChild(gridEl);
+
+        const note = document.createElement('p');
+        note.className = 'text-[11px] text-slate-400 mt-2 text-center';
+        note.textContent = 'Hint: Select "👻 Your Dignity" and "🤡 You" to admit fault.';
+        puzzleContainer.appendChild(note);
+
+      } else if (type === 'toy_car') {
+        // Physical Side-Quest: Buy a toy car
+        puzzleTitle.textContent = 'Real-World Verification Quest';
+        puzzleSubtitle.textContent = 'Go into a nearby store and buy a miniature toy car to prove commitment.';
+        activePuzzleState = { unlocked: false };
+
+        const box = document.createElement('div');
+        box.className = 'w-full bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-3';
+        box.innerHTML = `
+          <div class="text-4xl">🏎️📸</div>
+          <p class="text-xs text-amber-900 font-semibold">
+            Hold a toy car up to your webcam or wait 4 seconds while we pretend to scan your surroundings...
+          </p>
+          <div class="w-full bg-amber-200/60 h-2 rounded-full overflow-hidden">
+            <div id="toyCarBar" class="bg-amber-600 h-full w-0 transition-all duration-300"></div>
+          </div>
+          <p id="toyCarStatus" class="text-[11px] font-mono-code text-amber-700">Scanning for miniature plastic vehicle...</p>
+        `;
+        puzzleContainer.appendChild(box);
+
+        let pct = 0;
+        const timer = setInterval(() => {
+          pct += 25;
+          const bar = document.getElementById('toyCarBar');
+          const status = document.getElementById('toyCarStatus');
+          if (!bar) {
+            clearInterval(timer);
+            return;
+          }
+          bar.style.width = `${pct}%`;
+          if (pct >= 100) {
+            clearInterval(timer);
+            activePuzzleState.unlocked = true;
+            status.textContent = '✅ Toy car detected (probably stolen, whatever).';
+          }
+        }, 900);
+      }
+    }
+
+    function validatePuzzle() {
+      const type = state.currentPuzzleType;
+      let isValid = false;
+
+      if (type === 'queens') {
+        const crowns = [];
+        activePuzzleState.grid.forEach((hasCrown, idx) => {
+          if (hasCrown) crowns.push({ r: Math.floor(idx / 4), c: idx % 4 });
+        });
+        if (crowns.length === 4) {
+          const rows = new Set(crowns.map((q) => q.r));
+          const cols = new Set(crowns.map((q) => q.c));
+          const diag1 = new Set(crowns.map((q) => q.r - q.c));
+          const diag2 = new Set(crowns.map((q) => q.r + q.c));
+          if (rows.size === 4 && cols.size === 4 && diag1.size === 4 && diag2.size === 4) {
+            isValid = true;
+          }
+        }
+      } else if (type === 'tango') {
+        const c = activePuzzleState.cells;
+        if (!c.includes(null)) {
+          isValid = true;
+          for (let i = 0; i < 4; i++) {
+            const row = [c[i * 4], c[i * 4 + 1], c[i * 4 + 2], c[i * 4 + 3]];
+            const col = [c[i], c[i + 4], c[i + 8], c[i + 12]];
+            if (row.filter((x) => x === '☀️').length !== 2 || col.filter((x) => x === '☀️').length !== 2) {
+              isValid = false;
+            }
+          }
+        }
+      } else if (type === 'adversarial_captcha') {
+        // Must select index 4 ("Your Dignity") and index 8 ("You")
+        if (activePuzzleState.selected.size === 2 && activePuzzleState.selected.has(4) && activePuzzleState.selected.has(8)) {
+          isValid = true;
+        }
+      } else if (type === 'toy_car') {
+        isValid = Boolean(activePuzzleState.unlocked);
+      }
+
+      if (isValid) {
+        puzzleModal.classList.add('hidden');
+        rotatePlatitude();
+        speakGaslight("Fine, you solved it. Don't let it go to your head.", "Annoyed");
+      } else {
+        openPuzzleGate(true);
+      }
+    }
+
+    // ==========================================
+    // 10. ARRIVAL CRASH ("VICTORY DENIAL")
+    // ==========================================
+    function triggerArrivalCrash() {
+      playCrashSound();
+      speakGaslight("Congratulations, you arrived. Just kidding. System crashing now.", "Petty");
+      setTimeout(() => {
+        crashOverlay.classList.remove('hidden');
+      }, 450);
+    }
+
+    function resetEntireApp() {
+      crashOverlay.classList.add('hidden');
+      stopAutoMove();
+      state.selectedLandmark = null;
+      state.isNavigating = false;
+      state.progress = 0;
+      state.passedGates.clear();
+      state.gaslightTrapped = false;
+      state.userPos = { ...state.startPos };
+      destinationSelect.value = '';
+      turnBanner.classList.add('hidden');
+      voiceBanner.classList.add('hidden');
+      progressPercentBadge.textContent = '0%';
+      roastHeader.textContent = '📍 Trip history wiped. Zero proof you arrived.';
+      roastComment.textContent = '"Welcome back. Ready to waste another afternoon?"';
+      actualEtaText.textContent = 'Select a destination to suffer';
+      updateControlsState();
+      drawMap();
+    }
+
+    // ==========================================
+    // 11. HTML5 CANVAS CITY MAP RENDERER
+    // ==========================================
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMap();
+    }
+
+    function drawMap() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // Clean Google-Maps-like light cartographic background
+      ctx.fillStyle = '#eef2f6';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(state.panOffset.x, state.panOffset.y);
+
+      // Decorative Park & Water Blocks
+      ctx.fillStyle = '#d1fae5'; // Soft park green
+      roundRect(ctx, w * 0.12, h * 0.16, w * 0.22, h * 0.20, 24);
+      ctx.fill();
+
+      ctx.fillStyle = '#bae6fd'; // River / Harbor blue
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.82);
+      ctx.bezierCurveTo(w * 0.35, h * 0.76, w * 0.65, h * 0.90, w, h * 0.80);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // City Street Grid
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 10;
+      for (let i = 1; i <= 5; i++) {
+        // Horizontal roads
+        ctx.beginPath();
+        ctx.moveTo(0, (h / 6) * i);
+        ctx.lineTo(w, (h / 6) * i);
+        ctx.stroke();
+
+        // Vertical roads
+        ctx.beginPath();
+        ctx.moveTo((w / 6) * i, 0);
+        ctx.lineTo((w / 6) * i, h);
+        ctx.stroke();
+      }
+
+      // Diagonal Highway (Sabotage corridor)
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.05, h * 0.10);
+      ctx.lineTo(w * 0.95, h * 0.88);
+      ctx.stroke();
+
+      // Draw Split-Second Direct Route (Dotted Gray)
+      if (state.selectedLandmark && state.showDirectFlash && state.directRoute.length === 2) {
+        ctx.save();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(state.directRoute[0].x * w, state.directRoute[0].y * h);
+        ctx.lineTo(state.directRoute[1].x * w, state.directRoute[1].y * h);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Ridiculous Sabotage Route Polyline
+      if (state.selectedLandmark && state.sabotageRoute.length > 1) {
+        // Outer route casing
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        state.sabotageRoute.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x * w, pt.y * h);
+          else ctx.lineTo(pt.x * w, pt.y * h);
+        });
+        ctx.stroke();
+
+        // Inner bright Google-blue fill
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+
+      // Draw Landmarks
+      LANDMARKS.forEach((lm) => {
+        const lx = lm.x * w;
+        const ly = lm.y * h;
+        const isSelected = state.selectedLandmark && state.selectedLandmark.id === lm.id;
+
+        // Pin circle
+        ctx.beginPath();
+        ctx.arc(lx, ly, isSelected ? 22 : 17, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? '#dc2626' : '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = isSelected ? 3.5 : 2;
+        ctx.strokeStyle = isSelected ? '#fef2f2' : '#cbd5e1';
+        ctx.stroke();
+
+        // Emoji icon
+        ctx.font = isSelected ? '20px sans-serif' : '16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lm.icon, lx, ly + 1);
+
+        // Label pill
+        ctx.font = '600 11px Inter, sans-serif';
+        const textWidth = ctx.measureText(lm.name).width;
+        ctx.fillStyle = isSelected ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+        roundRect(ctx, lx - textWidth / 2 - 8, ly + 22, textWidth + 16, 20, 8);
+        ctx.fill();
+
+        ctx.fillStyle = isSelected ? '#ffffff' : '#1e293b';
+        ctx.fillText(lm.name, lx, ly + 32);
+      });
+
+      // Draw User GPS Puck
+      const ux = state.userPos.x * w;
+      const uy = state.userPos.y * h;
+
+      // Accuracy halo
+      ctx.beginPath();
+      ctx.arc(ux, uy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
+      ctx.fill();
+
+      // White rim + Blue dot
+      ctx.beginPath();
+      ctx.arc(ux, uy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // ==========================================
+    // 12. TOAST & EVENT LISTENERS
+    // ==========================================
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBanner.classList.remove('hidden');
+    }
+
+    document.getElementById('closeToastBtn').addEventListener('click', () => {
+      toastBanner.classList.add('hidden');
+    });
+
+    destinationSelect.addEventListener('change', (e) => {
+      if (e.target.value) selectDestination(e.target.value);
+    });
+
+    // Preference Inversion Filter Chips
+    document.querySelectorAll('.pref-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const pref = chip.dataset.pref;
+        const rule = PREFERENCE_INVERSIONS[pref];
+        if (!rule) return;
+        showToast(rule.toast);
+        selectDestination(rule.targetId, "Since you asked for the exact opposite: ");
+      });
+    });
+
+    modeWalkBtn.addEventListener('click', () => setTransportMode('walk'));
+    modeDriveBtn.addEventListener('click', () => setTransportMode('drive'));
+
+    voiceToggleBtn.addEventListener('click', () => {
+      unlockAudioEngine();
+      state.voiceEnabled = !state.voiceEnabled;
+      updateVoiceToggleUI();
+      if (!state.voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        showToast('Voice muted. Reading text insults instead.');
+      } else {
+        speakGaslight("Gaslight Voice Assistant is loud and online. Prepare to be disappointed.", "Smug");
+      }
+    });
+
+    function runVoiceTest() {
+      unlockAudioEngine();
+      state.voiceEnabled = true;
+      updateVoiceToggleUI();
+      speakGaslight("Testing, one, two. Yes, I can hear you, and no, I still don't trust your driving.", "Condescending");
+    }
+
+    testVoiceBtn.addEventListener('click', runVoiceTest);
+    bannerVoiceUnlockBtn.addEventListener('click', runVoiceTest);
+
+    // Unlock Web Audio & SpeechSynthesis on the user's very first interaction anywhere
+    ['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, unlockAudioEngine, { once: true });
+    });
+
+    startNavBtn.addEventListener('click', () => {
+      if (state.isNavigating) {
+        selectDestination(state.selectedLandmark.id);
+      }
+      startNavigation();
+    });
+
+    stepForwardBtn.addEventListener('click', () => advanceNavigation(0.10));
+    autoDriveBtn.addEventListener('click', toggleAutoMove);
+    document.getElementById('triggerGaslightTrapBtn').addEventListener('click', triggerGaslightTrap);
+
+    document.getElementById('recenterBtn').addEventListener('click', () => {
+      state.panOffset = { x: 0, y: 0 };
+      drawMap();
+      showToast("Recentered on your disappointing progress.");
+    });
+
+    document.getElementById('submitPuzzleBtn').addEventListener('click', validatePuzzle);
+    document.getElementById('swapPuzzleBtn').addEventListener('click', () => openPuzzleGate(true));
+    document.getElementById('restartAfterCrashBtn').addEventListener('click', resetEntireApp);
+
+    // Canvas Tap Landmark or Pan Map
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left - state.panOffset.x;
+      const clickY = e.clientY - rect.top - state.panOffset.y;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // Check if user tapped a landmark pin
+      const hit = LANDMARKS.find((lm) => Math.hypot(lm.x * w - clickX, lm.y * h - clickY) < 28);
+      if (hit) {
+        selectDestination(hit.id);
+        return;
+      }
+
+      state.isDraggingMap = true;
+      state.dragStart = { x: e.clientX - state.panOffset.x, y: e.clientY - state.panOffset.y };
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!state.isDraggingMap) return;
+      state.panOffset = {
+        x: e.clientX - state.dragStart.x,
+        y: e.clientY - state.dragStart.y
+      };
+      drawMap();
+    });
+
+    window.addEventListener('pointerup', () => {
+      state.isDraggingMap = false;
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Initialize App on Load
+    window.onload = () => {
+      populateDestinations();
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
