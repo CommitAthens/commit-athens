@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,25 +21,25 @@
         <section class="card">
             <div class="card-head">
                 <h2 class="card-title">New Product</h2>
-                <p class="card-desc">Fill out details.</p>
+                <p class="card-desc">Fill out the details and click add.</p>
             </div>
 
             <form id="productForm">
                 <div class="form-grid">
                     <div>
                         <label for="prodName" class="field-label">Product Name</label>
-                        <input type="text" id="prodName" class="field" required placeholder="π.χ. ΑΚΟΥΣΤΙΚΑ BLUETOOTH">
+                        <input type="text" id="prodName" class="field" required placeholder="e.g. BLUETOOTH HEADPHONES">
                     </div>
 
                     <div>
-                        <label for="prodCategory" class="field-label">Κατηγορία</label>
+                        <label for="prodCategory" class="field-label">Category</label>
                         <select id="prodCategory" class="field" required>
-                            <option value="" disabled selected>Επιλέξτε κατηγορία</option>
+                            <option value="" disabled selected>Select a category</option>
                         </select>
                     </div>
 
                     <div>
-                        <label for="prodPrice" class="field-label">Τιμή (€)</label>
+                        <label for="prodPrice" class="field-label">Price (€)</label>
                         <input type="number" id="prodPrice" class="field" step="0.01" min="0.01" required placeholder="49.99">
                     </div>
                 </div>
@@ -47,9 +47,9 @@
                 <div class="form-actions">
                     <label class="checkbox-label">
                         <input type="checkbox" id="prodAvailability" checked>
-                        <span>Διαθέσιμο</span>
+                        <span>Available</span>
                     </label>
-                    <button type="submit" class="btn btn-primary">Προσθήκη προϊόντος</button>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
                 </div>
             </form>
         </section>
@@ -57,16 +57,16 @@
         <!-- product list -->
         <section class="card">
             <div class="toolbar">
-                <input type="text" id="searchInput" class="field" placeholder="Αναζήτηση με όνομα..." aria-label="Αναζήτηση">
+                <input type="text" id="searchInput" class="field" placeholder="Search by name..." aria-label="Search">
 
-                <select id="categoryFilter" class="field" aria-label="Φίλτρο κατηγορίας">
-                    <option value="">Όλες οι κατηγορίες</option>
+                <select id="categoryFilter" class="field" aria-label="Category filter">
+                    <option value="">All categories</option>
                 </select>
 
                 <div class="toolbar-buttons">
-                    <button type="button" id="exportJsonBtn" class="btn btn-secondary" title="Εξαγωγή σε αρχείο JSON">Εξαγωγή</button>
-                    <label class="btn btn-secondary" title="Εισαγωγή από αρχείο JSON" style="cursor:pointer;">
-                        Εισαγωγή
+                    <button type="button" id="exportJsonBtn" class="btn btn-secondary" title="Export to JSON file">Export</button>
+                    <label class="btn btn-secondary" title="Import from JSON file" style="cursor:pointer;">
+                        Import
                         <input type="file" id="importJsonInput" accept=".json" class="hidden">
                     </label>
                 </div>
@@ -77,11 +77,11 @@
                     <thead>
                         <tr>
                             <th scope="col" class="sortable" data-sort="id">ID<span class="sort-mark"></span></th>
-                            <th scope="col" class="sortable" data-sort="name">Όνομα<span class="sort-mark"></span></th>
-                            <th scope="col" class="sortable" data-sort="category">Κατηγορία<span class="sort-mark"></span></th>
-                            <th scope="col" class="sortable text-right" data-sort="price">Τιμή<span class="sort-mark"></span></th>
-                            <th scope="col" class="text-center">Διαθεσιμότητα</th>
-                            <th scope="col" class="text-right">Ενέργειες</th>
+                            <th scope="col" class="sortable" data-sort="name">Name<span class="sort-mark"></span></th>
+                            <th scope="col" class="sortable" data-sort="category">Category<span class="sort-mark"></span></th>
+                            <th scope="col" class="sortable text-right" data-sort="price">Price<span class="sort-mark"></span></th>
+                            <th scope="col" class="text-center">Availability</th>
+                            <th scope="col" class="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="productsTableBody"></tbody>
@@ -89,12 +89,12 @@
             </div>
 
             <div id="emptyState" class="empty-state hidden">
-                <p class="empty-title">Δεν βρέθηκαν προϊόντα</p>
-                <p class="empty-text">Αλλάξτε την αναζήτηση ή προσθέστε ένα νέο προϊόν.</p>
+                <p class="empty-title">No products found</p>
+                <p class="empty-text">Adjust your search or add a new product.</p>
             </div>
 
             <div class="pagination-bar">
-                <div>Εμφάνιση <span id="pageRangeText">0</span> προϊόντων</div>
+                <div>Showing <span id="pageRangeText">0</span> products</div>
                 <div id="paginationControls" class="pagination-controls"></div>
             </div>
         </section>
@@ -109,459 +109,17 @@
     <div id="toastNotification" class="toast hidden" role="status">
         <div class="toast-box">
             <span id="toastMessage" class="toast-message"></span>
-            <button type="button" id="undoBtn" class="btn-undo">Αναίρεση</button>
+            <button type="button" id="undoBtn" class="btn-undo">Undo</button>
         </div>
     </div>
 
     <!-- delete modal -->
     <div id="deleteModal" class="modal-overlay hidden">
         <div class="modal-box modal-small" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-            <h3 id="deleteModalTitle" class="modal-title">Διαγραφή προϊόντος</h3>
+            <h3 id="deleteModalTitle" class="modal-title">Delete Product</h3>
             <p class="modal-text">
-                Θέλετε να διαγράψετε το προϊόν
-                <strong id="deleteProductName" class="modal-highlight"></strong>;
+                Are you sure you want to delete the product
+                <strong id="deleteProductName" class="modal-highlight"></strong>?
             </p>
             <div class="modal-actions">
-                <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Ακύρωση</button>
-                <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Διαγραφή</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- edit modal -->
-    <div id="editModal" class="modal-overlay hidden">
-        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
-            <div class="modal-header">
-                <h3 id="editModalTitle" class="modal-title">Επεξεργασία προϊόντος <span id="editModalId"></span></h3>
-                <button type="button" id="closeEditBtn" class="modal-close" title="Κλείσιμο" aria-label="Κλείσιμο">&times;</button>
-            </div>
-
-            <form id="editForm" class="modal-form">
-                <input type="hidden" id="editId" value="">
-
-                <div>
-                    <label for="editName" class="field-label">Όνομα προϊόντος</label>
-                    <input type="text" id="editName" class="field" required>
-                </div>
-
-                <div>
-                    <label for="editCategory" class="field-label">Κατηγορία</label>
-                    <select id="editCategory" class="field" required></select>
-                </div>
-
-                <div>
-                    <label for="editPrice" class="field-label">Τιμή (€)</label>
-                    <input type="number" id="editPrice" class="field" step="0.01" min="0.01" required>
-                </div>
-
-                <label class="checkbox-label">
-                    <input type="checkbox" id="editAvailability">
-                    <span>Διαθέσιμο</span>
-                </label>
-
-                <div class="modal-actions">
-                    <button type="button" id="cancelEditModalBtn" class="btn btn-secondary">Ακύρωση</button>
-                    <button type="submit" class="btn btn-primary">Αποθήκευση</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Product and ProductStore classes -->
-    <script src="logic.js"></script>
-
-    <script>
-        // ---------------------- SETUP ----------------------
-
-        const CATEGORIES = ['ΗΛΕΚΤΡΟΝΙΚΑ', 'ΡΟΥΧΙΣΜΟΣ', 'ΣΠΙΤΙ', 'ΑΞΕΣΟΥΑΡ', 'ΑΛΛΟ'];
-
-        const productStore = new ProductStore();
-
-        // sample products on first run
-        if (productStore.getAll().length === 0) {
-            productStore.add('ΑΚΟΥΣΤΙΚΑ BLUETOOTH', 'ΗΛΕΚΤΡΟΝΙΚΑ', 39.90, true);
-            productStore.add('ΦΟΡΤΙΣΤΗΣ USB-C 30W', 'ΗΛΕΚΤΡΟΝΙΚΑ', 19.90, true);
-            productStore.add('ΜΠΛΟΥΖΑ ΒΑΜΒΑΚΕΡΗ', 'ΡΟΥΧΙΣΜΟΣ', 17.50, true);
-            productStore.add('ΜΠΟΥΦΑΝ ΧΕΙΜΩΝΙΑΤΙΚΟ', 'ΡΟΥΧΙΣΜΟΣ', 79.00, false);
-            productStore.add('ΛΑΜΠΑΤΕΡ ΓΡΑΦΕΙΟΥ', 'ΣΠΙΤΙ', 24.99, true);
-            productStore.add('ΣΕΤ ΚΟΥΖΙΝΑΣ 5 ΤΕΜ.', 'ΣΠΙΤΙ', 54.00, true);
-            productStore.add('ΠΟΡΤΟΦΟΛΙ ΔΕΡΜΑΤΙΝΟ', 'ΑΞΕΣΟΥΑΡ', 29.90, true);
-        }
-
-        let currentPage = 1;
-        const itemsPerPage = 5;
-        let currentSort = { column: 'id', direction: 'asc' };
-        let undoTimer = null;
-        let pendingDeleteId = null; // product waiting for delete confirmation
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fillCategoryOptions();
-            setupProductForm();
-            setupModals();
-            setupSearchAndFilters();
-            setupSortingHeaders();
-            setupTableActions();
-            setupImportExport();
-            renderProductsTable();
-        });
-
-        // fills every category dropdown from the CATEGORIES list
-        function fillCategoryOptions() {
-            ['prodCategory', 'categoryFilter', 'editCategory'].forEach((id) => {
-                const select = document.getElementById(id);
-                CATEGORIES.forEach((cat) => {
-                    const option = document.createElement('option');
-                    option.value = cat;
-                    option.textContent = cat;
-                    select.appendChild(option);
-                });
-            });
-        }
-
-        // ---------------------- ADD PRODUCT ----------------------
-
-        // replaces the browser's validation messages with greek ones
-        function bindValidationMessages(field, getMessage) {
-            field.addEventListener('invalid', () => field.setCustomValidity(getMessage(field.validity)));
-            field.addEventListener('input', () => field.setCustomValidity(''));
-            field.addEventListener('change', () => field.setCustomValidity(''));
-        }
-
-        const priceMessage = (v) => {
-            if (v.valueMissing) return 'Συμπληρώστε την τιμή.';
-            if (v.badInput) return 'Η τιμή πρέπει να είναι αριθμός.';
-            if (v.rangeUnderflow) return 'Η τιμή πρέπει να είναι τουλάχιστον 0.01 €.';
-            if (v.stepMismatch) return 'Η τιμή μπορεί να έχει έως 2 δεκαδικά ψηφία.';
-            return '';
-        };
-
-        function setupProductForm() {
-            const form = document.getElementById('productForm');
-
-            bindValidationMessages(document.getElementById('prodName'), () => 'Συμπληρώστε το όνομα του προϊόντος.');
-            bindValidationMessages(document.getElementById('prodCategory'), () => 'Επιλέξτε μια κατηγορία.');
-            bindValidationMessages(document.getElementById('prodPrice'), priceMessage);
-
-            form.addEventListener('submit', (e) => {
-                e.preventDefault();
-                try {
-                    productStore.add(
-                        document.getElementById('prodName').value,
-                        document.getElementById('prodCategory').value,
-                        document.getElementById('prodPrice').value,
-                        document.getElementById('prodAvailability').checked
-                    );
-                    form.reset();
-                    document.getElementById('prodAvailability').checked = true;
-                    renderProductsTable();
-                } catch (err) {
-                    alert('Σφάλμα: ' + err.message);
-                }
-            });
-        }
-
-        // ---------------------- MODALS ----------------------
-
-        function openModal(modalId) {
-            document.getElementById(modalId).classList.remove('hidden');
-            document.body.classList.add('modal-open');
-        }
-
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
-            document.body.classList.remove('modal-open');
-        }
-
-        function setupModals() {
-            // delete
-            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
-                pendingDeleteId = null;
-                closeModal('deleteModal');
-            });
-
-            document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
-                if (pendingDeleteId === null) return;
-                try {
-                    const { product } = productStore.delete(pendingDeleteId);
-                    renderProductsTable();
-                    showUndo(`Το προϊόν "${product.getName()}" διαγράφηκε.`);
-                } catch (err) {
-                    alert('Σφάλμα: ' + err.message);
-                }
-                pendingDeleteId = null;
-                closeModal('deleteModal');
-            });
-
-            // edit
-            document.getElementById('closeEditBtn').addEventListener('click', () => closeModal('editModal'));
-            document.getElementById('cancelEditModalBtn').addEventListener('click', () => closeModal('editModal'));
-
-            document.getElementById('editForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                try {
-                    productStore.update(document.getElementById('editId').value, {
-                        name: document.getElementById('editName').value,
-                        category: document.getElementById('editCategory').value,
-                        price: document.getElementById('editPrice').value,
-                        availability: document.getElementById('editAvailability').checked
-                    });
-                    renderProductsTable();
-                    closeModal('editModal');
-                } catch (err) {
-                    alert('Σφάλμα: ' + err.message);
-                }
-            });
-
-            bindValidationMessages(document.getElementById('editName'), () => 'Δώστε ένα έγκυρο όνομα προϊόντος.');
-            bindValidationMessages(document.getElementById('editCategory'), () => 'Επιλέξτε κατηγορία.');
-            bindValidationMessages(document.getElementById('editPrice'), priceMessage);
-
-            // clicking the dark background closes the popup
-            ['deleteModal', 'editModal'].forEach((modalId) => {
-                document.getElementById(modalId).addEventListener('click', (e) => {
-                    if (e.target.id === modalId) closeModal(modalId);
-                });
-            });
-
-            // esc closes popups
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeModal('deleteModal');
-                    closeModal('editModal');
-                }
-            });
-        }
-
-        function editProduct(id) {
-            const product = productStore.findById(id);
-
-            document.getElementById('editId').value = product.getId();
-            document.getElementById('editModalId').textContent = `#${product.getId()}`;
-            document.getElementById('editName').value = product.getName();
-            document.getElementById('editCategory').value = product.getCategory();
-            document.getElementById('editPrice').value = product.getPrice();
-            document.getElementById('editAvailability').checked = product.getAvailability();
-
-            openModal('editModal');
-            document.getElementById('editName').focus();
-        }
-
-        function deleteProduct(id) {
-            const product = productStore.findById(id);
-
-            pendingDeleteId = product.getId();
-            document.getElementById('deleteProductName').textContent = `"${product.getName()}"`;
-            openModal('deleteModal');
-        }
-
-        // undo toast after a delete
-        function showUndo(msg) {
-            const toast = document.getElementById('toastNotification');
-            document.getElementById('toastMessage').textContent = msg;
-            toast.classList.remove('hidden');
-
-            if (undoTimer) clearTimeout(undoTimer);
-
-            document.getElementById('undoBtn').onclick = () => {
-                try {
-                    productStore.undoDelete();
-                    renderProductsTable();
-                    toast.classList.add('hidden');
-                } catch (err) {
-                    console.error(err);
-                }
-            };
-
-            undoTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
-        }
-
-        // ---------------------- SEARCH, FILTER, SORT ----------------------
-
-        function setupSearchAndFilters() {
-            const onChange = () => {
-                currentPage = 1; // back to the first page when a filter changes
-                renderProductsTable();
-            };
-            document.getElementById('searchInput').addEventListener('input', onChange);
-            document.getElementById('categoryFilter').addEventListener('change', onChange);
-        }
-
-        function setupSortingHeaders() {
-            document.querySelectorAll('th[data-sort]').forEach((th) => {
-                th.addEventListener('click', () => {
-                    const col = th.getAttribute('data-sort');
-                    if (currentSort.column === col) {
-                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
-                    } else {
-                        currentSort.column = col;
-                        currentSort.direction = 'asc';
-                    }
-                    renderProductsTable();
-                });
-            });
-        }
-
-        // edit and delete buttons inside the table
-        function setupTableActions() {
-            document.getElementById('productsTableBody').addEventListener('click', (e) => {
-                const btn = e.target.closest('button[data-action]');
-                if (!btn) return;
-                const id = Number(btn.dataset.id);
-                if (btn.dataset.action === 'edit') editProduct(id);
-                if (btn.dataset.action === 'delete') deleteProduct(id);
-            });
-        }
-
-        // ---------------------- TABLE ----------------------
-
-        function renderProductsTable() {
-            const keyword = document.getElementById('searchInput').value;
-            const category = document.getElementById('categoryFilter').value;
-
-            const products = productStore.search(keyword, category);
-
-            products.sort((a, b) => {
-                let valA, valB;
-                switch (currentSort.column) {
-                    case 'name': valA = a.getName(); valB = b.getName(); break;
-                    case 'category': valA = a.getCategory(); valB = b.getCategory(); break;
-                    case 'price': valA = a.getPrice(); valB = b.getPrice(); break;
-                    default: valA = a.getId(); valB = b.getId();
-                }
-                if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
-                if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
-                return 0;
-            });
-
-            // show which column is sorted
-            document.querySelectorAll('th[data-sort]').forEach((th) => {
-                const active = th.getAttribute('data-sort') === currentSort.column;
-                th.classList.toggle('is-sorted', active);
-                th.querySelector('.sort-mark').textContent = active
-                    ? (currentSort.direction === 'asc' ? '▲' : '▼')
-                    : '';
-            });
-
-            // pages
-            const totalItems = products.length;
-            const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-            if (currentPage > totalPages) currentPage = totalPages;
-
-            const startIndex = (currentPage - 1) * itemsPerPage;
-            const pageProducts = products.slice(startIndex, startIndex + itemsPerPage);
-
-            // rows
-            const tbody = document.getElementById('productsTableBody');
-            const emptyState = document.getElementById('emptyState');
-            tbody.innerHTML = '';
-
-            emptyState.classList.toggle('hidden', pageProducts.length !== 0);
-
-            pageProducts.forEach((product) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="cell-id" data-label="ID">#${product.getId()}</td>
-                    <td class="cell-name" data-label="Όνομα">${escapeHtml(product.getName())}</td>
-                    <td class="cell-category" data-label="Κατηγορία"><span class="category-tag">${escapeHtml(product.getCategory())}</span></td>
-                    <td class="cell-price" data-label="Τιμή">€${product.getPrice().toFixed(2)}</td>
-                    <td class="text-center" data-label="Διαθεσιμότητα">
-                        ${product.getAvailability()
-                            ? '<span class="status status-available">Διαθέσιμο</span>'
-                            : '<span class="status status-soldout">Εξαντλήθηκε</span>'}
-                    </td>
-                    <td class="cell-actions">
-                        <button type="button" class="btn-row" data-action="edit" data-id="${product.getId()}">Επεξεργασία</button>
-                        <button type="button" class="btn-row btn-delete" data-action="delete" data-id="${product.getId()}">Διαγραφή</button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            const endDisplay = Math.min(startIndex + itemsPerPage, totalItems);
-            document.getElementById('pageRangeText').textContent =
-                totalItems === 0 ? '0' : `${startIndex + 1}-${endDisplay} από ${totalItems}`;
-
-            renderPaginationControls(totalPages);
-        }
-
-        function renderPaginationControls(totalPages) {
-            const container = document.getElementById('paginationControls');
-            container.innerHTML = '';
-            if (totalPages <= 1) return;
-
-            const makeButton = (label, onClick, { active = false, disabled = false } = {}) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `page-btn${active ? ' is-active' : ''}`;
-                btn.textContent = label;
-                btn.disabled = disabled;
-                btn.onclick = onClick;
-                container.appendChild(btn);
-            };
-
-            makeButton('Προηγούμενο', () => { currentPage--; renderProductsTable(); }, { disabled: currentPage === 1 });
-
-            for (let i = 1; i <= totalPages; i++) {
-                makeButton(String(i), () => { currentPage = i; renderProductsTable(); }, { active: i === currentPage });
-            }
-
-            makeButton('Επόμενο', () => { currentPage++; renderProductsTable(); }, { disabled: currentPage === totalPages });
-        }
-
-        // ---------------------- IMPORT / EXPORT JSON ----------------------
-
-        function setupImportExport() {
-            const exportBtn = document.getElementById('exportJsonBtn');
-            const importInput = document.getElementById('importJsonInput');
-
-            exportBtn.addEventListener('click', () => {
-                const json = JSON.stringify(productStore.getAll(), null, 2);
-                const url = 'data:text/json;charset=utf-8,' + encodeURIComponent(json);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `products_${new Date().toISOString().split('T')[0]}.json`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-            });
-
-            importInput.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    try {
-                        const data = JSON.parse(event.target.result);
-                        if (!Array.isArray(data)) throw new Error('Μη έγκυρη δομή αρχείου.');
-
-                        let added = 0;
-                        let skipped = 0;
-                        data.forEach((item) => {
-                            try {
-                                if (!item.name || !item.category || item.price === undefined) throw new Error('missing fields');
-                                productStore.add(item.name, item.category, item.price, item.availability);
-                                added++;
-                            } catch {
-                                skipped++;
-                            }
-                        });
-
-                        alert(`Εισήχθησαν ${added} προϊόντα.` + (skipped ? ` Παραλείφθηκαν ${skipped} μη έγκυρα.` : ''));
-                        renderProductsTable();
-                    } catch (err) {
-                        alert('Σφάλμα κατά την εισαγωγή: ' + err.message);
-                    }
-                };
-                reader.readAsText(file);
-                importInput.value = ''; // lets the same file be imported again
-            });
-        }
-
-        // stops product text from being read as html
-        function escapeHtml(str) {
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-    </script>
-</body>
-</html>
+                <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
