@@ -17,11 +17,11 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | review |
 | B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | review |
 | B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | review |
-| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | doing |
+| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | review |
 | B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | review |
-| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | todo |
+| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | doing |
 | B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | review |
-| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | doing |
+| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -159,3 +159,19 @@ Build:
 - Add `ELEVENLABS_AGENT_ID=` to `.env.example` (append only that line).
 
 Checks: 1) every ToolName has exactly one client tool (a missing one fails `tsc`); 2) each tool's required params match `handleTool`'s args; 3) `GET /api/agent-token` with no key → 200 `{ mode: "stub", token: null }`; 4) `node scripts/setup-agent.mjs` with no key exits 0 and prints the payload; 5) the prompt has the `{{respect_mode}}` variable and the tone rules.
+
+---
+
+## Backend batch 3: B6
+
+### B6: Voice Design and cloning (folders `app/api/voice-design/`, `app/api/clone/`, new file `lib/ai/voices.ts`)
+
+Same rules as before: only these paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`.
+
+Build:
+- `lib/ai/voices.ts` (pure parts first): `describeVoice(p: Persona): string`, a Voice Design prompt (40–120 words) built from the persona ("a bright, theatrical voice in their 30s, quick to laugh…"); every trait maps to wording, deterministic. Plus fetch helpers for ElevenLabs Voice Design (create previews from a description, then save the chosen preview as a voice) and Instant Voice Cloning (upload a sample, get a voice id). Check the current ElevenLabs docs for endpoints and payloads (you have network). Use `elevenlabs.ts` helpers from B5 where they fit; do not change B5's files except to import from them.
+- `POST /api/voice-design { persona, purpose?: "face" | "aunt" | "baby30" }` → `{ voiceId, previewUrl, description, mode }`. `purpose` tweaks the description (aunt = nosy, warm, a little loud; baby30 = the persona as a 30-year-old thanking a grandpa). Stub: `voiceId: "stub-<purpose>"`, `previewUrl` = `/api/tts`-compatible text preview is fine as `null`, description still real. Cached: `public/cache/voices/<cacheKey>.json`. Live: ElevenLabs, falling back to cached, then stub.
+- `POST /api/clone` multipart with `sample` (audio file, 5 s to 2 min, max 10 MB) and `consent` = `"yes"` → `{ voiceId, mode }`. **Without `consent=yes` → 403**, wrong type or size → 400. Stub returns `voiceId: "stub-clone"`. Live: ElevenLabs Instant Voice Cloning; the sample is sent to ElevenLabs only, never written to disk or logged.
+- Both set `x-ai-mode`.
+
+Checks (no key): 1) `describeVoice` returns 40–120 words and differs for opposite personas; 2) voice-design returns 200 with `mode: "stub"` for each purpose; 3) clone without consent → 403; 4) clone with consent and a small WAV → 200 `stub-clone`; 5) bad persona → 400.
