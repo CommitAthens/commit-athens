@@ -9,28 +9,67 @@ function cleanDetail(value: string): string {
   return unsuitableText.test(clean) ? "" : clean;
 }
 
-function sharedDetails(facts: string[], wordsPerFact = Infinity): string {
-  const details = facts.map((fact) => cleanDetail(fact).split(" ").slice(0, wordsPerFact).join(" ")).filter(Boolean);
-  return details.length ? details.map((detail) => `“${detail}”`).join(", ") : "the moments we shared";
+function sharedDetails(facts: string[]): string {
+  return facts.map(tributeDetail).filter(Boolean).join(", ") || "the moments we shared";
 }
 
-const styleLines: Record<EulogyStyle, string> = {
-  heartfelt: "[softly] The family agreed to keep this tribute brief, then brought three binders of supporting material.",
-  "roast-lite": "[chuckles] The family formed a committee to pick one favorite story. The committee is still electing a chair.",
-  "greek-epic": "[grandly] Homer would have written an entire book about the family seating plan. We have agreed to settle for one chapter.",
+function tributeDetail(value: string): string {
+  return cleanDetail(value).replace(/^[“”"'‘’]+|[“”"'‘’.!?]+$/g, "");
+}
+
+const pastTense: Record<string, string> = {
+  love: "loved", play: "played", make: "made", cook: "cooked", tell: "told",
+  bring: "brought", collect: "collected", sing: "sang", grow: "grew", dance: "danced",
+  have: "had", has: "had",
+};
+
+function tributeDetails(facts: string[], respectMode = false): string {
+  const habits: string[] = [];
+  const memories: string[] = [];
+  for (const [index, fact] of facts.slice(0, 3).entries()) {
+    const detail = tributeDetail(fact).split(" ").slice(0, 9).join(" ");
+    if (!detail) continue;
+    if (/^(?:is |was )?never on time$/i.test(detail)) {
+      habits.push(respectMode ? "rarely arrived on time" : "treated the appointed hour as a suggestion");
+      continue;
+    }
+
+    const [, adverb = "", verb = "", rest = ""] = detail.match(/^(?:(always |never |often ))?(\w+)(.*)$/i) ?? [];
+    const lowerVerb = verb.toLowerCase();
+    const root = lowerVerb === "has" ? lowerVerb : lowerVerb.replace(/s$/, "");
+    const past = Object.hasOwn(pastTense, root) ? pastTense[root] : undefined;
+    if (past || Object.values(pastTense).includes(lowerVerb)) {
+      habits.push(`${adverb.toLowerCase()}${past ?? lowerVerb}${rest}`);
+      continue;
+    }
+    const leadIns = ["Think of", "We can still picture", "Someone here will have a story about"];
+    memories.push(`${leadIns[index]} ${detail}.`);
+  }
+  if (habits.length) {
+    const last = habits.pop();
+    const conjunction = habits.length === 2 ? ", and " : " and ";
+    const recollection = habits.length ? habits.join(", ") + conjunction + last : last;
+    memories.unshift(`They ${recollection}.`);
+  }
+  const details = memories.join(" ");
+  const reflection = "Some of our clearest memories are of ordinary afternoons together, when there was nowhere else any of us needed to be.";
+  return details.split(" ").length < 16 ? [details, reflection].filter(Boolean).join(" ") : details;
+}
+
+const tributes: Record<EulogyStyle, (name: string, details: string) => string> = {
+  heartfelt: (name, details) => `[warmly] When I think of ${name}, I think of the stories that come out when everyone is still at the table. ${details} [softly] The family said they'd each bring one story. Naturally, someone brought a binder. Pull up a chair and tell us the one you remember best.`,
+  "roast-lite": (name, details) => `[warmly] The family asked for a short account of life with ${name}. ${details} [chuckles] We put it to a committee. By the time the cousins had amended the minutes, we needed another lunch. So let me raise a glass to the person who gave us something to talk about through both courses.`,
+  "greek-epic": (name, details) => `[grandly] Sing, Muse, of ${name}, whose story deserves a feast and a chorus of cousins. ${details} [warmly] Homer had the whole Aegean to work with. We have the family table, where the seating plan alone could fill a second volume. Let us pass the bread and give everyone a turn to tell the story.`,
 };
 
 export function stubEulogy(name: string, facts: string[], style: EulogyStyle): string {
-  const introduction = `[warmly] Today we celebrate ${cleanDetail(name) || "a dear friend"} and the everyday moments worth talking about for years.`;
-  const leadIn = "We were invited to remember";
-  const closing = "There is room at the table for another story, and time to tell it properly. Thank you for being here and sharing the things that made this life so distinctly its own.";
-  const fixedText = [introduction, leadIn, styleLines[style], closing].join(" ");
-  const wordsPerFact = Math.floor((110 - fixedText.split(/\s+/).length) / 3);
-  return `${introduction} ${leadIn} ${sharedDetails(facts, wordsPerFact)}. ${styleLines[style]} ${closing}`;
+  const person = cleanDetail(name).split(" ").slice(0, 8).join(" ") || "a dear friend";
+  return tributes[style](person, tributeDetails(facts));
 }
 
 export function respectfulEulogy(name: string, facts: string[]): string {
-  return `Today we honor ${cleanDetail(name) || "a dear friend"} with warmth and gratitude. We take a moment to reflect on ${sharedDetails(facts)}. These details help us remember a life in its own particular way. Thank you for being here and for taking the time to reflect together.`;
+  const person = cleanDetail(name).split(" ").slice(0, 8).join(" ") || "a dear friend";
+  return `Today we honor ${person} with warmth and gratitude. ${tributeDetails(facts, true)} Each of us will carry something different from the time we spent together. May there be space today to share those memories, to listen to each other, and to appreciate the ordinary moments that meant so much.`;
 }
 
 export function eulogyPrompt(name: string, facts: string[], style: EulogyStyle, respectMode: boolean) {
