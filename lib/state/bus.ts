@@ -1,5 +1,5 @@
 import type { Item } from "@/types";
-import { initialState, type State } from "./index";
+import { initialState, reduce, type Action, type State } from "./index";
 import { handleTool, type ToolEvent } from "./tools";
 
 type Subscriber = (state: State, event: ToolEvent | null) => void;
@@ -22,6 +22,15 @@ export function createToolBus(lookup: (id: string) => Item | undefined) {
         }
       }
       return result.reply;
+    },
+    /** Apply a plain state action (UI changes that are not voice-agent tools, e.g. setPersona). */
+    dispatch(action: Action): void {
+      const next = reduce(state, action);
+      if (next === state) return;
+      state = next;
+      for (const subscriber of [...subscribers]) {
+        subscriber(state, null);
+      }
     },
     subscribe(subscriber: Subscriber): () => void {
       subscribers.add(subscriber);

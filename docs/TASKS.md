@@ -29,6 +29,9 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | review |
 | N2 | B10/B11 review nits | back | B10, B11 | done |
 | B9a | Demo script + recorder (dry run without keys) | back | B4–B11 | done |
+| I1 | Integration: Polychronis panel + ElevenLabs voice agent + shared voice | integ | all B | doing |
+| I2 | Integration: Dispatch flow on real data, verdicts, eulogy, clone, send-off | integ | all B | doing |
+| I3 | Integration: Face-to-Voice, Aunt Detector, best man speech, Hatch | integ | all B, V1 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -277,3 +280,38 @@ Build:
 - `public/cache/README.md`: how to record (set keys in `.env.local`, `AI_MODE=live npm run build && npm start`, then `npm run demo:record -- --record`), and that cached files are committed so the demo works offline.
 
 Checks: 1) every `itemId` in `demoSteps` exists; 2) `--dry-run` lists every call with a cache path and exits 0; 3) the cache path for each route equals what that route's cached mode reads (show the matching code lines in your summary); 4) `npx next build --webpack` and `npm run lint` pass.
+
+---
+
+## Integration batch: I1, I2, I3 (connect the frontend to the backend)
+
+Source of truth for what is missing: `docs/reviews/FRONT.md` (integration map, blocker and should-fixes). The 3-minute demo in `docs/PLAN.md` is the target.
+
+Shared layer already on main (use it, do not fork it):
+- `lib/client/store.ts`: `getBus()`, `useBusState()`, `dispatchAction(action)`, `dispatchTool(name, args)`, `useToolEvents(handler)`. `useAppState()` in `components/app-state.tsx` now reads this same store.
+- `lib/client/api.ts`: typed calls for every route (`api.verdict`, `api.tts`, `api.voiceDesign`, `api.dialogueJson/Audio`, `api.eulogy`, `api.clone`, `api.music`, `api.sfx`, `api.agentToken`) and `playBlob`.
+- `lib/vision/browser.ts`: `createFaceScanner`, `startCamera` (V1). `data/`: `itemsBy`, `itemById`, aunt/grandpa/baby lines. `lib/match`: `topMatches`. `lib/vision`: `auntScore`, `auntMinutes`, `resemblance`.
+
+Rules for all three: edit ONLY your files below (others are being edited in parallel). Keep Anastaseiro's look (theme, game HUD, components) and reuse their components; change behaviour, not style. Every flow must work with no API keys (stub mode): when `/api/tts` answers with `x-ai-mode: stub`, speak with the browser's speech synthesis instead of playing silence. Respect Mode (from the store) changes every line: no jokes, no audio tags. Faces never leave the browser. Do not run `git commit`. Verify with `npx next build --webpack`, `npm run lint`, and `npx next start` + curl; describe what a human should click to test it.
+
+### I1: Polychronis panel and voice agent
+Files: `app/layout.tsx`, `components/PolychronisPanel.tsx`, `components/voice.ts`, `components/Dialogue.tsx`, `components/header.tsx`, `components/RespectSwitch.tsx` (delete if unused), `astryx.config.mjs` (fix the lint warning), new `components/concierge/*`, `package.json` (add `@elevenlabs/react`).
+- Mount `PolychronisPanel` on every page (layout), as a dock that opens and closes, in Anastaseiro's style.
+- Voice: get `/api/agent-token`; live → start an ElevenLabs conversation with `@elevenlabs/react` (check its current docs for the hook and how to pass client tools and dynamic variables), registering one client tool per entry of `clientTools` from `lib/agent/tools.ts` that calls `dispatchTool(name, args)` and returns the reply; pass `respect_mode` as a dynamic variable. Stub → text chat fallback: a small keyword router (e.g. "wedding"/"match" → `setCeremony match`, "funeral"/"dispatch"/"send-off" → dispatch, "baptism"/"hatch" → hatch, "scan"/"smile" → `scanFace`, "respect" → `setRespectMode`) that replies in Polychronis's voice through `speak`.
+- Tool events: `setCeremony` navigates to that page (Next router); `openCamera` navigates to where the face scan is (home `#face`, owned by I3; just navigate); `playVerdict` speaks the text.
+- `components/voice.ts`: keep `speak(text, respectMode, events)` working for existing callers, add an optional 4th arg `{ voiceId?: string }` passed to `/api/tts`, and fall back to speech synthesis when the response mode is `stub` (FRONT.md should-fix 1).
+- Header Respect Mode switch drives the store (it already uses `useAppState`, keep it so).
+
+### I2: Dispatch, the final vacation
+Files: `app/dispatch/**`, `components/DispatchLevel.tsx`, `components/CoffinCreator.tsx`, `components/SwipeDeck.tsx`, `components/swipe.ts`, `components/stubs.ts` (remove it when nothing imports it), new `components/dispatch/*`.
+- Replace stub items with `itemsBy("dispatch","coffin")` / `"soil"` and their images (`item.image`). Match = `topMatches(persona, items)` with the persona from the store (a pleasant default persona when none is set yet).
+- CoffinCreator custom ids: map the user's creation to the nearest real coffin via `topMatches` so `/api/verdict` and `bookItem` work (FRONT.md should-fix 2).
+- Verdict card from `api.verdict` for the matched coffin and the chosen soil; soil narration spoken with `speak`.
+- Boarding pass / checkout: a short form (name + exactly 3 facts + style) → `api.eulogy`; an opt-in "use my own voice" step: consent checkbox, record about 30 s with `MediaRecorder`, `api.clone(blob, durationMs)`; then play the eulogy via `/api/tts` with the cloned `voiceId` (or the default voice) over `api.music({ prompt: musicPrompt, seconds: 20 })` at lower volume; `dispatchTool("bookItem", { itemId })` for coffin and soil; checkout line "Departure date: TBD (hopefully never)". Respect Mode: calm text, calm music prompt (the API already does it).
+
+### I3: Face-to-Voice, Aunt Detector, best man speech, Hatch
+Files: `app/page.tsx`, `app/match/**`, `app/hatch/**`, `components/PhotoSlot.tsx`, `components/LifeMap.tsx`, `components/LifeLine.tsx`, new `components/face/*`, `components/match/*`, `components/hatch/*`.
+- Face-to-Voice on the home page (section with id `face`): camera (`startCamera` + `scanVideoFrame`) or photo upload (`scanImage`) → `dispatchAction({ type: "setPersona", persona })` → `api.voiceDesign({ persona, purpose: "face" })` → play "This is what your face sounds like" with that `voiceId` via `api.tts` (stub → speech synthesis) and show the description. Opening it also responds to the `openCamera` tool event (`useToolEvents`).
+- Aunt Detector (`/match`): live camera, boxes from the scanner for every face, `auntScore` per face, "asks in N minutes" from `auntMinutes`; the top aunt above a threshold triggers once: `api.voiceDesign({ persona, purpose: "aunt" })` then speaks a random `auntLines` line with that voice. A photo-upload fallback for the stage.
+- Best man speech (`/match`): 3 keywords + style → `api.dialogueJson` shown as lines, `api.dialogueAudio` played (stub → speak each line with speech synthesis, alternating pitch per speaker).
+- Hatch (`/hatch`): three photos (baby, two grandpas) scanned with `scanImage` → `resemblance` → a `grandpaVerdicts` line with `{winner}` → the baby-at-30 voice: `api.voiceDesign({ persona: babyPersona, purpose: "baby30" })` + a `babyAt30Lines` line.

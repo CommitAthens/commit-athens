@@ -1,24 +1,16 @@
 "use client";
 
-import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from "react";
-import { initialState, reduce, type Action, type State } from "@/lib/state";
+import type { ReactNode } from "react";
+import type { Action, State } from "@/lib/state";
+import { dispatchAction, useBusState } from "@/lib/client/store";
 
-const AppStateContext = createContext<{ state: State; dispatch: Dispatch<Action> } | null>(null);
-
+// The app state now lives in the shared tool bus (lib/client/store), so the screens,
+// the header and the voice agent's client tools all see the same state.
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reduce, initialState);
-
-  return (
-    <AppStateContext.Provider value={{ state, dispatch }}>
-      {children}
-    </AppStateContext.Provider>
-  );
+  return <>{children}</>;
 }
 
-export function useAppState() {
-  const context = useContext(AppStateContext);
-  if (!context) {
-    throw new Error("useAppState requires an AppStateProvider");
-  }
-  return context;
+export function useAppState(): { state: State; dispatch: (action: Action) => void } {
+  const state = useBusState();
+  return { state, dispatch: dispatchAction };
 }
