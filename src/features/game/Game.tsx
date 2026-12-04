@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getObjectState, objectRadiusPx } from "../../shared/objectState";
+import { say } from "../voice/voice";
 import {
   HOLD_SECONDS,
   ROUND_SECONDS,
@@ -8,6 +9,9 @@ import {
   randomTarget,
   type Target,
 } from "./logic";
+
+/** Taunt if a ring isn't filled within this many seconds. */
+const MISS_AFTER_S = 6;
 
 type Phase = "idle" | "playing" | "over";
 
@@ -48,6 +52,7 @@ export function Game() {
 
     const start = performance.now();
     let targetShownAt = start;
+    let mocked = false; // "miss" taunt said for this ring already
     let holdStart: number | null = null;
     let score = 0;
     let filled = 0;
@@ -68,14 +73,22 @@ export function Game() {
       if (hold >= 1) {
         score += pointsFor((now - targetShownAt) / 1000);
         filled += 1;
+        say("score");
         target = randomTarget(w, h);
         targetShownAt = now;
+        mocked = false;
         holdStart = null;
         hold = 0;
       }
 
+      if (!mocked && now - targetShownAt > MISS_AFTER_S * 1000) {
+        mocked = true;
+        say("miss");
+      }
+
       setFrame({ target, hold, fit, timeLeft, score, filled });
       if (timeLeft <= 0) {
+        say("gameover", { interrupt: true });
         setPhase("over");
         return;
       }

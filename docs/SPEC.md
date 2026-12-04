@@ -96,3 +96,8 @@ interface Session {
 6. Raise a hand: move it → object follows; open/close thumb–index → object resizes, without visible jitter.
 7. Press Play: rings appear, filling one scores points, the timer ends at 0 and shows the score.
    Automated smoke (Playwright): create session via the dashboard, POST frames to the API, dashboard reaches "ready" and shows the viewer canvas.
+
+## Voice lines
+One ElevenLabs MP3, cut into `public/sounds/01..19.m4a` (script order). Played by `src/features/voice/voice.ts`, mouth lip-synced from loudness.
+- 01–03 idle (no movement 7 s) · 04–07 ring scored · 08–10 ring not filled in 6 s · 11–13 shaken fast · 14–15 shrunk tiny · 16–18 game over · 19 hello when the object appears.
+- Sound starts after the first click/tap/key (browser rule); earlier lines wait for it.

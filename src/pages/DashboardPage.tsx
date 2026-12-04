@@ -6,6 +6,7 @@ import {
   useHandControl,
   type HandStatus,
 } from "../features/hands/useHandControl";
+import { useVoiceReactions } from "../features/voice/useVoiceReactions";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
 import { MODEL_URL, type Session } from "../shared/types";
@@ -150,6 +151,7 @@ export function DashboardPage() {
 function Playground({ modelUrl }: { modelUrl: string }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const { videoRef, status } = useHandControl(true);
+  useVoiceReactions();
 
   useEffect(() => {
     if (stageRef.current) return attachMouseControl(stageRef.current);

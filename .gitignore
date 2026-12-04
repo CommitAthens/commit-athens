@@ -32,3 +32,6 @@ playwright-report
 
 # Written by npm run tunnel
 .tunnel.log
+
+# Raw ElevenLabs exports (cut clips live in public/sounds)
+ElevenLabs_*.mp3
