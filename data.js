@@ -107,6 +107,25 @@ const SEMESTERS = [
   },
 ];
 
+// Questions ChatGPA already knows by heart. A message containing every pattern in
+// "match" gets the answer straight away; anything else goes to the live desk.
+// "question" is the button under the chat.
+const CHAT_ANSWERS = [
+  {
+    question: "Help me pass Introduction to Staring Out of Windows",
+    match: [/\b(stare|staring)\b/i, /\bwindows?\b/i],
+    answer: [
+      "Easy! Your 5-step plan to pass Introduction to Staring Out of Windows (6 ECTS) 🪟",
+      "1. Attend on Mondays, but only if it rains. Room with a View 2B. Grab the seat by the glass.",
+      "2. Master the single pane: chin on hand, eyes soft, think about absolutely nothing.",
+      "3. Practise the Wistful Sigh. It is worth 40% of your grade.",
+      "4. When Prof. Wanda Gaze asks what you saw, whisper \"more than I expected\". Never say \"a car\".",
+      "5. For the final you face the dreaded bay window. Three sides, one face. Pick a side and commit.",
+      "Warning: closing the curtains is an instant fail. 🌧️",
+    ].join("\n\n"),
+  },
+];
+
 // Every application arrives already filled in. One answer per field is picked at
 // random on each download. Latin-1 only, and short enough to fit the boxes.
 const APPLICATION_ANSWERS = {

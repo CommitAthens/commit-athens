@@ -9,21 +9,24 @@
 <body>
 
 <main id="finder">
+  <div class="ticker"><span>🚨 BREAKING: Goose appointed Dean &nbsp;⭐&nbsp; FREE* parking for submarines &nbsp;⭐&nbsp; Degrees now 99.998% off &nbsp;⭐&nbsp; Library replaced by a very large sandwich &nbsp;⭐&nbsp; *not free, not parking</span></div>
   <div class="topbar">
     <div class="wrap">
-      <span class="brand">UniRandom</span>
-      <span class="tagline">The Completely Random University Finder</span>
+      <span class="brand">🎓 UniRandom!!! 🤪</span>
+      <span class="tagline">You are visitor #000007 (the other 6 were the goose)</span>
     </div>
   </div>
   <header class="intro">
+    <span class="bouncers" aria-hidden="true">🦆</span>
+    <span class="burst" aria-hidden="true">100% UN-ACCREDITED!</span>
     <div class="wrap">
-      <h1>Find your university</h1>
-      <p>Browse our carefully unvetted institutions. Only <strong>one</strong> is currently accepting visitors.</p>
+      <h1 class="shout">Find ur dream university!!!</h1>
+      <p>Browse our carefully unvetted institutions 🔍 Only <strong>ONE</strong> is currently accepting humans!</p>
     </div>
   </header>
   <section class="wrap directory" aria-labelledby="directory-title">
     <div class="directory-head">
-      <h2 id="directory-title">University directory</h2>
+      <h2 id="directory-title">🏫 The Big List of Schools</h2>
       <span id="uni-count"></span>
     </div>
     <ul id="uni-list" class="grid"></ul>
@@ -32,6 +35,7 @@
 </main>
 
 <main id="campus" hidden>
+  <div class="ticker"><span>🎉 WELCOME TO BARVARD &nbsp;⭐&nbsp; Now with 40% more building &nbsp;⭐&nbsp; The tarp is load-bearing &nbsp;⭐&nbsp; Ask us about our award-winning puddle</span></div>
   <header class="masthead">
     <div class="wrap">
       <div id="campus-logo"></div>
@@ -42,18 +46,26 @@
     </div>
   </header>
 
-  <img class="scene" src="image/campus.jpg" width="1920" height="1072"
-       alt="A grand ivy-covered university hall standing next to a run-down annex with a tarp on its roof">
+  <figure class="photo">
+    <img class="scene" src="image/campus.jpg" width="1920" height="1072"
+         alt="A grand ivy-covered university hall standing next to a run-down annex with a tarp on its roof">
+    <p class="sticker right" aria-hidden="true">📸 REAL BUILDINGS!!!</p>
+    <p class="sticker left" aria-hidden="true">👉 your dorm is the sad one</p>
+  </figure>
+
+  <div class="hero-degree">
+    <button type="button" class="big-button degree-button" data-degree="campus">🎓 GET YOUR DEGREE INSTANTLY: ONLY $4.99!!!</button>
+  </div>
 
   <section class="about" aria-labelledby="about-title">
     <div class="wrap">
-      <h2 id="about-title">About the university</h2>
+      <h2 id="about-title">🤓 About this very real university</h2>
       <div id="campus-about"></div>
     </div>
   </section>
 
   <section class="wrap programme" aria-labelledby="programme-title">
-    <h2 id="programme-title">Programme of study</h2>
+    <h2 id="programme-title">📚 Stuff you will "learn"</h2>
     <p class="lead">Four semesters, no known exit.</p>
     <nav id="semester-buttons" aria-label="Semesters"></nav>
     <div id="semester-panel">
@@ -67,11 +79,12 @@
 
   <section class="apply">
     <div class="wrap">
-      <h2>Somehow still interested?</h2>
+      <h2 class="shout">Still here?!?! 😱</h2>
       <div class="apply-actions">
         <button type="button" id="apply">Apply now (download filled-in PDF)</button>
         <button type="button" id="upload">Upload completed PDF</button>
         <input type="file" id="upload-file" accept=".pdf,application/pdf" hidden>
+        <button type="button" class="big-button degree-button" data-degree="campus">Skip all that, buy the degree 💸</button>
       </div>
       <p id="apply-status" role="status"></p>
     </div>
@@ -104,7 +117,7 @@
   <header class="portal-bar">
     <div class="wrap">
       <div id="portal-logo"></div>
-      <span class="portal-brand">BarvardOnline</span>
+      <span class="portal-brand">BarvardOnline 💻✨</span>
       <span class="portal-user"><span class="dot"></span> Logged in as Student #000001 (unverified)</span>
     </div>
   </header>
@@ -114,7 +127,7 @@
   <div id="dashboard" class="portal-body">
     <section class="summary">
       <div>
-        <h1>Welcome back, new student</h1>
+        <h1>Welcome back, new student 🥳</h1>
         <p id="portal-semester"></p>
       </div>
       <div class="credits">
@@ -122,7 +135,10 @@
         <progress id="portal-progress" value="0" max="30" aria-label="Credits earned"></progress>
       </div>
     </section>
-    <h2>My classes</h2>
+    <p class="portal-degree">
+      <button type="button" class="big-button degree-button" data-degree="portal">😴 Too much studying? Buy the degree: $4.99</button>
+    </p>
+    <h2>📝 My classes</h2>
     <ul id="portal-courses" class="tiles"></ul>
   </div>
 
@@ -149,10 +165,11 @@
 
   <aside id="chat" aria-labelledby="chat-title">
     <header>
-      <h2 id="chat-title">ChatGPA</h2>
+      <h2 id="chat-title">🤖 ChatGPA</h2>
       <p>Your artificially average study buddy</p>
     </header>
     <div id="chat-log" role="log" aria-live="polite"></div>
+    <div id="chat-suggestions" aria-label="Suggested questions"></div>
     <form id="chat-form">
       <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Ask how to pass..." aria-label="Message ChatGPA">
       <button type="submit" id="chat-send" class="primary">Send</button>
@@ -161,11 +178,39 @@
   </div>
 </main>
 
+<main id="degree" hidden>
+  <div class="ticker"><span>💸 FLASH SALE ENDS NEVER &nbsp;⭐&nbsp; No exams &nbsp;⭐&nbsp; No lectures &nbsp;⭐&nbsp; No refunds &nbsp;⭐&nbsp; No real degree either</span></div>
+  <div class="degree-wrap">
+    <h1 class="shout">Instant Degree Machine!!!</h1>
+    <form id="degree-shop" class="panel">
+      <p class="price"><s>$250,000</s> <strong>$4.99</strong></p>
+      <p class="small">A joke shop: no money is taken and no card is needed.</p>
+      <label class="field" for="degree-name">Name to print on your degree</label>
+      <input id="degree-name" type="text" maxlength="32" autocomplete="off" placeholder="Sir Reginald Waffle III">
+      <fieldset class="payments">
+        <legend>How would you like to "pay"?</legend>
+        <label><input type="radio" name="payment" value="4.99 imaginary dollars" checked> 💵 4.99 imaginary dollars</label>
+        <label><input type="radio" name="payment" value="one slightly used sock"> 🧦 One slightly used sock</label>
+        <label><input type="radio" name="payment" value="three compliments to the goose"> 🦆 Three compliments to the goose</label>
+      </fieldset>
+      <button type="submit" id="degree-pay" class="big-button degree-button">PAY &amp; GRADUATE NOW 🚀</button>
+    </form>
+    <section id="degree-result" hidden>
+      <div id="certificate"></div>
+      <div class="degree-actions">
+        <button type="button" id="degree-download" class="big-button degree-button">⬇️ Download my certificate</button>
+      </div>
+    </section>
+    <button type="button" id="degree-back" class="link">&larr; Back to reality</button>
+  </div>
+</main>
+
 <script src="data.js"></script>
 <script src="logos.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 <script src="portal.js"></script>
+<script src="degree.js"></script>
 <script src="chat.js"></script>
 </body>
 </html>
