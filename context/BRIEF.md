@@ -20,13 +20,13 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 - Electron: transparent, frameless, always-on-top window in a screen corner.
 - Plain HTML/CSS/JS, sprite states `idle` / `talking` / `smug`.
 - Screen: `desktopCapturer`, downscaled JPEG (~1280 px wide).
-- Brain: Claude `claude-haiku-4-5-20251001` (vision). Upgrade to `claude-sonnet-5-5` if roasts are flat.
-- Voice: ElevenLabs Flash, custom voice.
-- Controls: `@jitsi/robotjs` (official nut.js is off npm). Rebuild for Electron with `@electron/rebuild`.
-- Keys in `app/.env` (gitignored): `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`.
+- Brain: Philip's local Claude Code CLI (`claude -p`, thinking off), model `claude-haiku-4-5-20251001`. ~3 s per roast. No API key. Only runs on a machine with Claude Code logged in.
+- Voice: ElevenLabs Flash when `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` are set; macOS `say` (Daniel) fallback until then.
+- Controls: `@jitsi/robotjs` (prebuilt N-API binary, no rebuild needed).
+- Config in `app/.env` (gitignored, copy `app/.env.example`): `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, timings.
 
 ## The loop
-1. Random timer, 15–30 s.
+1. Random timer, 8–15 s.
 2. Renderer instantly plays a random filler (`assets/fillers/*.mp3`, "ugh… let me look").
 3. Capture screen, call Claude with `prompts/personality.md`, get `{ "line": "...", "action": "<name>" | null }`.
 4. TTS the line, sprite `talking`, back to `idle` when audio ends.
@@ -37,7 +37,7 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 Never: click, close, delete, send, submit, key combos.
 
 ## Safety
-Global hotkey `Cmd+Shift+M` toggles mute + pause. `Cmd+Shift+Q` quits.
+Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit.
 
 ## Code layout and contracts (so 5 people don't collide)
 ```
@@ -66,6 +66,13 @@ demo/                                 Demo owner
 | IPC `say` | main → renderer `{ audioBase64, line }` | Renderer plays audio, sprite `talking`. |
 | IPC `filler` | main → renderer | Renderer plays a random filler. |
 | IPC `done` | renderer → main | Audio finished. |
+
+## Run it
+```
+cd app && npm install && npm start            # the app
+npm run try-roast -- path/to/shot.png          # roast one screenshot, no Electron
+```
+Status: app runs end-to-end on Philip's Mac (placeholder blob + `say` voice + placeholder fillers).
 
 ## Roles
 | # | Role | Prompt to paste into your agent |
