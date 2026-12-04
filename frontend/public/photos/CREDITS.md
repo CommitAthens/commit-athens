@@ -51,6 +51,7 @@ All photos are from Wikimedia Commons, resized. Each links to its source page, w
 | sedan-parking.jpg | [Parked cars - geograph.org.uk - 782301.jpg](https://commons.wikimedia.org/wiki/File:Parked_cars_-_geograph.org.uk_-_782301.jpg) | CC BY-SA 2.0 |
 | sedan-cup.jpg | [Coffee and three chocolate bars aboard a Swedish train.jpg](https://commons.wikimedia.org/wiki/File:Coffee_and_three_chocolate_bars_aboard_a_Swedish_train.jpg) | CC BY-SA 3.0 |
 | sedan-speaker.jpg | [Ferrari 500 (Motor, 2480 cm³), Bj. 1954.jpg](https://commons.wikimedia.org/wiki/File:Ferrari_500_(Motor,_2480_cm%C2%B3),_Bj._1954.jpg) | CC BY-SA 2.0 de |
+| sedan-air.jpg | [Dapper Dan Tire Inflation-Sealer.JPG](https://commons.wikimedia.org/wiki/File:Dapper_Dan_Tire_Inflation-Sealer.JPG) | Public domain |
 | kind-ant.jpg | [Leafcutter ants.jpg](https://commons.wikimedia.org/wiki/File:Leafcutter_ants.jpg) | CC BY 2.0 |
 | del-ant.jpg | [Leafcutter ant at Chester Zoo 3.jpg](https://commons.wikimedia.org/wiki/File:Leafcutter_ant_at_Chester_Zoo_3.jpg) | CC BY-SA 4.0 |
 | ant-crumb.jpg | [Bread crumbs.jpg](https://commons.wikimedia.org/wiki/File:Bread_crumbs.jpg) | CC BY-SA 3.0 |

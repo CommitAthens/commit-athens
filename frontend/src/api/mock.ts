@@ -402,6 +402,7 @@ const products: Product[] = [
   p('sedan', 'Luxury Parking Space Inflator', 'Limited Edition', 'sedan-parking', 35, 'Because apparently everyone else parks like an idiot.'),
   p('sedan', 'Turbocharged Cup Holder', '300 KM/H Coffee', 'sedan-cup', 15, "Keeps your coffee at 300 km/h even when you're parked."),
   p('sedan', 'Fake Ferrari Engine Speaker', 'Pure Ego', 'sedan-speaker', 40, "Your car sounds like a supercar. Your actual engine doesn't have to know."),
+  p('sedan', 'Premium Tire AIR', 'Vintage Reserve', 'sedan-air', 18, 'The same air as outside, but your tires will know the difference.'),
 
   p('cat', 'Cardboard Box', 'Best Seller', 'cat-box', 2, 'If it fits, you sits.'),
   p('cat', 'Ball of Yarn', 'Chaos Starter', 'cat-yarn', 3, 'Hours of unravelling, then someone else tidies up.'),
