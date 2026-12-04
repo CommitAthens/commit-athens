@@ -1,0 +1,151 @@
+import { useEffect, useRef, useState } from "react";
+import { getObjectState, objectRadiusPx } from "../../shared/objectState";
+import {
+  HOLD_SECONDS,
+  ROUND_SECONDS,
+  isFit,
+  pointsFor,
+  randomTarget,
+  type Target,
+} from "./logic";
+
+type Phase = "idle" | "playing" | "over";
+
+interface Frame {
+  target: Target;
+  hold: number; // 0..1
+  fit: boolean;
+  timeLeft: number;
+  score: number;
+  filled: number;
+}
+
+/**
+ * Mini game overlay: move/resize the object into the ring, hold 1 s to score.
+ * Reads objectState only, so it works with the mouse before hand tracking is done.
+ * Owner: Person 3.
+ */
+export function Game() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [size, setSize] = useState({ w: 1, h: 1 });
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const update = () => setSize({ w: host.clientWidth, h: host.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const host = hostRef.current;
+    if (!host) return;
+
+    const start = performance.now();
+    let targetShownAt = start;
+    let holdStart: number | null = null;
+    let score = 0;
+    let filled = 0;
+    let target = randomTarget(host.clientWidth, host.clientHeight);
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      const timeLeft = Math.max(0, ROUND_SECONDS - (now - start) / 1000);
+      const fit = isFit(getObjectState(), target, w, h);
+
+      if (fit) holdStart ??= now;
+      else holdStart = null;
+      let hold =
+        holdStart === null ? 0 : (now - holdStart) / 1000 / HOLD_SECONDS;
+
+      if (hold >= 1) {
+        score += pointsFor((now - targetShownAt) / 1000);
+        filled += 1;
+        target = randomTarget(w, h);
+        targetShownAt = now;
+        holdStart = null;
+        hold = 0;
+      }
+
+      setFrame({ target, hold, fit, timeLeft, score, filled });
+      if (timeLeft <= 0) {
+        setPhase("over");
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [phase]);
+
+  const ringR = frame ? objectRadiusPx(frame.target.scale, size.w, size.h) : 0;
+  const circumference = 2 * Math.PI * ringR;
+
+  return (
+    <div ref={hostRef} className="pointer-events-none absolute inset-0">
+      {phase === "playing" && frame && (
+        <>
+          <svg
+            className="absolute inset-0 h-full w-full"
+            data-testid="game-ring"
+          >
+            <circle
+              cx={frame.target.x * size.w}
+              cy={frame.target.y * size.h}
+              r={ringR}
+              fill="none"
+              stroke={frame.fit ? "#34d399" : "#ffffff"}
+              strokeOpacity={frame.fit ? 0.9 : 0.6}
+              strokeWidth={4}
+              strokeDasharray="10 8"
+            />
+            <circle
+              cx={frame.target.x * size.w}
+              cy={frame.target.y * size.h}
+              r={ringR}
+              fill="none"
+              stroke="#34d399"
+              strokeWidth={8}
+              strokeLinecap="round"
+              strokeOpacity={frame.hold > 0 ? 1 : 0}
+              strokeDasharray={`${circumference * frame.hold} ${circumference}`}
+              transform={`rotate(-90 ${frame.target.x * size.w} ${frame.target.y * size.h})`}
+            />
+          </svg>
+          <div className="absolute top-4 left-1/2 flex -translate-x-1/2 gap-6 rounded-full bg-black/60 px-6 py-2 text-lg font-semibold tabular-nums">
+            <span>⏱ {Math.ceil(frame.timeLeft)}s</span>
+            <span data-testid="game-score">★ {frame.score}</span>
+          </div>
+        </>
+      )}
+
+      {phase !== "playing" && (
+        <div className="pointer-events-auto absolute right-4 bottom-4 flex items-center gap-4 rounded-2xl bg-black/60 p-4">
+          {phase === "over" && frame && (
+            <p className="text-lg">
+              Score <b className="text-2xl text-emerald-400">{frame.score}</b> ·{" "}
+              {frame.filled} rings
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setFrame(null);
+              setPhase("playing");
+            }}
+            className="rounded-xl bg-emerald-500 px-5 py-2 text-lg font-bold text-black hover:bg-emerald-400"
+          >
+            {phase === "over" ? "Play again" : "Play"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
