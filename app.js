@@ -35,6 +35,7 @@ function showCampus(university) {
   $("campus-logo").innerHTML = logoSvg(university.id);
   $("campus-name").textContent = university.name;
   $("campus-motto").textContent = university.motto;
+  $("campus-about").replaceChildren(...university.about.map((text) => element("p", "", text)));
   $("apply-status").textContent = "";
   $("finder").hidden = true;
   $("campus").hidden = false;
@@ -42,14 +43,52 @@ function showCampus(university) {
   window.scrollTo(0, 0);
 }
 
+// A class with details becomes a button that opens them; a plain name is just a row.
+function classRow(course, code, id) {
+  const li = document.createElement("li");
+  const details = typeof course === "object";
+  const row = element(details ? "button" : "div", "course");
+  row.append(
+    element("span", "course-code", code),
+    element("span", "course-name", details ? course.name : course));
+  li.append(row);
+  if (!details) return li;
+
+  const facts = element("dl", "course-facts");
+  for (const [label, value] of [
+    ["Instructor", course.instructor],
+    ["Schedule", course.schedule],
+    ["Location", course.room],
+    ["Credits", course.credits],
+  ]) {
+    const fact = document.createElement("div");
+    fact.append(element("dt", "", label), element("dd", "", value));
+    facts.append(fact);
+  }
+  const panel = element("div", "course-details");
+  panel.id = id;
+  panel.hidden = true;
+  panel.append(element("p", "", course.description), facts);
+
+  row.type = "button";
+  row.setAttribute("aria-expanded", "false");
+  row.setAttribute("aria-controls", id);
+  row.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    row.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  li.append(panel);
+  return li;
+}
+
 function showSemester(index) {
-  const semester = SEMESTERS[index];
-  $("semester-title").textContent = semester.title;
-  $("class-list").replaceChildren(...semester.classes.map((name) => {
-    const li = document.createElement("li");
-    li.textContent = name;
-    return li;
-  }));
+  const { title, classes } = SEMESTERS[index];
+  $("semester-title").textContent = title;
+  const clickable = classes.some((course) => typeof course === "object");
+  $("semester-meta").textContent =
+    `${classes.length} courses${clickable ? " · select a course for details" : ""}`;
+  $("class-list").replaceChildren(...classes.map((course, i) =>
+    classRow(course, `BRV ${(index + 1) * 100 + i + 1}`, `course-${index}-${i}`)));
   [...$("semester-buttons").children].forEach((el, i) =>
     el.setAttribute("aria-pressed", String(i === index)));
 }

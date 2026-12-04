@@ -32,25 +32,42 @@
 </main>
 
 <main id="campus" hidden>
-  <section class="hero">
-    <img class="scene" src="image/campus.jpg" width="1920" height="1072"
-         alt="A grand ivy-covered university hall standing next to a run-down annex with a tarp on its roof">
-    <div class="hero-text">
-      <button type="button" class="link" id="back">&larr; All universities</button>
+  <header class="masthead">
+    <div class="wrap">
       <div id="campus-logo"></div>
-      <h1 id="campus-name"></h1>
-      <p id="campus-motto"></p>
+      <div class="masthead-text">
+        <h1 id="campus-name"></h1>
+        <p id="campus-motto"></p>
+      </div>
+      <button type="button" id="back">&larr; All universities</button>
+    </div>
+  </header>
+
+  <img class="scene" src="image/campus.jpg" width="1920" height="1072"
+       alt="A grand ivy-covered university hall standing next to a run-down annex with a tarp on its roof">
+
+  <section class="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">About the university</h2>
+      <div id="campus-about"></div>
     </div>
   </section>
 
-  <section class="content">
-    <h2>Choose a semester</h2>
+  <section class="wrap programme" aria-labelledby="programme-title">
+    <h2 id="programme-title">Programme of study</h2>
+    <p class="lead">Four semesters, no known exit.</p>
     <nav id="semester-buttons" aria-label="Semesters"></nav>
-    <div id="semester-panel" aria-live="polite">
-      <h3 id="semester-title"></h3>
+    <div id="semester-panel">
+      <div class="panel-head">
+        <h3 id="semester-title" aria-live="polite"></h3>
+        <span id="semester-meta"></span>
+      </div>
       <ol id="class-list"></ol>
     </div>
-    <div class="apply">
+  </section>
+
+  <section class="apply">
+    <div class="wrap">
       <h2>Somehow still interested?</h2>
       <button type="button" id="apply">Apply now (download PDF)</button>
       <p id="apply-status" role="status"></p>
