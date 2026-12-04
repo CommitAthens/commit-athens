@@ -610,9 +610,13 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
 
   return (
     <div className="absolute inset-0 flex items-start justify-center pt-[190px]">
+      {/* Boss background: full screen, centered on the face, dark overlay for readability */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/boss/lord_cookie_2400.jpg" alt="" className="fixed inset-0 z-0 h-full w-full object-cover object-center" />
+      <div className="fixed inset-0 z-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
       <div
         key={hurt}
-        className={`animate-pop-in relative h-[min(600px,calc(100dvh-200px))] w-[1000px] rounded-3xl border-8 border-amber-900 bg-gradient-to-b from-amber-200 to-amber-400 p-6 text-center text-amber-950 shadow-[0_30px_120px_rgba(0,0,0,0.6)] ${shaking ? "animate-shake" : ""}`}
+        className={`animate-pop-in relative z-10 h-[min(600px,calc(100dvh-200px))] w-[1000px] rounded-3xl border-8 border-amber-900/80 bg-black/30 p-6 text-center text-amber-100 shadow-[0_30px_120px_rgba(0,0,0,0.6)] ${shaking ? "animate-shake" : ""}`}
       >
         <p className="text-sm font-black uppercase tracking-[0.4em]">Final boss</p>
         <h3 className="text-4xl font-black">LORD COOKIE, KEEPER OF CONSENT</h3>
@@ -626,7 +630,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
         </div>
         <p className="mt-1 font-bold">HP {hp} / {BOSS_HP}</p>
 
-        <p className="animate-wobble mt-1 text-7xl leading-none">🍪</p>
+        <div className="h-20" /> {/* room for the face in the background */}
         <p className="font-serif text-xl italic">{boast ? `"${boast}"` : "\"ACCEPT ME. ACCEPT ALL OF ME.\""}</p>
 
         {/* Big trap buttons */}

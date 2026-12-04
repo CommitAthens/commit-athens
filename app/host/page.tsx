@@ -659,6 +659,9 @@ export default function HostPage() {
       ref={screenRef}
       className={`fixed inset-0 overflow-hidden ${phase === "playing" || phase === "intro" ? "cursor-none" : ""}`}
     >
+      {/* Preload the boss background so it does not pop in late */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/boss/lord_cookie_2400.jpg" alt="" className="pointer-events-none absolute h-px w-px opacity-0" />
       <NewsPage blur={phase === "playing"} revealed={phase !== "lobby" && phase !== "intro"} />
 
       {/* Channel problem: we are rebuilding it */}
