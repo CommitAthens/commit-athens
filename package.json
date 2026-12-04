@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "agent:setup": "node scripts/setup-agent.mjs",
+    "images": "node scripts/gen-images.mjs",
     "build": "next build --webpack",
     "lint": "eslint ."
   },
