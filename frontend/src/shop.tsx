@@ -1,0 +1,71 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { CartItem, Kind, Order, Product } from './types'
+
+const STORAGE_KEY = 'animal-shopping-v2'
+
+type State = { kind: Kind | null; cart: CartItem[]; order: Order | null }
+
+type Shop = State & {
+  cartCount: number
+  cartTotal: number
+  chooseKind(kind: Kind): void
+  resetKind(): void
+  setQty(product: Product, qty: number): void
+  qtyOf(productId: string): number
+  completeOrder(order: Order): void
+}
+
+const empty: State = { kind: null, cart: [], order: null }
+
+function load(): State {
+  try {
+    return { ...empty, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') }
+  } catch {
+    return empty
+  }
+}
+
+const ShopContext = createContext<Shop | null>(null)
+
+export function ShopProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>(load)
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  }, [state])
+
+  // Each kind brings its own shop theme; apply it as CSS variables.
+  const theme = state.kind?.theme
+  useEffect(() => {
+    const root = document.documentElement
+    const names = Object.keys(theme ?? {}).map((key) => `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`)
+    names.forEach((name, i) => root.style.setProperty(name, Object.values(theme ?? {})[i]))
+    return () => names.forEach((name) => root.style.removeProperty(name))
+  }, [theme])
+
+  const shop: Shop = {
+    ...state,
+    cartCount: state.cart.reduce((sum, item) => sum + item.qty, 0),
+    cartTotal: state.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0),
+    chooseKind: (kind) => setState({ kind, cart: [], order: null }),
+    resetKind: () => setState(empty),
+    qtyOf: (productId) => state.cart.find((item) => item.product.id === productId)?.qty ?? 0,
+    setQty: (product, qty) =>
+      setState((s) => {
+        const others = s.cart.filter((item) => item.product.id !== product.id)
+        const exists = others.length !== s.cart.length
+        if (qty <= 0) return { ...s, cart: others }
+        if (!exists) return { ...s, cart: [...s.cart, { product, qty }] }
+        return { ...s, cart: s.cart.map((item) => (item.product.id === product.id ? { product, qty } : item)) }
+      }),
+    completeOrder: (order) => setState((s) => ({ ...s, cart: [], order })),
+  }
+
+  return <ShopContext.Provider value={shop}>{children}</ShopContext.Provider>
+}
+
+export function useShop() {
+  const shop = useContext(ShopContext)
+  if (!shop) throw new Error('useShop must be used inside ShopProvider')
+  return shop
+}
