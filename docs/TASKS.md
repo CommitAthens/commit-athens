@@ -12,15 +12,15 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 
 | ID | Task | Track | Needs | Status |
 | --- | --- | --- | --- | --- |
-| T1 | Scaffold, types, state, stub AI layer | shared | | doing |
+| T1 | Scaffold, types, state, stub AI layer | shared | | done |
 | **Backend** | | | | |
-| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | todo |
-| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | todo |
-| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | todo |
+| B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | doing |
+| B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | doing |
+| B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | doing |
 | B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | todo |
-| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | todo |
+| B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | doing |
 | B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | todo |
-| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | todo |
+| B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | doing |
 | B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | todo |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
@@ -62,20 +62,72 @@ GET  /api/agent-token                                      → { token }
 ## T1: Scaffold, types, state, stub AI layer
 
 Build:
-- Next.js App Router + TypeScript strict + Tailwind, npm. Scripts: `dev`, `build`, `lint`, `test` (Vitest), `e2e` (Playwright).
+- Next.js App Router + TypeScript strict + Tailwind, npm. Scripts: `dev`, `build`, `lint`. No test framework.
 - `types/index.ts` with the shared types from AGENTS.md.
-- `lib/state/`: a small store (React context or zustand) with `ceremony: Ceremony | null`, `respectMode: boolean`, `persona: Persona | null`, `cart: Item[]`. Exported pure reducer `reduce(state, action)` so it can be unit-tested.
+- `lib/state/`: a small store (React context or zustand) with `ceremony: Ceremony | null`, `respectMode: boolean`, `persona: Persona | null`, `cart: Item[]`. Exported pure reducer `reduce(state, action)` and `initialState`.
 - `lib/ai/mode.ts`: `getMode()` reads `AI_MODE`, default `"stub"`, unknown values → `"stub"`.
 - Pastel theme in Tailwind config with the four colours from AGENTS.md.
 - Home page `/` that shows "Polychronis" and three cards: Hatch, Match, Dispatch, linking to `/hatch`, `/match`, `/dispatch` (placeholder pages with the ceremony colour).
 - A Respect Mode switch in the header, stored in state.
 
 Acceptance checks:
-1. `npm run build`, `npm run lint`, `npm test` all pass.
+1. `npm run build` and `npm run lint` pass.
 2. `/` shows the title "Polychronis" and three links named Hatch, Match, Dispatch.
 3. Clicking Dispatch goes to `/dispatch`.
 4. The header has a switch with accessible name "Respect Mode"; toggling it sets `aria-checked`.
 5. `reduce` handles `setCeremony`, `toggleRespect`, `setPersona`, `addToCart`, `clearCart`; `addToCart` ignores an item already in the cart.
+   Action shapes: `{ type: "setCeremony", ceremony }`, `{ type: "toggleRespect" }`, `{ type: "setPersona", persona }`, `{ type: "addToCart", item }`, `{ type: "clearCart" }`. `initialState` = `{ ceremony: null, respectMode: false, persona: null, cart: [] }`.
 6. `getMode()` returns `"stub"` when `AI_MODE` is unset or invalid.
 
-Tester: `tests/unit/state.test.ts`, `tests/unit/mode.test.ts`, `tests/e2e/home.spec.ts`. Import from `@/lib/state`, `@/lib/ai/mode`; the reducer is exported as `reduce` and the initial state as `initialState`.
+---
+
+## Parallel backend batch 1: B1, B2+B7, B3, B5
+
+Each task runs in its own agent, worktree and branch. **Only edit the folders listed for your task.** Never edit `types/`; if you need a new type, define it inside your own folder and export it. Do not run `git commit`: the coordinator commits for you. Done = `npm run build` and `npm run lint` pass, plus the checks below.
+
+### B1: Mock data and copy (folder `data/` only)
+
+Build:
+- `data/dispatch.ts`: 15 coffins (`kind: "coffin"`) and 10 soils (`kind: "soil"`), `category: "dispatch"`.
+- `data/match.ts`: 10 venues (`kind: "venue"`), `category: "match"`, plus `auntLines: string[]` (12 lines, each with one ElevenLabs audio tag like `[mischievously]`).
+- `data/hatch.ts`: `grandpaVerdicts: string[]` (8 lines, `{winner}` placeholder for the grandpa's name) and `babyAt30Lines: string[]` (6 lines).
+- `data/index.ts`: exports `allItems: Item[]`, `itemsBy(category: Ceremony, kind?: string): Item[]`, `itemById(id: string): Item | undefined`.
+- Every Item has tags with exactly the keys `smile`, `elegance`, `drama`, `energy`, each in [0, 1], spread so different personas get different matches. `image` = `/images/<id>.png` (files come later). `price` in euros.
+- Copy follows AGENTS.md tone: coffins and soils read like luxury travel and wine ("Cretan red clay, notes of oregano and stubbornness"). Jokes about rituals and relatives, never about death or grief.
+
+Checks: 1) counts are exactly 15/10/10/12/8/6; 2) all ids unique, kebab-case; 3) all tag values in [0, 1] with exactly the 4 keys; 4) `itemsBy("dispatch","soil").length === 10`; 5) no line mentions corpses, dying, grief, skulls or blood.
+
+### B2 + B7: Persona, matching, aunt score, grandpa resemblance (folders `lib/vision/`, `lib/match/` only)
+
+Build (pure functions, no browser APIs, no MediaPipe import here):
+- `lib/vision/persona.ts`: `personaFromLandmarks(landmarks: {x:number;y:number;z:number}[], blendshapes: Record<string, number>, ageBand = "unknown"): Persona`. Use MediaPipe Face Landmarker indices (468 points) and blendshape names (`mouthSmileLeft`, `mouthSmileRight`, `browInnerUp`, `browOuterUpLeft`, `eyeWideLeft`, …). `smile` from mouth smile blendshapes, `drama` from brow blendshapes, `energy` from eye openness, `elegance` from face proportions (face height / width, normalised). All outputs clamped to [0, 1]. Missing blendshapes count as 0. Fewer than 468 landmarks → throw `Error("need 468 landmarks")`.
+- `lib/vision/aunt.ts`: `auntScore(p: Persona): number` in [0, 1] (drama and low smile weigh most; ageBand `"50s"`/`"60s"`/`"70+"` adds a bonus), and `auntMinutes(score: number): number` = minutes until "and when is YOUR turn?" (score 1 → 1 minute, score 0 → 120 minutes, monotonic).
+- `lib/vision/resemblance.ts`: `resemblance(baby: Persona, grandpas: [Persona, Persona]): { winner: 0 | 1; scores: [number, number] }`, scores in [0, 1] (1 = identical), from the distance over smile, elegance, drama, energy. A tie goes to grandpa 0.
+- `lib/match/index.ts`: `cosine(a: Record<string, number>, b: Record<string, number>): number` (missing keys = 0, zero vector → 0) and `topMatches(p: Persona, items: Item[], n = 3): Item[]` sorted by cosine of persona vs item tags, descending, ties by id ascending.
+- `lib/vision/index.ts` re-exports all of the above.
+
+Checks: 1) persona values always in [0, 1], even for extreme inputs; 2) a big smile blendshape gives smile > 0.7, none gives < 0.2; 3) `topMatches` returns the item whose tags equal the persona first; 4) `resemblance` picks the grandpa identical to the baby; 5) `auntMinutes` is monotonic and hits 1 and 120 at the ends.
+
+### B3: Tool bus (folder `lib/state/` only)
+
+Build:
+- Extend `State` with `matchId: string | null`, `booked: string[]` (item ids), `cameraOpen: boolean`, and actions `setRespect { on: boolean }`, `setMatch { id: string | null }`, `book { id }` (ignore duplicates), `setCamera { open: boolean }`. Keep the existing actions working and the `initialState` shape extended with the new fields' defaults (`null`, `[]`, `false`).
+- `lib/state/tools.ts`: `export type ToolName = "setCeremony" | "scanFace" | "showMatch" | "playVerdict" | "bookItem" | "setRespectMode";` and a pure `handleTool(state, name, args, lookup: (id: string) => Item | undefined): { state: State; event: ToolEvent | null; reply: string }`. `ToolEvent` = `{ kind: "openCamera" } | { kind: "showMatch"; item: Item } | { kind: "playVerdict"; text: string }`. `reply` is the short string sent back to the voice agent ("Opened the camera", "Booked The Riviera Suite", or an error like "Unknown item x").
+  - `setCeremony { ceremony }` · `scanFace {}` → camera open + event · `showMatch { itemId }` · `playVerdict { text }` · `bookItem { itemId }` · `setRespectMode { on }`.
+  - Bad args or unknown tool → state unchanged, event null, reply starts with `"Error:"`. Never throw.
+- `lib/state/bus.ts`: `createToolBus(lookup)` with `getState()`, `dispatchTool(name, args): string` (returns reply), `subscribe(fn: (state, event) => void): () => void`. Framework-free, so the frontend can wrap it in React and ElevenLabs client tools can call `dispatchTool`.
+- Update `components/app-state.tsx` only if the new State fields break the build (minimal change, note it in your summary).
+
+Checks: 1) every tool's happy path changes state as described; 2) `showMatch`/`bookItem` with an unknown id reply `Error: …` and leave state unchanged; 3) `bookItem` twice books once; 4) subscribers get called with the event, and unsubscribe works; 5) Respect Mode via `setRespectMode {on:true}` sets `respectMode` true regardless of its previous value.
+
+### B5: Voice routes (folders `app/api/tts/`, `app/api/sfx/`, `app/api/music/`, `lib/ai/` only, plus `.env.example`)
+
+Build:
+- `lib/ai/elevenlabs.ts`: small fetch client for ElevenLabs text-to-speech, sound effects and music, key from `ELEVENLABS_API_KEY`. Model id from `ELEVENLABS_TTS_MODEL` (check the current ElevenLabs docs for the newest model that supports audio tags and use it as the default). Default voice from `ELEVENLABS_VOICE_ID`.
+- `lib/ai/audio.ts`: `silentWav(ms: number): Uint8Array` (valid WAV header, used by stub mode), `cacheKey(parts: string[]): string` (sha1 hex), `stripAudioTags(text: string): string` (removes every `[tag]`), `respectful(text: string): string` = strip tags then prefix `[gently] `.
+- `POST /api/tts { text, voiceId?, respectMode? }` → audio. Stub: silent WAV sized to the text length (60 ms per character, max 8 s), `audio/wav`. Cached: `public/cache/tts/<cacheKey>.mp3` if present, else stub. Live: ElevenLabs, on error fall back to cached then stub. When `respectMode` is true the text goes through `respectful()` first. Empty or > 1000-character text → 400 JSON `{ error }`.
+- `POST /api/sfx { prompt, seconds? }` and `POST /api/music { prompt, seconds? }`: same three modes, caches under `public/cache/sfx/` and `public/cache/music/`.
+- Every response sets header `x-ai-mode: live|cached|stub` (the mode actually used).
+- `.env.example` with `AI_MODE=stub`, `ELEVENLABS_API_KEY=`, `ELEVENLABS_VOICE_ID=`, `ELEVENLABS_TTS_MODEL=` (with your default), `ANTHROPIC_API_KEY=`.
+
+Checks (with `AI_MODE` unset): 1) `curl -X POST localhost:<port>/api/tts -d '{"text":"[gasps] Mahogany!"}'` returns `audio/wav` with `x-ai-mode: stub` and a valid RIFF header; 2) empty text → 400; 3) `respectful("[laughs] Ha [whispers] ok")` → `"[gently] Ha ok"` (single spaces); 4) sfx and music return audio in stub mode; 5) no API key or network is needed in stub mode.

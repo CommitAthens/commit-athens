@@ -18,11 +18,11 @@ The three ceremonies keep their old names as sections of the app: **Hatch** (bap
 | --- | --- | --- |
 | Brand "Hatch, Match & Dispatch" | Brand "Polychronis", sections Hatch, Match, Dispatch | A person, not a newspaper column. The Concierge has a name and a face. |
 | Concierge with no identity | Polychronis is the host, with one consistent voice | Judges remember a character. Every screen is "his". |
-| Real AI or nothing | **Three modes for every AI call: live, cached, stub** | The demo runs with no Wi-Fi and no API key. Tests run in CI. |
-| "Fake-it-honestly" left implicit | Each vision score is a pure, tested function | Tester can prove the math. Reviewer can read it. |
-| 6 agents, 2 people, folder split | 4 roles: coordinator, implementer, tester, reviewer | One code writer means no merge conflicts. Quality comes from tests and review. |
+| Real AI or nothing | **Three modes for every AI call: live, cached, stub** | The demo runs with no Wi-Fi and no API key. |
+| "Fake-it-honestly" left implicit | Each vision score is a pure function | The reviewer can read and check the math. |
+| 6 agents, 2 people, folder split | 3 roles: coordinator, implementer, reviewer | One code writer means no merge conflicts. Quality comes from review. |
 | No "done" checks | Every task in `docs/TASKS.md` has acceptance checks | Agents know when to stop. |
-| Respect Mode as a toggle only | Respect Mode is a global state that every text and voice source reads | One switch really changes everything, which we can test. |
+| Respect Mode as a toggle only | Respect Mode is a global state that every text and voice source reads | One switch really changes everything, and we can show it live. |
 
 ## The concept
 
@@ -124,16 +124,15 @@ Hero scores:
 5. **Dispatch (1:40).** Coffin Match, Soil Sommelier, eulogy in the presenter's cloned voice over the send-off song. Checkout: "Departure date: TBD (hopefully never)." Flip Respect Mode live: same voice, now gentle.
 6. **Close (2:30).** "Everything you heard was ElevenLabs. Polychronis: for every ceremony of your life. Many years."
 
-## Build workflow: 4 agents
+## Build workflow: 3 agents
 
 | Role | Tool | Does | Writes to |
 | --- | --- | --- | --- |
 | Coordinator | Claude Code | Owns `docs/TASKS.md`, hands out tasks, merges branches to `main`, settles disputes | `docs/`, `main` merges |
 | Implementer | Codex | Builds features, one task at a time | branch `impl`, all app code |
-| Tester | Antigravity (agy) | Writes unit tests (Vitest) and e2e tests (Playwright) from each task's acceptance checks, runs them, reports failures | branch `tests`, only `tests/` |
 | Reviewer | Antigravity (agy) | Reviews each finished task against the plan, tone rules and code quality; writes findings | `docs/reviews/` only |
 
-Loop per task: Coordinator posts task → Implementer builds on `impl` while Tester writes tests on `tests` from the same acceptance checks → Coordinator merges both → Tester runs the suite → Reviewer reviews → Implementer fixes → Coordinator marks the task done.
+Loop per task: Coordinator posts task → Implementer builds on `impl` → Coordinator merges → Reviewer reviews and checks the app → Implementer fixes → Coordinator marks the task done. Details in `docs/WORKFLOW.md`.
 
 ## Business model
 

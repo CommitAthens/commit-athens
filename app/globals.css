@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-hatch: #BFE3FF;
+  --color-match: #F7D6E0;
+  --color-dispatch: #D9CCF2;
+  --color-cream: #FFF9F2;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}

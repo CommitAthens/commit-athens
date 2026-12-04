@@ -1,17 +1,31 @@
 "use client";
 
-import { RespectSwitch } from "./RespectSwitch";
+import Link from "next/link";
+import { useAppState } from "@/components/app-state";
 
-type Props = {
-  respectMode: boolean;
-  onToggleRespect: (next: boolean) => void;
-};
+export function Header() {
+  const { state, dispatch } = useAppState();
 
-export function Header({ respectMode, onToggleRespect }: Props) {
   return (
-    <header className="flex items-center justify-between px-4 py-3">
-      <h1 className="font-serif text-2xl tracking-wide text-slate-800">Polychronis</h1>
-      <RespectSwitch checked={respectMode} onChange={onToggleRespect} />
+    <header className="border-b border-stone-200">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <Link href="/" className="font-serif text-xl">Polychronis</Link>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={state.respectMode}
+          onClick={() => dispatch({ type: "toggleRespect" })}
+          className="group flex cursor-pointer items-center gap-2 rounded-full text-sm font-medium"
+        >
+          Respect Mode
+          <span
+            aria-hidden="true"
+            className="flex h-6 w-10 items-center rounded-full bg-stone-200 px-1 group-aria-checked:bg-dispatch"
+          >
+            <span className="size-4 rounded-full bg-stone-600 group-aria-checked:translate-x-4" />
+          </span>
+        </button>
+      </div>
     </header>
   );
 }
