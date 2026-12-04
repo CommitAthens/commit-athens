@@ -26,6 +26,7 @@ let win;
 let timer = null;
 let singTimer = null;
 let singing = false;
+let moving = false; // true only while the pet window is gliding; clicks pass through
 let paused = false;
 let busy = false;
 let lastAction = 0;
@@ -121,12 +122,20 @@ async function surpriseSong({ session = false, manual = false } = {}) {
   let float = Promise.resolve();
   try {
     const lyrics = session ? await song(stats.summary()) : lines.sing();
+    // While gliding, hover events are unreliable: keep the window click-through
+    // so a click can't land on a stale hover target or race the song's audio.
+    moving = true;
+    win.setIgnoreMouseEvents(true, { forward: true });
+    win.webContents.send('moving', true);
     float = singFloat(win, Math.max(6000, Math.min(12000, lyrics.length * 130)));
     await sayFixed(lyrics, { wait: true, cache: false });
   } catch (e) {
     console.error('[song] failed:', e.message);
   } finally {
-    stopFloat(win);
+    await stopFloat(win);
+    moving = false;
+    win.setIgnoreMouseEvents(true, { forward: true }); // default: let renderer re-arm on hover
+    win.webContents.send('moving', false);
     win.webContents.send('singing', false);
     singing = false;
     await float.catch(() => {});
@@ -227,11 +236,15 @@ ipcMain.on('help-answer', () => {
 
 ipcMain.on('done', () => resolveDone && resolveDone());
 ipcMain.on('poke', () => {
+  if (moving || paused) return; // no poke while the window is gliding
   stats.count('pokes');
   sayFixed(lines.poke());
   schedule(); // push the next roast back so they don't overlap
 });
-ipcMain.on('mouse', (_e, overCharacter) => win.setIgnoreMouseEvents(!overCharacter, { forward: true }));
+ipcMain.on('mouse', (_e, overCharacter) => {
+  if (moving) return; // hover is meaningless while the window moves under the cursor
+  win.setIgnoreMouseEvents(!overCharacter, { forward: true });
+});
 
 // Fake ads and fake error dialogs, each on its own random timer scaled by the annoyance level.
 const popupTimers = {};
@@ -261,6 +274,9 @@ function registerHotkeys() {
       popups.closeAllPopups();
       clearTimeout(singTimer);
       stopFloat(win);
+      moving = false;
+      win.setIgnoreMouseEvents(true, { forward: true });
+      win.webContents.send('moving', false);
       win.webContents.send('singing', false);
       singing = false;
     } else {
