@@ -10,10 +10,13 @@ const { speak } = require('./src/voice');
 const { runAction, ACTION_NAMES } = require('./src/actions');
 const { watchApps, frontApp, frontWindow } = require('./src/watcher');
 const lines = require('./src/lines');
+const { spawnAd, closeAllAds } = require('./src/ads');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
+const AD_MIN = Number(process.env.AD_MIN || 40) * 1000;
+const AD_MAX = Number(process.env.AD_MAX || 80) * 1000;
 const WIN_W = 380;
 const WIN_H = 380;
 
@@ -146,6 +149,7 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+M', () => {
     paused = !paused;
     console.log(paused ? '[paused]' : '[resumed]');
+    if (paused) closeAllAds();
     win.webContents.send('paused', paused);
     if (!paused) schedule(1500);
   });
@@ -162,6 +166,8 @@ function registerHotkeys() {
       runAction(name, win);
     });
   });
+  // ⌃⌥7: pop a fake ad now.
+  globalShortcut.register('Control+Alt+7', () => spawnAd());
   // ⌃⌥Q: quit.
   globalShortcut.register('Control+Alt+Q', () => app.quit());
 }
@@ -189,6 +195,13 @@ app.whenReady().then(() => {
   if (process.env.ACTION_TEST) return void setTimeout(actionTest, 1500);
   // Opening hook: a fixed intro line once the window is up, then the roast loop.
   win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
+  // Fake ads on their own random timer.
+  (function adLoop() {
+    setTimeout(() => {
+      if (!paused) spawnAd();
+      adLoop();
+    }, AD_MIN + Math.random() * (AD_MAX - AD_MIN));
+  })();
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
     console.log(`[switch] ${app}`);
