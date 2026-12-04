@@ -1,0 +1,36 @@
+/* Shared look for both decks. System fonts only, no network. */
+:root{--red:#ff3b3b;--blue:#3b9dff;--yel:#ffd23f;--ink:#0d0d12;--paper:#f6f1e6}
+html,body{margin:0;height:100%;background:#050507;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:#14141c;color:#fff;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+/* halftone dots + diagonal split glow */
+.bg{position:absolute;inset:0;
+  background:
+   radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.5px) 0 0/22px 22px,
+   linear-gradient(115deg,rgba(255,59,59,.22) 0 42%,transparent 42% 58%,rgba(59,157,255,.22) 58%),
+   #14141c}
+.slash{position:absolute;top:-200px;bottom:-200px;width:34px;left:50%;background:var(--yel);transform:rotate(25deg);
+  box-shadow:0 0 0 8px var(--ink)}
+.comic{font-family:"Impact","Haettenschweiler","Arial Black","Helvetica Neue",sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:.01em;line-height:.9;
+  -webkit-text-stroke:0;paint-order:stroke fill;
+  text-shadow:6px 6px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink)}
+.red{color:var(--red)}.blue{color:var(--blue)}.yel{color:var(--yel)}
+.tag{display:inline-block;background:var(--yel);color:var(--ink);font-weight:900;padding:10px 22px;
+  border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);transform:rotate(-2deg);text-transform:uppercase}
+.panel{background:var(--paper);color:var(--ink);border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink)}
+/* fake desktop window holding a transparent app frame */
+.desk{position:absolute;border:6px solid var(--ink);box-shadow:16px 16px 0 var(--ink);overflow:hidden;
+  background:linear-gradient(160deg,#dfe6ff 0%,#efe3ff 50%,#ffe6d6 100%)}
+.desk::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:rgba(240,240,245,.92);
+  border-bottom:3px solid var(--ink);z-index:1}
+.desk::after{content:"";position:absolute;left:16px;top:10px;width:14px;height:14px;border-radius:50%;background:#ff5f57;
+  box-shadow:22px 0 #febc2e,44px 0 #28c840;z-index:2}
+.desk img{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);object-fit:cover;z-index:0}
+.burst{position:absolute;display:grid;place-items:center;background:var(--yel);color:var(--ink);
+  clip-path:polygon(50% 0,61% 22%,85% 8%,80% 34%,100% 42%,82% 58%,95% 82%,68% 76%,58% 100%,45% 78%,20% 94%,24% 68%,0 58%,18% 42%,5% 18%,32% 24%)}
+/* frames are opaque white: multiply lets the fake wallpaper show through */
+.desk img{mix-blend-mode:multiply}
+/* crop: --x --y source px of top-left, --s scale. 1440x900 source */
+.desk img.crop{width:calc(1440px * var(--s));height:auto;object-fit:fill;
+  left:calc(-1px * var(--x) * var(--s));top:calc(34px - 1px * var(--y) * var(--s))}

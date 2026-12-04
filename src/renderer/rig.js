@@ -63,6 +63,14 @@ function lerpPose(a, b, t, out = {}) {
 }
 
 const EASES = { inOut: ease.inOut, out: ease.out, in: ease.in, linear: ease.linear, back: ease.back };
+// smootherstep: zero velocity and acceleration at both ends (cross-fades)
+const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
+// Transition lengths (s): every change of animation cross-fades from the pose on screen.
+// Stride: px travelled per second at speed 1, so the cycle phase follows distance.
+const STRIDE = { walk: 120, run: 300, sneak: 70, carry: 120 };
+const ACCEL_T = 0.16;   // s to reach full speed from standstill (and to brake)
+const TURN_T = 0.12;    // s for a facing flip
+const BLEND = { loop: 0.22, shot: 0.18, back: 0.22, arrive: 0.24, air: 0.1, land: 0.07 };
 
 // ---- animations ---------------------------------------------------------------
 // Loop:    { dur, frames: [pose, ...] } evenly spaced, wraps around.
@@ -75,8 +83,9 @@ function def(name, d) {
   const mk = (f) => { const p = { ...base, ...f }; p.gy = groundOffset(p, mode); return p; };
   if (d.loop) {
     const n = d.frames.length;
-    d.keys = d.frames.map((f, i) => [(i / n) * d.dur, mk(f), f.e || 'inOut']);
-    d.keys.push([d.dur, d.keys[0][1], 'inOut']);
+    // loops: evenly spaced keys on a closed Catmull-Rom spline, linear time unless a frame asks
+    d.keys = d.frames.map((f, i) => [(i / n) * d.dur, mk(f), f.e || 'linear']);
+    d.keys.push([d.dur, d.keys[0][1], d.frames[0].e || 'linear']);
   } else {
     d.keys = d.frames.map(([t, f, e]) => [t, mk(f), e || 'inOut']);
     d.dur = d.keys[d.keys.length - 1][0];
@@ -85,18 +94,36 @@ function def(name, d) {
   ANIMS[name] = d;
 }
 
+// Catmull-Rom through p1 -> p2 with neighbours p0, p3; tangents damped (tension)
+// so held poses do not overshoot much.
+function crPose(p0, p1, p2, p3, u, out, tension = 0.8) {
+  const u2 = u * u, u3 = u2 * u;
+  const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+  const m = 0.5 * tension;
+  for (const k of KEYS) {
+    const a = p1[k], b = p2[k];
+    out[k] = h00 * a + h10 * m * (b - p0[k]) + h01 * b + h11 * m * (p3[k] - a);
+  }
+  return out;
+}
+
 function sample(d, t, out) {
-  const keys = d.keys;
+  const keys = d.keys, n = keys.length;
   if (t <= keys[0][0]) return lerpPose(keys[0][1], keys[0][1], 0, out);
-  for (let i = 1; i < keys.length; i++) {
+  for (let i = 1; i < n; i++) {
     if (t <= keys[i][0]) {
-      const [t0, p0] = keys[i - 1];
-      const [t1, p1, e] = keys[i];
+      const [t0, p1] = keys[i - 1];
+      const [t1, p2, e] = keys[i];
       const k = t1 > t0 ? (t - t0) / (t1 - t0) : 1;
-      return lerpPose(p0, p1, (EASES[e] || ease.inOut)(k), out);
+      const u = (EASES[e] || ease.inOut)(k);
+      // neighbours: wrap for loops (last key == first), clamp for one-shots
+      const p0 = i >= 2 ? keys[i - 2][1] : d.loop ? keys[n - 2][1] : p1;
+      const p3 = i + 1 < n ? keys[i + 1][1] : d.loop ? keys[1][1] : p2;
+      // eased segments ('back', 'out', ...) already shape timing: keep tangents gentle there
+      return crPose(p0, p1, p2, p3, u, out, e === 'linear' ? 1 : e === 'back' ? 0 : 0.6);
     }
   }
-  return lerpPose(keys[keys.length - 1][1], keys[keys.length - 1][1], 0, out);
+  return lerpPose(keys[n - 1][1], keys[n - 1][1], 0, out);
 }
 
 def('idle', { loop: true, dur: 1.8, frames: [
@@ -273,7 +300,7 @@ def('jumpjoy', { face: 'happy', frames: [
 def('_crouch', { loop: true, dur: 1, base: { lean: 14, head: 6, lF: 50, kF: 95, lB: 0, kB: 85, aF: -40, eF: 30, aB: -50, eB: 30, sq: 0.9 }, frames: [{}] });
 def('_air', { loop: true, dur: 0.5, base: { lean: 6, head: -10, lF: 60, kF: 90, lB: 10, kB: 100, aF: 150, eF: 20, aB: 130, eB: 30, sq: 1.05 }, frames: [{}, { aF: 160, aB: 140 }] });
 def('_tumble', { loop: true, dur: 0.3, base: { aF: 140, eF: 40, aB: 200, eB: 40, lF: 40, kF: 60, lB: -30, kB: 50 }, frames: [{}, { aF: 170, aB: 230, lF: 20, lB: -50, kF: 30, kB: 90 }] });
-def('_land', { frames: [[0, { lean: 16, lF: 40, kF: 80, lB: -10, kB: 80, aF: 40, aB: -60, sq: 0.86 }], [0.08, { lean: 18, lF: 42, kF: 85, lB: -12, kB: 85, aF: 30, aB: -60, sq: 0.84 }, 'out'], [0.26, {}, 'back']] });
+def('_land', { frames: [[0, { lean: 16, lF: 40, kF: 80, lB: -10, kB: 80, aF: 40, aB: -60, sq: 0.86 }], [0.07, { lean: 18, lF: 42, kF: 88, lB: -12, kB: 88, aF: 30, aB: -60, sq: 0.84 }, 'out'], [0.16, { lean: 6, lF: 20, kF: 30, lB: -8, kB: 30, sq: 0.97 }, 'out'], [0.28, {}, 'inOut']] });
 
 // ---- speech bubble helpers ----------------------------------------------------------
 const FONT = (px) => `700 ${px}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
@@ -323,7 +350,7 @@ export class Stick {
     this.loop = 'idle';        // loop to return to after a one-shot
     this.loopSpeed = 1;
     this.pose = { ...ANIMS.idle.keys[0][1] };
-    this._from = null; this._blend = 1; this._blendDur = 0.12;
+    this._from = null; this._blend = 1; this._blendDur = BLEND.loop;
     this._shot = null;         // { resolve, reject } of the running one-shot
     this._pending = new Set(); // every { reject } we may need to abort
     this._motion = null;       // running moveTo / jumpTo / flyTo
@@ -333,7 +360,8 @@ export class Stick {
   }
 
   // ---- animation control ----------------------------------------------------
-  _switch(name, speed, blend = 0.12) {
+  _switch(name, speed, blend = BLEND.loop) {
+    // snapshot exactly what is on screen now (mid-blend included), then fade from it
     this._from = { ...this.pose };
     this._blend = 0; this._blendDur = blend;
     this.anim = name; this.t = 0; this.speed = speed;
@@ -351,7 +379,7 @@ export class Stick {
     const d = ANIMS[name];
     if (!d || d.loop) return Promise.resolve();
     this._endShot(true);
-    this._switch(name, speed, 0.08);
+    this._switch(name, speed, BLEND.shot);
     if (d.face) { if (this._face === null) this._face = this.expression; this.expression = d.face; }
     return this._track((resolve, reject) => { this._shot = { resolve, reject }; });
   }
@@ -378,11 +406,25 @@ export class Stick {
   // ---- geometry ---------------------------------------------------------------
   // Local joint -> world point (facing, scale, rotation around the hips).
   _world(pt, j) {
-    const s = this.scale, f = this.facing;
+    const s = this.scale, f = this._fd();
     const px = j.hip.x * f * s, py = j.hip.y * s;
     const lx = pt.x * f * s - px, ly = pt.y * s - py;
     const c = Math.cos(this.rotation), sn = Math.sin(this.rotation);
     return { x: this.x + px + lx * c - ly * sn, y: this.y + py + lx * sn + ly * c };
+  }
+
+  // Drawn facing: eases through 0 during a turn so flips do not pop.
+  _fd() {
+    if (this._fv === undefined || Math.abs(this._fv) > 1) return this.facing;
+    const v = this._fv, k = smooth(Math.abs(v));
+    return Math.sign(v || this.facing) * Math.max(0.06, k);
+  }
+  _updateTurn(dt) {
+    if (this._fv === undefined) this._fv = this.facing;
+    if (this._fv !== this.facing) {
+      const step = (2 * dt) / TURN_T;
+      this._fv = Math.abs(this.facing - this._fv) <= step ? this.facing : this._fv + Math.sign(this.facing - this._fv) * step;
+    }
   }
 
   joints() { return solve(this.pose); }
@@ -402,12 +444,17 @@ export class Stick {
   // ---- frame --------------------------------------------------------------------
   update(dt) {
     this.clock += dt;
+    this._updateTurn(dt);
+    if (this._rotSettle) {
+      this.rotation *= Math.exp(-dt * 22);
+      if (Math.abs(this.rotation) < 0.005) { this.rotation = 0; this._rotSettle = false; }
+    }
     let d = ANIMS[this.anim] || ANIMS.idle;
     this.t += dt * this.speed;
     if (!d.loop && this.t >= d.dur) {
       if (d.then) { this.loop = d.then; this.loopSpeed = 1; }
       if (d.face && this._face !== null) { if (this.expression === d.face) this.expression = this._face; this._face = null; }
-      this._switch(this.loop, this.loopSpeed, 0.12);
+      this._switch(this.loop, this.loopSpeed, BLEND.back);
       this._endShot(true);
       d = ANIMS[this.anim];
     }
@@ -415,10 +462,55 @@ export class Stick {
     const target = sample(d, t, {});
     if (this._blend < 1 && this._from) {
       this._blend = Math.min(1, this._blend + dt / this._blendDur);
-      lerpPose(this._from, target, ease.out(this._blend), this.pose);
+      lerpPose(this._from, target, smooth(this._blend), this.pose);
     } else this.pose = target;
     if (this._motion) this._updateMotion(dt);
+    this._secondary(dt);
     if (this.bubble) this._updateBubble(dt);
+  }
+
+  // Secondary motion layered on the sampled pose (never accumulates: the pose is
+  // rebuilt from keys every frame). Springs lag behind the keyed angles.
+  _secondary(dt) {
+    const p = this.pose;
+    const S = this._sec || (this._sec = { x: this.x, vx: 0, ax: 0, head: p.lean + p.head, hv: 0, eF: p.eF, eFv: 0, eB: p.eB, eBv: 0 });
+    dt = Math.min(dt, 1 / 30);
+    if (dt <= 0) return;
+    // horizontal velocity/acceleration in the facing direction (ignore teleports)
+    const dx = this.x - S.x; S.x = this.x;
+    const vx = Math.abs(dx) > 60 ? S.vx : dx / dt;
+    const ax = (vx - S.vx) / dt;
+    S.vx = vx;
+    S.ax += (clamp(ax, -4000, 4000) - S.ax) * Math.min(1, dt * 12);
+    const lying = p.rot < -30 || this.anim === 'sit' || this.anim === 'lie' || this.anim === 'sleep';
+    const spring = (pos, vel, target, freq, zeta) => {
+      const w = freq * 2 * Math.PI;
+      vel += (w * w * (target - pos) - 2 * zeta * w * vel) * dt;
+      return [pos + vel * dt, vel];
+    };
+    // torso leans into acceleration (and a touch into speed)
+    if (!lying && this.air === 0) p.lean += clamp(S.ax * this.facing * 0.006 + vx * this.facing * 0.008, -9, 9);
+    // head lags the torso: world head angle follows on a soft spring, then partially applied
+    const headWorld = p.lean + p.head;
+    [S.head, S.hv] = spring(S.head, S.hv, headWorld, 3.2, 0.55);
+    if (!lying) p.head += clamp((S.head - headWorld) * 0.55, -12, 12);
+    else { S.head = headWorld; S.hv = 0; }
+    // elbows whip and follow through after fast arm moves (punch recoil)
+    [S.eF, S.eFv] = spring(S.eF, S.eFv, p.eF, 4.5, 0.45);
+    [S.eB, S.eBv] = spring(S.eB, S.eBv, p.eB, 4.5, 0.45);
+    p.eF += clamp((S.eF - p.eF) * 0.35, -18, 18);
+    p.eB += clamp((S.eB - p.eB) * 0.3, -15, 15);
+    // breathing when standing still
+    if (this.anim === 'idle' || this.anim === 'guard') {
+      const b = Math.sin(this.clock * 2.6);
+      const f = 1 + 0.012 * b;
+      p.sq *= f; p.gy *= f; p.aF += 2 * b; p.aB -= 2 * b; // gy scales with sq: feet stay planted
+    }
+    // quick squash while turning around
+    if (this._fv !== undefined && this._fv !== this.facing && !lying) {
+      const f = 1 - 0.08 * (1 - Math.abs(this._fv));
+      p.sq *= f; p.gy *= f;
+    }
   }
 
   _updateBubble() {}
@@ -435,7 +527,7 @@ export class Stick {
     const k = clamp(1 - this.air / 260, 0.25, 1);
     ctx.fillStyle = `rgba(0,0,0,${0.28 * k})`;
     ctx.beginPath();
-    ctx.ellipse(this.x + j.hip.x * this.facing * s, floor, 24 * s * k, 5 * s * k, 0, 0, Math.PI * 2);
+    ctx.ellipse(this.x + j.hip.x * this._fd() * s, floor, 24 * s * k, 5 * s * k, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const limbs = [
@@ -506,7 +598,7 @@ export class Stick {
   }
 
   _drawFace(ctx, c, r) {
-    const f = this.facing, s = this.scale;
+    const f = this._fd(), s = this.scale;
     const ex = this.expression;
     const blink = ex !== 'sleepy' && this.clock % 3.7 < 0.12;
     ctx.save();
@@ -598,43 +690,58 @@ export class Stick {
   moveTo(x, { speed = 240, anim = 'run' } = {}) {
     if (!ANIMS[anim] || !ANIMS[anim].loop) anim = 'run';
     this.faceTo(x);
-    const rate = clamp(speed / ({ walk: 120, run: 300, sneak: 70, carry: 120 }[anim] || 150), 0.4, 2.6);
-    return this._startMotion({ kind: 'move', x1: x, v: Math.max(1, speed), anim, rate });
+    const stride = STRIDE[anim] || 150;
+    const rate = clamp(speed / stride, 0.4, 2.6);
+    // keep momentum if we were already moving the same way
+    const prev = this._motion && this._motion.kind === 'move' && Math.sign(this._motion.x1 - this.x) === Math.sign(x - this.x) ? this._motion.vel : 0;
+    return this._startMotion({ kind: 'move', x1: x, v: Math.max(1, speed), anim, rate, stride, vel: prev || 0 });
   }
 
   jumpTo(x, y, { height = 140, duration = 0.55 } = {}) {
     this.faceTo(x);
-    return this._startMotion({ kind: 'jump', x0: this.x, y0: this.y, x1: x, y1: y, h: height, dur: Math.max(0.05, duration), crouch: 0.1 });
+    return this._startMotion({ kind: 'jump', x0: this.x, y0: this.y, x1: x, y1: y, h: height, dur: Math.max(0.05, duration), crouch: 0.13 });
   }
 
   flyTo(x, y, { height = 200, duration = 0.7, spins = 1.5 } = {}) {
-    return this._startMotion({ kind: 'fly', x0: this.x, y0: this.y, x1: x, y1: y, h: height, dur: Math.max(0.05, duration), crouch: 0, spins, r0: this.rotation });
+    this._rotSettle = false;
+    return this._startMotion({ kind: 'fly', x0: this.x, y0: this.y, x1: x, y1: y, h: height, dur: Math.max(0.05, duration), crouch: 0.06, spins, r0: this.rotation });
   }
 
   _updateMotion(dt) {
     const m = this._motion;
     m.t += dt;
     if (m.kind === 'move') {
-      if (this.anim !== m.anim && !this._shot) this._switch(m.anim, m.rate, 0.1);
-      else if (this.anim === m.anim) this.speed = m.rate;
-      const d = m.x1 - this.x;
-      const step = m.v * dt;
-      if (Math.abs(d) <= step) {
+      const d = m.x1 - this.x, dist = Math.abs(d);
+      // ease in and out of speed: accelerate, cruise, brake to land on x1
+      const acc = m.v / ACCEL_T;
+      const brake = Math.sqrt(2 * acc * dist);
+      m.vel = Math.min(m.v, m.vel + acc * dt, Math.max(brake, m.v * 0.12));
+      const step = m.vel * dt;
+      if (this.anim !== m.anim && !this._shot) this._switch(m.anim, 0, BLEND.loop);
+      // cycle phase follows distance travelled, so feet do not slide
+      if (this.anim === m.anim) this.speed = clamp(m.vel / m.stride, 0.25, 2.8);
+      if (dist <= step || dist < 0.5) {
         this.x = m.x1;
         this._land(m, false);
       } else this.x += Math.sign(d) * step;
       return;
     }
-    if (m.t < m.crouch) { this._show('_crouch', 0.06); return; }
+    // anticipation: sink into a crouch, then spring off
+    if (m.t < m.crouch) { this._show('_crouch', m.crouch * 0.85); return; }
     const k = clamp((m.t - m.crouch) / m.dur, 0, 1);
-    this._show(m.kind === 'fly' ? '_tumble' : '_air', 0.08);
+    this._show(m.kind === 'fly' ? '_tumble' : '_air', BLEND.air);
     this.x = lerp(m.x0, m.x1, k);
     const arc = 4 * m.h * k * (1 - k);
     this.y = lerp(m.y0, m.y1, k) - arc;
     this.air = arc;
     if (m.kind === 'fly') this.rotation = m.r0 - this.facing * m.spins * Math.PI * 2 * ease.out(k);
     if (k >= 1) {
-      this.x = m.x1; this.y = m.y1; this.air = 0; this.rotation = 0;
+      this.x = m.x1; this.y = m.y1; this.air = 0;
+      // do not pop a half-spin back upright: roll the remainder out over the landing
+      let r = this.rotation % (Math.PI * 2);
+      if (r > Math.PI) r -= Math.PI * 2; else if (r < -Math.PI) r += Math.PI * 2;
+      this.rotation = r; this._rotSettle = Math.abs(r) > 0.01;
+      if (!this._rotSettle) this.rotation = 0;
       this._land(m, true);
     }
   }
@@ -643,8 +750,8 @@ export class Stick {
     const back = ['walk', 'run', 'sneak'].includes(m.prev) ? 'idle' : m.prev;
     this.loop = back;
     this._motion = null;
-    if (squash) { this._switch('_land', 1, 0.04); this._shot = null; }
-    else this._switch(back, this.loopSpeed, 0.14);
+    if (squash) { this._switch('_land', 1, BLEND.land); this._shot = null; }
+    else this._switch(back, this.loopSpeed, BLEND.arrive);
     m.resolve();
   }
 
@@ -763,9 +870,9 @@ export class Stick {
     this._motion = null; this._shot = null;
     if (this._face !== null) { this.expression = this._face; this._face = null; }
     this.bubble = null;
-    this.rotation = 0; this.air = 0;
+    this.rotation = 0; this.air = 0; this._rotSettle = false;
     this.loop = 'idle'; this.loopSpeed = 1;
-    this._switch('idle', 1, 0.12);
+    this._switch('idle', 1, BLEND.loop);
     for (const p of pending) p.reject(err);
   }
 }

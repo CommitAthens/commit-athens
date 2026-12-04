@@ -60,6 +60,11 @@ export async function fight(d, { bets = true } = {}) {
     good.setAnim('guard');
     rogue.expression = 'angry';
     good.expression = 'angry';
+    // Round and K.O. banners appear over the fighters, not mid-screen.
+    const focus = () => {
+      stage.focus = { x: clamp((rogue.x + good.x) / 2, 320, stage.w - 320), y: clamp(stage.ground - 300, (stage.top || 0) + 160, stage.h) };
+    };
+    focus();
     await hud.show();
 
     let bet = null;
@@ -70,6 +75,7 @@ export async function fight(d, { bets = true } = {}) {
       if (bet) d.toast(`You bet on ${NAMES[bet]}.`, { color: COLOR[bet] });
     }
     sfx.play('ding');
+    focus();
     await hud.round('ROUND 1');
 
     // The secret: one of them is having a better day. The user can still tip it.
@@ -141,6 +147,7 @@ export async function fight(d, { bets = true } = {}) {
     win.setAnim('cheer');
     win.expression = winner === 'rogue' ? 'smug' : 'happy';
     sfx.play(winner === 'good' ? 'cheer' : 'boo');
+    focus();
     await hud.ko(winner);
 
     d.score[winner]++;
@@ -158,6 +165,7 @@ export async function fight(d, { bets = true } = {}) {
     return { winner, bet };
   } finally {
     d.setFight(null);
+    stage.focus = null;
     if (hud.destroy) hud.destroy();
     else stage.remove(hud);
   }

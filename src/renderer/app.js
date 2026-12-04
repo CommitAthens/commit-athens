@@ -16,6 +16,7 @@ bridge.on('cursor', (c) => stage.setCursor(c.x, c.y, c.down));
 bridge.on('world', (w) => {
   stage.world = w;
   if (Number.isFinite(w.ground)) stage.setGround(w.ground);
+  if (Number.isFinite(w.top)) stage.top = w.top;
 });
 bridge.on('settings', (s) => {
   stage.settings = s;

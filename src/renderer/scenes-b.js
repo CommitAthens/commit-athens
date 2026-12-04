@@ -6,6 +6,63 @@ import { sfx } from './sfx.js';
 
 const shuffled = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
+// PATCH gets rid of one fake dialog. Six different ways, so it never
+// looks the same twice in a row.
+async function smash(d, dlg, style) {
+  const { good, rogue } = d;
+  const b = dlg.bbox();
+  const cx = b.x + b.w / 2;
+  const dir = cx < stage.w / 2 ? 1 : -1;
+  const gone = () => { dlg.dead = true; };
+  await good.moveTo(clamp(cx - dir * 40, 60, stage.w - 60), { speed: 640 });
+  if (style === 'stomp') {
+    await good.jumpTo(cx, b.y + 6, { height: 150, duration: 0.45 });
+    const st = good.play('stomp', { speed: 1.3 });
+    await stage.wait(0.15);
+    sfx.play('land');
+    stage.shake(7, 0.2);
+    d.comicText('STOMP!', cx, b.y - 30, { color: '#3b9dff', size: 38 });
+    await Promise.all([st, stage.tween(dlg, { y: stage.h + 220, rotation: dir * 0.5 }, 0.55, ease.in), stage.tween(good, { y: stage.ground }, 0.55, ease.in)]);
+    return gone();
+  }
+  await good.jumpTo(cx - dir * 30, clamp(b.y + b.h + 64, 120, stage.ground), { height: 70, duration: 0.32 });
+  good.faceTo(cx);
+  if (style === 'tear') {
+    const rip = good.play('tear', { speed: 1.4 });
+    await stage.wait(0.12);
+    sfx.play('tear');
+    await Promise.all([rip, dlg.tear()]);
+  } else if (style === 'throw' && rogue.visible) {
+    await good.play('grab', { speed: 1.4 });
+    const toss = good.play('throw', { speed: 1.2 });
+    sfx.play('whoosh');
+    await stage.tween(dlg, { x: rogue.x - b.w / 2, y: rogue.y - 90 - b.h / 2, scale: 0.25, rotation: dir * 5 }, 0.45, ease.in);
+    sfx.play('punch');
+    d.comicText('RETURN TO SENDER', rogue.x, rogue.y - 150, { color: '#3b9dff', size: 26 });
+    rogue.play('hit').catch(() => {});
+    gone();
+    await toss;
+  } else if (style === 'sweep') {
+    const sw = good.play('kick', { speed: 1.2 });
+    await stage.wait(0.14);
+    sfx.play('whoosh');
+    await Promise.all([sw, stage.tween(dlg, { x: dlg.x + dir * (stage.w + 200), rotation: dir * 0.3, alpha: 0.2 }, 0.5, ease.in)]);
+    gone();
+  } else {
+    const up = style === 'uppercut';
+    const hit = good.play(up ? 'uppercut' : 'kick', { speed: 1.3 });
+    await stage.wait(0.15);
+    sfx.play(up ? 'punch' : 'kick');
+    stage.shake(6, 0.18);
+    d.comicText(up ? 'BEGONE!' : 'DENIED!', cx, b.y + b.h / 2, { color: '#3b9dff', size: 38 });
+    stage.burst(cx, b.y + b.h, { count: 12, color: ['#ffffff', '#cfd6e4'], shape: 'rect', speed: 420 });
+    const to = up ? { y: -b.h - 260, rotation: dir * 2.5 } : { x: dlg.x + dir * 900, y: dlg.y - 320, rotation: dir * 4 };
+    await Promise.all([hit, stage.tween(dlg, { ...to, alpha: 0 }, 0.6, ease.in)]);
+    gone();
+  }
+  if (good.y < stage.ground - 2) await good.jumpTo(good.x, stage.ground, { height: 20, duration: 0.25 });
+}
+
 // Fake system dialogs everywhere; the good one rips them down one by one.
 async function dialogs(d) {
   const { rogue, good } = d;
@@ -39,17 +96,39 @@ async function dialogs(d) {
   rogue.setAnim('idle');
   rogue.held = null;
 
+  const styles = shuffled(['tear', 'kick', 'uppercut', 'stomp', 'throw', 'sweep']);
+  let n = 0;
   let sneaky = d.chaos; // extra dialogs the rogue slips in during cleanup
   while (open.length) {
+    // Grand finale: the last few all go at once.
+    if (open.length <= 4 && open.length >= 2 && sneaky <= 0) {
+      await good.moveTo(stage.w / 2, { speed: 680 });
+      good.expression = 'angry';
+      d.quip('good', pick(['ENOUGH!', 'FORCE QUIT!', 'CONTROL. ALT. DELETE!']), { mood: 'shout', ms: 1200 }).catch(() => {});
+      await good.jumpTo(stage.w / 2, clamp(stage.ground - 300, 160, stage.ground), { height: 160, duration: 0.5 });
+      const boom = good.play('jumpjoy', { speed: 1.2 });
+      await stage.wait(0.18);
+      sfx.play('ko');
+      stage.shake(20, 0.5);
+      d.comicText('FORCE QUIT!', stage.w / 2, stage.ground - 420, { color: '#3b9dff', size: 72 });
+      stage.burst(good.x, good.y - 60, { count: 46, color: ['#3b9dff', '#ffffff', '#ffd23f'], shape: 'spark', speed: 900, life: 0.8, gravity: 200 });
+      const blown = open.splice(0);
+      await Promise.all([
+        boom,
+        ...blown.map((dlg) => {
+          const b = dlg.bbox();
+          const ang = Math.atan2(b.y + b.h / 2 - (good.y - 60), b.x + b.w / 2 - good.x);
+          return stage
+            .tween(dlg, { x: dlg.x + Math.cos(ang) * 1700, y: dlg.y + Math.sin(ang) * 1300, rotation: rand(-5, 5), alpha: 0 }, 0.75, ease.in)
+            .then(() => { dlg.dead = true; });
+        }),
+      ]);
+      if (rogue.visible) rogue.flyTo(clamp(rogue.x + (rogue.x < stage.w / 2 ? -200 : 200), 80, stage.w - 80), stage.ground, { height: 160, duration: 0.6, spins: 1 }).catch(() => {});
+      await good.jumpTo(good.x, stage.ground, { height: 20, duration: 0.4 });
+      break;
+    }
     const dlg = open.shift();
-    const b = dlg.bbox();
-    await good.moveTo(clamp(b.x + b.w / 2, 60, stage.w - 60), { speed: 620 });
-    await good.jumpTo(b.x + b.w / 2, clamp(b.y + b.h + 70, 120, stage.ground), { height: 60, duration: 0.3 });
-    const rip = good.play('tear', { speed: 1.4 });
-    await stage.wait(0.12);
-    sfx.play('tear');
-    await Promise.all([rip, dlg.tear()]);
-    await good.jumpTo(good.x, stage.ground, { height: 20, duration: 0.25 });
+    await smash(d, dlg, styles[n++ % styles.length]);
     if (sneaky > 0 && Math.random() < 0.5) {
       sneaky--;
       const extra = new FakeDialog({ kind: pick(FAKE_DIALOG_KINDS), x: rand(40, stage.w - 440), y: rand(70, stage.ground - 420) });
@@ -85,7 +164,7 @@ async function graffiti(d) {
     const g = new Graffiti({
       ...job,
       x: clamp(x + 120, 220, stage.w - 220),
-      y: stage.ground - rand(330, 420),
+      y: stage.ground - rand(250, 300), // low enough for a mop to reach
       color: pick(['#ff3b3b', '#ffd23f', '#ff6ad5']),
       size: job.kind === 'tag' ? 64 : 170,
       rotation: rand(-0.08, 0.08),
@@ -110,11 +189,30 @@ async function graffiti(d) {
   await d.quip('good', reply ? reply.text : pick(['Again?! I just cleaned this screen.', 'This is why we cannot have nice pixels.']), { ms: 1500 });
   rogue.setAnim('laugh');
   for (const g of art) {
+    // Start at the left edge of this drawing and scrub across it, mop up,
+    // so the wipe happens exactly where the mop is.
     const b = g.bbox();
-    await good.moveTo(clamp(b.x + b.w / 2, 60, stage.w - 60), { speed: 420 });
+    await good.moveTo(clamp(b.x, 60, stage.w - 60), { speed: 440 });
+    const tx = clamp(b.x + b.w + 36, 60, stage.w - 60);
+    good.faceTo(tx);
+    good.heldAngle = 0;
     good.setAnim('mop');
     sfx.play('whoosh');
-    await g.wipeAll(1.1);
+    // The paint only goes where the mop has been: the eraser is the brush
+    // head, sampled every frame, not a timer over the whole drawing.
+    const scrub = (async () => {
+      const dur = 1.3;
+      const t0 = stage.time;
+      while (stage.time - t0 < dur && !g.dead) {
+        const hand = good.handPos();
+        g.wipe(hand.x + good.facing * 8, hand.y + 42, 54);
+        await stage.wait(1 / 60);
+      }
+    })();
+    await Promise.all([scrub, stage.tween(good, { x: tx }, 1.3, ease.linear)]);
+    if (!g.dead) await g.wipeAll(0.28);
+    stage.burst(good.x, b.y + b.h / 2, { count: 8, color: ['#ffffff', '#9fe8ff'], speed: 160, gravity: 200 });
+    good.heldAngle = null;
     stage.remove(g);
   }
   good.setAnim('idle');
@@ -179,15 +277,48 @@ async function loiter(d) {
     sfx.play('snore');
     await d.talk('sleep_on_cursor', {}, { only: 'rogue' });
     const start = { x: stage.cursor.x, y: stage.cursor.y };
-    for (let t = 0; t < 8; t += 0.1) {
-      await stage.wait(0.1);
-      if (Math.hypot(stage.cursor.x - start.x, stage.cursor.y - start.y) > 60) break;
-      if (Math.round(t * 10) % 25 === 0) sfx.play('snore');
+    // It is asleep ON the pointer, so while it snores it rides along. The
+    // moment the pointer pulls away it drops from where it actually is,
+    // not from where it first dozed off.
+    d.talk('sleep_on_cursor', {}, { only: 'rogue' }).catch(() => {});
+    const t0 = stage.time;
+    let snored = 0;
+    while (stage.time - t0 < 9) {
+      await stage.wait(1 / 60);
+      const c = stage.cursor;
+      const tx = clamp(c.x, 40, stage.w - 40);
+      const ty = clamp(c.y + 18, 120, stage.ground);
+      // a lazy grip, so the body lags a little behind the pointer
+      rogue.x += (tx - rogue.x) * 0.4;
+      rogue.y += (ty - rogue.y) * 0.4;
+      if (stage.time - t0 - snored > 2.4) {
+        snored = stage.time - t0;
+        sfx.play('snore');
+      }
+      if (Math.hypot(stage.cursor.x - start.x, stage.cursor.y - start.y) > 70) break;
     }
+    // You pulled the pointer out from under it: down it goes.
+    rogue.shutUp();
+    rogue.expression = 'shock';
+    d.comicText('!?', rogue.x, rogue.y - 120, { color: '#ffd23f', size: 40 });
+    sfx.play('whoosh');
+    const fall = clamp((stage.ground - rogue.y) / 900, 0.25, 0.8);
+    await rogue.flyTo(clamp(rogue.x + rand(-60, 60), 60, stage.w - 60), stage.ground, { height: 30, duration: fall, spins: 1 });
+    sfx.play('land');
+    stage.shake(9, 0.25);
+    d.comicText('THUD', rogue.x, rogue.y - 60, { color: '#ffffff', size: 44 });
+    stage.burst(rogue.x, stage.ground, { count: 14, color: ['#d8d8d8', '#ffffff'], speed: 240, spread: Math.PI, gravity: 500 });
+    rogue.expression = 'dizzy';
+    rogue.setAnim('lie');
+    await stage.wait(1.1);
+    await rogue.play('getup');
     rogue.expression = 'angry';
     rogue.setAnim('idle');
-    await rogue.jumpTo(rogue.x, stage.ground, { height: 90, duration: 0.45 });
-    await d.talk('woken', {}, { only: 'rogue' });
+    await d.talk('woken', { files: [] }, { only: 'rogue' });
+    if (Math.random() < 0.6) {
+      await d.enter('good', clamp(rogue.x + 170, 60, stage.w - 60), { speed: 300 });
+      await d.quip('good', pick(['That is what you get for napping on their pointer.', 'Are you okay? Also: deserved.', 'Ten out of ten landing. Zero for the idea.']), { ms: 2000 });
+    }
     return;
   }
   const next = d.prefetch('loiter_window');

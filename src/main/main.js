@@ -124,7 +124,7 @@ function openSettings() {
   settingsWin.loadFile(path.join(ROOT, 'src', 'settings', 'settings.html'));
 }
 
-const SCENES = ['heist', 'dialogs', 'graffiti', 'loiter', 'auction', 'mousekick', 'tip', 'tidy'];
+const SCENES = ['heist', 'rampage', 'hack', 'dialogs', 'graffiti', 'loiter', 'auction', 'mousekick', 'tip', 'tidy', 'hangout'];
 
 function command(type) {
   if (type === 'settings') return openSettings();
@@ -151,7 +151,7 @@ function buildTray() {
 function wireIpc() {
   ipcMain.on('ready', () => {
     const wa = screen.getPrimaryDisplay().workArea;
-    toOverlay('world', { ...world, ground: wa.y + wa.height });
+    toOverlay('world', { ...world, ground: wa.y + wa.height, top: wa.y });
     pushState();
     if (flag('demo')) toOverlay('command', { type: 'demo' });
     else if (flag('scene')) toOverlay('command', { type: `scene:${flag('scene')}` });
@@ -257,7 +257,7 @@ app.whenReady().then(async () => {
       context.start((w) => {
         world = w;
         const wa = screen.getPrimaryDisplay().workArea;
-        toOverlay('world', { ...w, ground: wa.y + wa.height });
+        toOverlay('world', { ...w, ground: wa.y + wa.height, top: wa.y });
       });
     } catch (err) {
       console.warn('[frayme] helper failed to start:', err.message);

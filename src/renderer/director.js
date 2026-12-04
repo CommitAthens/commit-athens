@@ -7,8 +7,14 @@ import { sfx } from './sfx.js';
 import { fight } from './fight.js';
 import * as scenesA from './scenes-a.js';
 import * as scenesB from './scenes-b.js';
+import * as scenesC from './scenes-c.js';
+import { GOOD_ADVICE, ROGUE_QUIPS, GOOD_COMEBACKS, ROGUE_COMEBACKS } from './smalltalk.js';
 
 export const NAMES = { rogue: 'GLITCH', good: 'PATCH' };
+
+// Only these events are about files. Everything else gets no file names,
+// so GLITCH finds something else to talk about.
+const FILE_EVENTS = new Set(['heist', 'file_roast', 'rogue_wins', 'good_wins', 'auction', 'good_tidy']);
 
 // Used when the model and the canned bank both come back empty.
 const LAST_RESORT = {
@@ -26,6 +32,24 @@ export function createDirector({ bridge }) {
   }
   stage.add({ update() {}, draw: (ctx) => { rogue.drawBubble(ctx); good.drawBubble(ctx); } }, Z.BUBBLE);
 
+  // The angel to GLITCH's devil: a small halo that floats over PATCH.
+  stage.add({
+    update() {},
+    draw(ctx) {
+      if (!good.visible) return;
+      const h = good.headPos();
+      ctx.globalAlpha = 0.95 * (good.alpha ?? 1);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(h.x, h.y - 27 + Math.sin(stage.time * 2.2) * 1.5, 14, 4.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffe066';
+      ctx.stroke();
+    },
+  }, Z.STICK + 1);
+
   const scoreboard = new Scoreboard();
   const score = { rogue: 0, good: 0, betsWon: 0, betsLost: 0 };
   let files = [];
@@ -34,6 +58,16 @@ export function createDirector({ bridge }) {
   let auto = false;
   let fightState = null; // set by fight.js while a fight is on
   let lastPoke = 0;
+  let lastScene = '';
+
+  // The last few lines spoken, sent along so the model picks a new angle.
+  const recent = [];
+  const remember = (text) => {
+    recent.push(String(text).slice(0, 40));
+    if (recent.length > 4) recent.shift();
+  };
+  const ANGLES = ['the file extension', 'how old it probably is', 'the naming style', 'what it says about the user', 'the time of day', 'the app in front', 'their productivity', 'an absurd conspiracy'];
+  const avoidHint = () => `fresh angle: ${pick(ANGLES)}. do not reuse: ${recent.join(' | ')}`;
 
   const d = {
     stage, bridge, rogue, good, actors, score, scoreboard, NAMES,
@@ -46,13 +80,15 @@ export function createDirector({ bridge }) {
 
     // Ask main for lines. Never rejects; never waits longer than `maxWait`.
     async banter(event, extra = {}, maxWait = 5) {
-      const ask = bridge.invoke('banter', { event, score, ...extra }).catch(() => null);
+      if (!FILE_EVENTS.has(event) && !('files' in extra)) extra = { ...extra, files: [] };
+      const ask = bridge.invoke('banter', { event, score, extra: avoidHint(), ...extra }).catch(() => null);
       const res = await Promise.race([ask, stage.wait(maxWait).then(() => null)]);
       const lines = res && Array.isArray(res.lines) ? res.lines.filter((l) => l && actors[l.who] && l.text) : [];
       return lines;
     },
     prefetch(event, extra = {}) {
-      const p = bridge.invoke('banter', { event, score, ...extra }).catch(() => null);
+      if (!FILE_EVENTS.has(event) && !('files' in extra)) extra = { ...extra, files: [] };
+      const p = bridge.invoke('banter', { event, score, extra: avoidHint(), ...extra }).catch(() => null);
       return async () => {
         const res = await Promise.race([p, stage.wait(2.5).then(() => null)]);
         return res && Array.isArray(res.lines) ? res.lines.filter((l) => l && actors[l.who] && l.text) : [];
@@ -65,6 +101,7 @@ export function createDirector({ bridge }) {
         if (!who || !who.visible || (only && line.who !== only)) continue;
         const partner = d.other(line.who);
         if (partner.visible) who.faceTo(partner.x);
+        remember(line.text);
         sfx.play('pop');
         await who.say(line.text);
         await stage.wait(0.15);
@@ -89,10 +126,15 @@ export function createDirector({ bridge }) {
       s.alpha = 1;
       s.held = null;
       s.expression = who === 'rogue' ? 'smug' : 'happy';
-      s.y = stage.ground;
-      if (!s.visible) s.x = side === 'left' ? -60 : stage.w + 60;
+      if (!s.visible) {
+        s.x = side === 'left' ? -60 : stage.w + 60;
+        s.y = stage.ground;
+      }
       s.visible = true;
       s.setAnim('idle');
+      // Already on stage and perched somewhere: hop down, do not teleport.
+      if (s.y < stage.ground - 4) await s.jumpTo(clamp(s.x + (x > s.x ? 50 : -50), 60, stage.w - 60), stage.ground, { height: 50, duration: 0.45 });
+      s.y = stage.ground;
       await s.moveTo(clamp(x, 60, stage.w - 60), { speed, anim });
     },
     async exit(who, { anim = 'run', speed = 320 } = {}) {
@@ -153,7 +195,7 @@ export function createDirector({ bridge }) {
   });
 
   // ---- scene runner -------------------------------------------------------
-  const SCENES = { ...scenesA.scenes, ...scenesB.scenes };
+  const SCENES = { ...scenesA.scenes, ...scenesB.scenes, ...scenesC.scenes, hangout: () => hangout(22) };
 
   function cleanup(before) {
     for (const e of [...stage.entities]) if (!before.has(e)) stage.remove(e);
@@ -185,7 +227,11 @@ export function createDirector({ bridge }) {
     try {
       d.log(`scene ${name}`);
       await SCENES[name](d);
-      if (my === gen) await d.exitBoth();
+      // They stay on stage afterwards; hangout() finds them somewhere to sit.
+      for (const s of [rogue, good]) {
+        s.shutUp();
+        if (s.visible) s.setAnim('idle');
+      }
     } catch (err) {
       if (!(err instanceof Aborted)) console.error(`scene ${name} failed`, err);
       rogue.cancel();
@@ -199,17 +245,93 @@ export function createDirector({ bridge }) {
     return true;
   }
 
+  // Between scenes they do not leave. Like an angel and a devil on your
+  // shoulders, they sit on top of the front window (or on the Dock line)
+  // and make small talk until the next scene starts.
+  async function hangout(sec) {
+    const win = d.frontWindow();
+    const seat = (who) => {
+      const leftSide = who === 'rogue';
+      if (win) return { x: clamp(win.x + win.w * (leftSide ? 0.16 : 0.84), 70, stage.w - 70), y: win.y, win };
+      return { x: leftSide ? 110 : stage.w - 110, y: stage.ground, win: null };
+    };
+    const seats = { rogue: seat('rogue'), good: seat('good') };
+    await Promise.all(
+      ['rogue', 'good'].map(async (who) => {
+        const s = actors[who];
+        const to = seats[who];
+        if (!s.visible) await d.enter(who, to.x, { anim: 'walk', speed: 230 });
+        else {
+          if (s.y < stage.ground - 4 && !to.win) await s.jumpTo(s.x, stage.ground, { height: 40, duration: 0.4 });
+          if (Math.abs(s.x - to.x) > 150 && s.y >= stage.ground - 4) await s.moveTo(clamp(to.x + (to.x > s.x ? -90 : 90), 60, stage.w - 60), { speed: 260, anim: 'walk' });
+        }
+        if (to.y < stage.ground - 4) await s.jumpTo(to.x, to.y, { height: 170, duration: 0.65 });
+        else await s.moveTo(to.x, { speed: 220, anim: 'walk' });
+        s.facing = who === 'rogue' ? 1 : -1;
+        s.setAnim('sit');
+        s.expression = who === 'rogue' ? 'smug' : 'happy';
+      }),
+    );
+    // Ride along if the window moves.
+    const follow = stage.add({
+      update() {
+        if (!win) return;
+        const now = ((stage.world && stage.world.windows) || []).find((w) => w.id === win.id);
+        if (!now) return;
+        for (const who of ['rogue', 'good']) {
+          const s = actors[who];
+          const tx = clamp(now.x + now.w * (who === 'rogue' ? 0.16 : 0.84), 70, stage.w - 70);
+          s.x += (tx - s.x) * 0.2;
+          s.y += (now.y - s.y) * 0.2;
+        }
+      },
+      draw() {},
+    });
+    try {
+      let left = sec;
+      while (left > 0) {
+        const gap = Math.min(left, rand(5, 9));
+        await stage.wait(gap);
+        left -= gap;
+        if (left <= 0) break;
+        const goodTurn = Math.random() < 0.55;
+        if (goodTurn) {
+          let text = pick(GOOD_ADVICE);
+          if (Math.random() < 0.35) {
+            const got = (await d.banter('good_tip', { files: [] }, 3)).find((l) => l.who === 'good');
+            if (got) text = got.text;
+          }
+          await d.quip('good', text);
+          if (Math.random() < 0.4) await d.quip('rogue', pick(ROGUE_COMEBACKS), { ms: 1600 });
+        } else {
+          let text = pick(ROGUE_QUIPS);
+          if (Math.random() < 0.35) {
+            const got = (await d.banter('ambient', { files: [], speaker: 'rogue', extra: 'do not mention files; comment on the app or the hour' }, 3)).find((l) => l.who === 'rogue');
+            if (got) text = got.text;
+          }
+          await d.quip('rogue', text);
+          if (Math.random() < 0.5) await d.quip('good', pick(GOOD_COMEBACKS), { ms: 1600 });
+        }
+        left -= 3;
+      }
+    } finally {
+      stage.remove(follow);
+    }
+  }
+
   function nextScene() {
     const s = d.settings;
     const hasFiles = files.length > 0;
-    const pool = [['ambient', 5], ['tip', 3], ['loiter', 3]];
-    if (hasFiles) pool.push(['heist', 5], ['tidy', 2], ['auction', 2]);
+    const pool = [['ambient', 3], ['tip', 3], ['loiter', 3], ['rampage', 3], ['hack', 3]];
+    if (hasFiles) pool.push(['heist', 3], ['tidy', 1], ['auction', 2]);
     if (s.fakeDialogs !== false) pool.push(['dialogs', 1 + d.chaos]);
     if (s.graffiti !== false) pool.push(['graffiti', 1 + d.chaos]);
     if (s.mouseKick) pool.push(['mousekick', 1 + d.chaos]);
-    let roll = Math.random() * pool.reduce((a, [, w]) => a + w, 0);
-    for (const [name, w] of pool) if ((roll -= w) <= 0) return name;
-    return 'ambient';
+    // Never the same scene twice in a row.
+    const fresh = pool.filter(([name]) => name !== lastScene);
+    let roll = Math.random() * fresh.reduce((a, [, w]) => a + w, 0);
+    for (const [name, w] of fresh) if ((roll -= w) <= 0) return (lastScene = name);
+    return (lastScene = 'ambient');
   }
 
   async function autoLoop() {
@@ -222,7 +344,7 @@ export function createDirector({ bridge }) {
         const s = d.settings;
         const lo = Number(s.popMinSec) || 20;
         const hi = Math.max(lo, Number(s.popMaxSec) || 60);
-        await stage.wait(rand(lo, hi) / (0.6 + 0.4 * d.chaos));
+        await hangout(rand(lo, hi) / (0.6 + 0.4 * d.chaos));
       }
     } catch (err) {
       if (!(err instanceof Aborted)) console.error(err);
@@ -232,7 +354,7 @@ export function createDirector({ bridge }) {
   async function demo() {
     await stop();
     const my = gen;
-    const order = ['intro', 'heist', 'dialogs', 'graffiti', 'auction', 'loiter', 'tip'];
+    const order = ['intro', 'heist', 'rampage', 'dialogs', 'hack', 'graffiti', 'auction', 'loiter', 'tip'];
     if (d.settings.mouseKick) order.push('mousekick');
     order.push('outro');
     for (const name of order) {

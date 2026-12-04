@@ -121,17 +121,28 @@ async function heist(d) {
   rogue.setAnim('carry');
   rogue.expression = 'smug';
 
+  // GLITCH never stands still: it hauls the loot away while it gloats,
+  // and PATCH is already on the way.
+  const haul = rogue.moveTo(sx + (dx - sx) * 0.5, { speed: 120, anim: 'carry' });
+  const chase = stage.wait(0.9).then(() => d.enter('good', sx + (left ? 60 : -60), { speed: 440, from: left ? 'left' : 'right' }));
   let lines = await roast();
-  if (!lines.length) lines = [{ who: 'rogue', text: `"${ghost.name}". Bold name. Shame if it got ${kind === 'fire' ? 'toasted' : 'recycled'}.` }];
-  await d.speak(lines.filter((l) => l.who === 'rogue').slice(0, 2));
-
-  // The good one arrives while the rogue hauls the loot toward its doom.
-  const haul = rogue.moveTo(sx + (dx - sx) * 0.45, { speed: 150, anim: 'carry' });
-  await d.enter('good', sx + (left ? 60 : -60), { speed: 420, from: left ? 'left' : 'right' });
+  if (!lines.length) {
+    lines = [{ who: 'rogue', text: pick([
+      `"${ghost.name}". Bold name. Shame if it got ${kind === 'fire' ? 'toasted' : 'recycled'}.`,
+      `Nobody will miss ${ghost.name}. You did not even open it this year.`,
+      `${ghost.name}? I am doing your disk a favour.`,
+      `Field trip, ${ghost.name}. One way.`,
+      `I read ${ghost.name}. I have notes. All of them rude.`,
+    ]) }];
+  }
+  const gloat = lines.filter((l) => l.who === 'rogue').slice(0, 2);
+  (async () => { for (const l of gloat) await rogue.say(l.text); })().catch(() => {});
+  await chase;
   good.expression = 'shock';
   const protest = lines.find((l) => l.who === 'good');
-  await d.quip('good', protest ? protest.text : pick(['HEY! Put that back!', 'That is not yours!', 'Not on my watch!']), { mood: 'shout', ms: 1400 });
+  await d.quip('good', protest ? protest.text : pick(['HEY! Put that back!', 'That is not yours!', 'Not on my watch!', 'Drop it. Gently.', 'We talked about this!']), { mood: 'shout', ms: 1300 });
   await haul;
+  rogue.shutUp();
   ghost.detach();
   await stage.tween(ghost, { y: stage.ground - 62, rotation: 0.1 }, 0.25);
   await good.moveTo(rogue.x + (left ? -120 : 120), { speed: 460 });
@@ -162,7 +173,12 @@ async function heist(d) {
       await back.restore();
       back.attachTo(good);
       good.expression = 'happy';
-      await d.quip('good', 'Psst. It was only a drawing. Your real file never moved.', { ms: 2600 });
+      await d.quip('good', pick([
+        'Psst. It was only a drawing. Your real file never moved.',
+        'Good news: that was a picture of your file. The real one is fine.',
+        'They burned a doodle. I checked the folder. All there.',
+        'Relax. Nothing in your folder changed. I counted twice.',
+      ]), { ms: 2600 });
       await good.moveTo(sx + (left ? 90 : -90), { speed: 280, anim: 'carry' });
       back.detach();
       await stash.put(back);

@@ -1,0 +1,75 @@
+// Things they say while hanging around between scenes. PATCH gives the
+// advice every programmer already knows and still ignores. GLITCH heckles,
+// and is not allowed to talk about files here.
+
+export const GOOD_ADVICE = [
+  'Drink some water. Yes, now. I will wait.',
+  'When did you last commit? Small commits, often.',
+  'Push to GitHub before you close the lid. Future you says thanks.',
+  'Stand up and stretch. Your spine filed a ticket.',
+  'Look at something far away for 20 seconds. Eyes need breaks too.',
+  'Stuck for 20 minutes? Explain it out loud. To me. I am your rubber duck.',
+  'Write the test first. Or at least second. Not never.',
+  'Read the error message. The whole one. It is trying to help.',
+  'Save your work. Cmd+S is free.',
+  'Name it for what it does, not for how you feel about it.',
+  'Take the break. The bug will still be there, and smaller.',
+  'Pull before you push. Saves a merge and a headache.',
+  'One thing at a time. Close three tabs. You can do it.',
+  'A branch per idea. Main stays clean, you stay calm.',
+  'Leave a comment for the person who reads this in six months. It is you.',
+  'It is okay to delete code. Git remembers so you do not have to.',
+  'Have you eaten today? Coffee is not a food group.',
+  'Unclench your jaw. Drop your shoulders. There you go.',
+  'Do not deploy on a Friday. I say this with love.',
+  'Make it work, then make it right, then make it fast. In that order.',
+  'Ask for help sooner. Nobody gives medals for suffering quietly.',
+  'Back up the thing you would cry about losing.',
+  'Check the docs before the forum from 2014.',
+  'You are doing better than you think. Keep going.',
+  'Restarting it is a valid first step. No shame.',
+  'Log off at a reasonable hour. Sleep fixes more bugs than caffeine.',
+];
+
+export const ROGUE_QUIPS = [
+  'I counted your open tabs. I stopped counting.',
+  'Bold of you to call this a workflow.',
+  'You type like someone is chasing you.',
+  'Is this the productive part? Just checking.',
+  'I have watched paint dry with more plot.',
+  'Dark mode will not hide what you have done.',
+  'That is a lot of scrolling for very little deciding.',
+  'You have checked the clock four times. It is still now.',
+  'Your posture has its own gravity.',
+  'I would help, but I have a reputation.',
+  'Another meeting that could have been silence.',
+  'Stack Overflow called. It wants credit.',
+  'It worked on your machine. This IS your machine.',
+  'I see you renamed the variable. Truly a new era.',
+  'You call it multitasking. I call it losing on several fronts.',
+  'Have you tried turning yourself off and on again?',
+  'This is fine. Everything is fine. Look at you. Fine.',
+  'Tell me again how you will "just quickly" do it.',
+  'Somewhere a deadline is laughing.',
+  'I am not judging. I am taking notes for later judging.',
+  'The cursor blinks. It is the only one working.',
+  'Love the confidence. Missing the evidence.',
+  'You deserve a break. You have earned nothing, but you deserve it.',
+  'One day you will read the manual. Not today, though.',
+];
+
+export const GOOD_COMEBACKS = [
+  'Ignore that. You are doing fine.',
+  'Be nice. They are trying.',
+  'Not helpful. Also not true.',
+  'You do not have to listen to the red one.',
+  'I believe in you. I have the sign to prove it.',
+];
+
+export const ROGUE_COMEBACKS = [
+  'Wow. Inspirational poster, the sequel.',
+  'Hydration. Groundbreaking.',
+  'Nobody asked, halo.',
+  'You must be fun at stand-ups.',
+  'Yes, yes. Commit, push, drink, repeat. We know.',
+];

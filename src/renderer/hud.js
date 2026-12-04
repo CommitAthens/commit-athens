@@ -76,8 +76,8 @@ export class FightHud {
       sfx.play('ko');
       stage.shake(18, 0.6);
       this.banner = { text: 'K.O.', size: 200, age: 0 };
-      const cx = stage.w / 2;
-      const cy = stage.h * 0.4;
+      const cx = stage.focus ? stage.focus.x : stage.w / 2;
+      const cy = stage.focus ? stage.focus.y : stage.h * 0.4;
       stage.burst(cx, cy, { count: 40, color: ['#ffd23f', '#ff8a00', '#ffffff'], shape: 'spark', speed: 700, size: 5, life: 0.8, gravity: 300 });
       stage.burst(cx, cy, { count: 10, color: '#ffd23f', shape: 'text', text: '★', speed: 450, size: 6, life: 1.1 });
       await stage.wait(1.1);
@@ -118,7 +118,7 @@ export class FightHud {
   _bars(ctx) {
     const W = clamp(stage.w - 520, 420, 760);
     const cx = stage.w / 2;
-    const top = 18 + (this.slide - 1) * 130;
+    const top = (stage.top || 0) + 18 + (this.slide - 1) * 130;
     const barW = (W - 100) / 2;
     const barH = 24;
     const t = stage.time;
@@ -221,8 +221,8 @@ export class FightHud {
 
   _banner(ctx) {
     const b = this.banner;
-    const cx = stage.w / 2;
-    const cy = stage.h * 0.4;
+    const cx = stage.focus ? stage.focus.x : stage.w / 2;
+    const cy = stage.focus ? stage.focus.y : stage.h * 0.4;
     const k = clamp(b.age / 0.18, 0, 1);
     const s = lerp(2.6, 1, ease.out(k)) * (1 + Math.max(0, 0.06 - b.age * 0.02));
     ctx.save();
@@ -230,7 +230,7 @@ export class FightHud {
     ctx.translate(cx, cy);
     ctx.rotate(-0.05);
     ctx.scale(s, s);
-    let size = b.size;
+    let size = b.size * (stage.focus ? 0.6 : 1);
     ctx.font = `900 italic ${size}px ${PUNCHY}`;
     const mw = ctx.measureText(b.text).width;
     if (mw > stage.w * 0.86) {
@@ -284,7 +284,7 @@ export class BetPrompt {
   }
 
   _card() {
-    return { x: stage.w / 2 - this.w / 2, y: 92 + (this.slide - 1) * 40, w: this.w, h: this.h };
+    return { x: stage.w / 2 - this.w / 2, y: (stage.top || 0) + 92 + (this.slide - 1) * 40, w: this.w, h: this.h };
   }
 
   _btn(side) {
@@ -463,7 +463,7 @@ export class Scoreboard {
     const pw = w + 28;
     const ph = 30;
     const x = stage.w - pw - 14;
-    const y = 14 + (this.a - 1) * 20;
+    const y = (stage.top || 0) + 14 + (this.a - 1) * 20;
     ctx.globalAlpha = this.a;
     const sc = 1 + this.bump * 0.12;
     ctx.translate(x + pw / 2, y + ph / 2);

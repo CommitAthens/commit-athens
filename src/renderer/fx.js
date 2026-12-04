@@ -909,6 +909,11 @@ export class Graffiti {
   }
 
   update(dt) {
+    // wipeAll tweens wipeX, so the canvas has to know it moved.
+    if (this.wipeX !== this._lastWipeX) {
+      this._lastWipeX = this.wipeX;
+      this._dirty = true;
+    }
     const done = this.progress * this.total;
     for (const d of this.drips) if (d.t0 === null && done >= d.at) d.t0 = stage.time;
     if (this._fading) {
