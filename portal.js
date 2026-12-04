@@ -31,7 +31,7 @@ let level = 0;
 let found = false;
 
 function showScreen(id) {
-  for (const screen of ["finder", "campus", "accepted", "portal"]) $(screen).hidden = screen !== id;
+  for (const screen of ["finder", "campus", "accepted", "portal", "degree"]) $(screen).hidden = screen !== id;
   window.scrollTo(0, 0);
 }
 

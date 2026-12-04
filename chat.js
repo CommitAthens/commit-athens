@@ -1,4 +1,5 @@
-// ChatGPA, the portal's study assistant. Replies arrive through server.js.
+// ChatGPA, the portal's study assistant. Known questions are answered from
+// CHAT_ANSWERS in data.js; for everything else replies arrive through server.js.
 const chatHistory = [];
 
 function addBubble(who, text) {
@@ -8,12 +9,28 @@ function addBubble(who, text) {
   return bubble;
 }
 
+const cannedAnswer = (text) =>
+  CHAT_ANSWERS.find((entry) => entry.match.every((pattern) => pattern.test(text)))?.answer;
+
+function setChatBusy(busy) {
+  for (const el of [$("chat-send"), ...$("chat-suggestions").children]) el.disabled = busy;
+}
+
 async function sendToChat(text) {
   addBubble("user", text);
   chatHistory.push({ role: "user", text });
   const bubble = addBubble("assistant", "ChatGPA is thinking...");
-  $("chat-send").disabled = true;
+  setChatBusy(true);
   try {
+    const known = cannedAnswer(text);
+    if (known) {
+      await new Promise((resolve) => setTimeout(resolve, 900)); // pretend to think
+      bubble.textContent = known;
+      // Start of the answer first: these are longer than the chat window.
+      $("chat-log").scrollTop = bubble.offsetTop - $("chat-log").offsetTop - 8;
+      chatHistory.push({ role: "assistant", text: known.slice(0, 2000) });
+      return;
+    }
     if (location.protocol === "file:") {
       throw new Error("I am asleep. Run \"node server.js\" and open http://localhost:8000 to wake me up.");
     }
@@ -39,11 +56,16 @@ async function sendToChat(text) {
     bubble.classList.add("error");
     bubble.textContent = error instanceof TypeError
       ? "The connection dropped. Is server.js still running?" : error.message;
+  } finally {
+    setChatBusy(false);
   }
-  $("chat-send").disabled = false;
 }
 
 addBubble("assistant", "Hi, I am ChatGPA. I have read none of the course books, but I am very confident. Which class shall we pass?");
+
+for (const { question } of CHAT_ANSWERS) {
+  $("chat-suggestions").append(button(question, () => sendToChat(question)));
+}
 
 $("chat-form").addEventListener("submit", (event) => {
   event.preventDefault();

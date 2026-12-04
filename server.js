@@ -19,6 +19,7 @@ const FILES = {
   "app.js": "text/javascript",
   "portal.js": "text/javascript",
   "chat.js": "text/javascript",
+  "degree.js": "text/javascript",
   "image/campus.jpg": "image/jpeg",
 };
 
