@@ -9,6 +9,7 @@ import { Sim } from './sim/Sim.ts';
 import { CONFIG, type Intent } from './core/Config.ts';
 import { Renderer } from './view/Renderer.ts';
 import { Audio } from './audio/Audio.ts';
+import { Cutscene } from './view/Cutscene.ts';
 
 /* ---------------- αποθήκευση με άμυνα ---------------- */
 interface Save { best: number; bestMeters: number; bestChips: number;
@@ -50,6 +51,10 @@ const screens = {
 };
 const hud = $('hud');
 
+/** Πλήκτρο G = άμεσο game over. Μόνο στο `npm run dev` ή με ?debug στη διεύθυνση. */
+const DEBUG = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 function show(name: keyof typeof screens | null, announce?: string): void {
   for (const [k, el] of Object.entries(screens)) el.classList.toggle('hidden', k !== name);
   hud.classList.toggle('hidden', name !== null);
@@ -71,6 +76,7 @@ try {
 
 const audio = new Audio();
 const sim = new Sim();
+const cine = new Cutscene(canvas, hud);
 renderer.opts.reducedMotion = save.motion;
 renderer.setQuality(save.quality);
 audio.setMuted(!save.sound);
@@ -150,6 +156,7 @@ addEventListener('keydown', (e) => {
   const action = KEYS[e.code];
   if (!action) {
     if (e.code === 'F2') { debugOn = !debugOn; elDebug.classList.toggle('hidden', !debugOn); }
+    if (e.code === 'KeyG' && DEBUG && state === 'running' && !e.repeat) sim.debugCatch();
     return;
   }
   // το Space δεν πρέπει να πατά ταυτόχρονα και το εστιασμένο κουμπί
@@ -243,7 +250,7 @@ on('opt-quality', () => {
 });
 
 /* ---------------- καταστάσεις ---------------- */
-type State = 'title' | 'intro' | 'running' | 'paused' | 'over';
+type State = 'title' | 'intro' | 'running' | 'paused' | 'ending' | 'over';
 let state: State = 'title';
 let debugOn = false;
 let introShot = 0, introT = 0;
@@ -256,7 +263,16 @@ const INTRO: { text: string; dur: number }[] = [
   { text: 'Στην άλλη άκρη του εργοστασίου, μια βαλίτσα με αφρώδες υλικό.<br>Το κενό έχει ακριβώς το σχήμα της κάρτας.', dur: 2.4 }
 ];
 
+/** Όλα τα εφέ της cutscene πίσω στην αρχική τους κατάσταση. */
+function resetEnding(): void {
+  cine.reset();
+  audio.restore();
+  renderer.shakeScale = 1;
+  screens.over.classList.remove('cine-enter', 'cine-in', 'reduced');
+}
+
 function toMenu(): void {
+  resetEnding();
   state = 'title';
   sim.reset();
   renderer.reset();
@@ -275,6 +291,7 @@ function startRun(withIntro: boolean): void {
   restartGuard = now;
 
   audio.unlock();
+  resetEnding();
   sim.reset(Math.floor(Math.random() * 1e9));
   renderer.reset();
   hintIndex = 0; hintUntil = 0;
@@ -297,6 +314,7 @@ function startRun(withIntro: boolean): void {
 }
 
 function beginPlay(): void {
+  cine.preload();                       // το βίντεο τέλους φορτώνει από τώρα
   sim.start();
   state = 'running';
   show(null, 'Η παρτίδα ξεκίνησε');
@@ -330,9 +348,24 @@ addEventListener('resize', () => renderer.resize());
 addEventListener('orientationchange', () => setTimeout(() => renderer.resize(), 220));
 
 /* ---------------- τέλος παρτίδας ---------------- */
-function finishRun(): void {
-  state = 'over';
+/** Η σύλληψη μόλις έγινε: slow motion, zoom, βίντεο, και μετά τα αποτελέσματα. */
+function beginEnding(): void {
+  state = 'ending';                     // από εδώ και πέρα κανένα πλήκτρο δεν κινεί τον ήρωα
   audio.setFan(0, false, false);
+  recordResults();
+  const reduced = save.motion || prefersReducedMotion.matches;
+  cine.start({
+    origin: renderer.heroOnScreen(sim),
+    reducedMotion: reduced,
+    sound: save.sound,
+    onMusicFade: () => audio.fadeOut(0.8),
+    onShowResults: () => showResults(reduced)
+  });
+}
+
+/** Το ρεκόρ σώζεται αμέσως, πριν από οποιοδήποτε εφέ. */
+let lastWasBest = false;
+function recordResults(): void {
   const isBest = sim.score > save.best;
   save.best = Math.max(save.best, sim.score);
   save.bestMeters = Math.max(save.bestMeters, Math.floor(sim.distance));
@@ -346,7 +379,19 @@ function finishRun(): void {
   $('over-cause').textContent = sim.causeText();
   $('over-line').textContent = sim.endingLine();
   $('screen-over').querySelector('h2')!.textContent = isBest ? 'ΝΕΟ ΡΕΚΟΡ' : 'ΣΕ ΠΡΟΛΑΒΑΝ';
-  show('over', `Τέλος. ${sim.causeText()}. Σκορ ${sim.score}.`);
+  lastWasBest = isBest;
+}
+
+/** Fade-in με ελαφρύ slide από κάτω (CSS transition). */
+function showResults(reduced: boolean): void {
+  state = 'over';
+  const el = screens.over;
+  el.classList.remove('cine-in');
+  el.classList.add('cine-enter');
+  el.classList.toggle('reduced', reduced);
+  show('over', `Τέλος. ${sim.causeText()}. Σκορ ${sim.score}.${lastWasBest ? ' Νέο ρεκόρ.' : ''}`);
+  void el.offsetWidth;                  // ώστε το transition να ξεκινήσει από την αρχική τιμή
+  el.classList.add('cine-in');
   setTimeout(() => $('btn-again').focus(), 60);
 }
 
@@ -390,13 +435,21 @@ function frame(now: number): void {
         default: break;
       }
     }
-    renderer.update(sim, state === 'running' ? dt : 0, events);
+    if (state === 'ending') {
+      // slow motion: ο renderer τρέχει με χρόνο που πέφτει στο μηδέν· όσο
+      // το βίντεο καλύπτει την οθόνη δεν σχεδιάζεται τίποτα από πίσω
+      renderer.shakeScale = cine.timeScale;
+      if (cine.gameVisible) renderer.update(sim, dt * cine.timeScale, events);
+    } else {
+      renderer.update(sim, state === 'running' ? dt : 0, events);
+    }
+    if (cine.active) cine.tick(dt);
     if (state === 'running') {
       const s01 = (sim.speed - CONFIG.player.speed) / (CONFIG.player.maxSpeed - CONFIG.player.speed);
       audio.setFan(Math.max(0, Math.min(1, s01)), sim.ocActive, true);
       syncHud();
       syncHints();
-      if (sim.phase === 'over') finishRun();
+      if (sim.phase === 'over') beginEnding();
     }
   }
 
@@ -416,7 +469,8 @@ function frame(now: number): void {
 // Γέφυρα για τα εργαλεία δοκιμής. Μόνο ανάγνωση κατάστασης, καμία λογική.
 (window as unknown as { __gpurun: unknown }).__gpurun = {
   get sim() { return sim; },
-  get state() { return state; }
+  get state() { return state; },
+  get cine() { return cine.debugState; }
 };
 
 toMenu();

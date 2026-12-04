@@ -61,6 +61,8 @@ export class Renderer {
   private chairHeld = false;
 
   opts: RenderOptions = { reducedMotion: false, quality: 'high' };
+  /** Ένταση του κουνήματος κάμερας (το slow motion του τέλους το μηδενίζει). */
+  shakeScale = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -522,7 +524,7 @@ export class Renderer {
     // υστέρηση στην αλλαγή λωρίδας: η κάμερα ακολουθεί, δεν κολλάει
     this.camX += (p.x * 0.62 - this.camX) * Math.min(1, dt * 7);
 
-    const sh = this.opts.reducedMotion ? 0 : this.camShake;
+    const sh = this.opts.reducedMotion ? 0 : this.camShake * this.shakeScale;
     this.camera.position.set(
       this.camX + (Math.random() - 0.5) * sh * 0.3,
       height + p.y * 0.42 - this.camImpact * 0.5 + (Math.random() - 0.5) * sh * 0.2,
@@ -643,6 +645,14 @@ export class Renderer {
   }
 
   /** Μετρήσεις για τη λειτουργία εντοπισμού σφαλμάτων. */
+  /** Θέση του ήρωα στην οθόνη (0..1), για το zoom της cutscene τέλους. */
+  heroOnScreen(sim: Sim): { x: number; y: number } {
+    const p = sim.player;
+    const v = new THREE.Vector3(p.x, p.y + 1.2, p.z).project(this.camera);
+    const c = (n: number) => Math.max(0.15, Math.min(0.85, n));
+    return { x: c((v.x + 1) / 2), y: c((1 - v.y) / 2) };
+  }
+
   stats(): { calls: number; tris: number; objects: number } {
     return {
       calls: this.renderer.info.render.calls,

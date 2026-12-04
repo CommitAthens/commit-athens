@@ -30,8 +30,24 @@ export class Audio {
 
   setMuted(m: boolean): void {
     this.muted = m;
-    if (this.master) this.master.gain.value = m ? 0 : 0.9;
+    if (this.master) {
+      this.master.gain.cancelScheduledValues(this.master.context.currentTime);
+      this.master.gain.value = m ? 0 : 0.9;
+    }
   }
+
+  /** Ομαλό σβήσιμο όλου του ήχου του παιχνιδιού (cutscene τέλους). */
+  fadeOut(seconds: number): void {
+    if (!this.ctx || !this.master) return;
+    const g = this.master.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    // εκθετική προσέγγιση: στο ~2% της έντασης μέσα στον ζητούμενο χρόνο
+    g.setTargetAtTime(0, now, seconds / 4);
+  }
+
+  /** Επαναφορά της έντασης μετά από fadeOut, σεβόμενο τη σίγαση. */
+  restore(): void { this.setMuted(this.muted); }
 
   private buildNoise(): void {
     if (!this.ctx) return;

@@ -472,6 +472,13 @@ export class Sim {
     }
   }
 
+  /** Μόνο για δοκιμές (πλήκτρο G): η σύζυγος σε προλαβαίνει αμέσως. */
+  debugCatch(): void {
+    if (this.phase !== 'running') return;
+    this.chase = 'caught';
+    this.endRun('debug', this.player.lane);
+  }
+
   private endRun(cause: string, lane: Lane): void {
     this.cause = cause;
     this.causeLane = lane;
