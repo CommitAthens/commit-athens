@@ -41,9 +41,9 @@ export function DispatchLevel() {
       <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
         <p className="hud text-ink-soft">Dispatch, the send-off</p>
         <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">
-          {respect ? "A farewell, on your terms." : "Your final vacation."}
+          {respect ? "A farewell, on your terms" : "Your final vacation"}
         </h1>
-        <p className="mt-2 text-ink-soft">{respect ? "Planned by you, for you, with care." : "All inclusive. Ocean views. Checkout: never."}</p>
+        <p className="mt-2 text-ink-soft">{respect ? "Planned by you, for you, with care." : "All inclusive, ocean views, no checkout time"}</p>
       </section>
 
       <nav aria-label="Stages" className="grid grid-cols-4 gap-2 md:max-w-2xl">

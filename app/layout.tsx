@@ -1,33 +1,34 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Gloock, Hanken_Grotesk, UnifrakturCook } from "next/font/google";
+import { Baloo_2, Nunito } from "next/font/google";
 import { AppStateProvider } from "@/components/app-state";
 import { GameProvider } from "@/components/game";
 import { Header } from "@/components/header";
 import { ConciergeDock } from "@/components/concierge/ConciergeDock";
-import { Backdrop } from "@/components/Backdrop";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { World } from "@/components/World";
+import { Reveal } from "@/components/Reveal";
 import "./globals.css";
 
-const gloock = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-gloock", display: "swap" });
-const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
-const gothic = UnifrakturCook({ subsets: ["latin"], weight: "700", variable: "--font-blackletter", display: "swap" });
+const baloo = Baloo_2({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-baloo", display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-nunito", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Polychronis",
-  description: "Your five-star concierge for every ceremony of your life. Many years.",
+  description: "A voice concierge for every ceremony of your life. Many years.",
 };
 
-export const viewport: Viewport = { themeColor: "#FFF9F2" };
+export const viewport: Viewport = { themeColor: "#fff3c4" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${gloock.variable} ${hanken.variable} ${gothic.variable}`}>
+    <html lang="en" className={`${baloo.variable} ${nunito.variable}`}>
       <body className="min-h-screen">
         <AppStateProvider>
           <GameProvider>
-            <Backdrop />
-            <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-24 sm:px-6">
+            <World />
+            <Reveal />
+            <div className="relative z-[2] mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-24 sm:px-6">
               <Header />
               {children}
             </div>

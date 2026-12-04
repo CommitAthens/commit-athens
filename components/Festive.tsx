@@ -42,7 +42,7 @@ export function FairyLights() {
         <span
           key={k}
           className={`relative block h-2.5 w-2 rounded-full border border-ink ${BULBS[k % 4]}`}
-          style={{ top: `${Math.round(Math.abs(Math.sin((k / 11) * Math.PI * 4)) * 6)}px`, animation: `twinkle ${1.6 + (k % 3) * 0.5}s ease-in-out ${k * 0.2}s infinite` }}
+          style={{ top: `${Math.round(Math.abs(Math.sin((k / 11) * Math.PI * 4)) * 6)}px` }}
         />
       ))}
     </div>

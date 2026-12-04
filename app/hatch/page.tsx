@@ -97,8 +97,8 @@ export default function HatchPage() {
     <main className="anim-rise mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6">
       <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
         <p className="hud text-ink-soft">Hatch, the baptism</p>
-        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
-        <p className="mt-2 text-ink-soft">{respect ? "A gentle family comparison." : "Winner names the baby. Loser gets first dibs on the sweets."}</p>
+        <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">{respect ? "Who does the baby resemble" : "Grandpa versus grandpa"}</h1>
+        <p className="mt-2 text-ink-soft">{respect ? "A gentle family comparison." : "The winner names the baby. The other grandpa gets first pick of the sweets"}</p>
       </section>
 
       <section aria-label="The contenders" className="relative">
@@ -143,7 +143,7 @@ export default function HatchPage() {
       </div>
 
       <button type="button" onClick={() => void fight()} disabled={busy || photos.some((photo) => !photo)} className="chunky rounded-full bg-gold px-6 py-4 text-lg font-medium text-ink disabled:opacity-50">
-        {busy ? "Comparing photos" : result ? (respect ? "Compare again" : "Rematch") : respect ? "Compare faces" : "Fight!"}
+        {busy ? "Comparing photos" : result ? (respect ? "Compare again" : "Rematch") : respect ? "Compare faces" : "Compare faces"}
       </button>
 
       {error && <p role="alert" className="text-ink">{error}</p>}

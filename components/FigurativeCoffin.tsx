@@ -3,7 +3,7 @@
  * the life someone lived, a fish for a fisherman, a plane for a traveller. Here, the Greek edition.
  * Drawn as side views in line, filled with the chosen finish; the photo sits in a medallion.
  */
-export type ShapeId = "classic" | "fish" | "caique" | "plane" | "bouzouki" | "olive";
+export type ShapeId = "classic" | "fish" | "caique" | "plane" | "olive";
 
 export type Shape = { id: ShapeId; name: string; forWhom: string; price: number };
 
@@ -12,7 +12,6 @@ export const SHAPES: Shape[] = [
   { id: "fish", name: "Red mullet", forWhom: "For the fisherman", price: 2400 },
   { id: "caique", name: "Caïque", forWhom: "For the captain", price: 3100 },
   { id: "plane", name: "Aeroplane", forWhom: "For the frequent flyer", price: 3600 },
-  { id: "bouzouki", name: "Bouzouki", forWhom: "For the musician", price: 2800 },
   { id: "olive", name: "Kalamata olive", forWhom: "For the farmer", price: 1900 },
 ];
 
@@ -60,19 +59,6 @@ const ART: Record<Exclude<ShapeId, "classic">, Art> = {
     ],
     medal: { x: 286, y: 132, r: 18 },
   },
-  bouzouki: {
-    body: [
-      "M78 130 C 78 66, 204 58, 232 112 C 240 124, 240 136, 232 148 C 204 202, 78 194, 78 130 Z",
-      "M230 122 L 352 122 L 352 138 L 230 138 Z",
-      "M350 116 L 388 108 L 388 152 L 350 144 Z",
-    ],
-    detail: [
-      "M120 126 L 384 122 M120 130 L 384 130 M120 134 L 384 138",
-      "M250 122 L 250 138 M272 122 L 272 138 M292 122 L 292 138 M310 122 L 310 138 M326 122 L 326 138 M340 122 L 340 138",
-      "M96 160 C 120 178, 170 180, 200 166",
-    ],
-    medal: { x: 150, y: 130, r: 28 },
-  },
   olive: {
     body: [
       "M88 150 C 88 78, 300 68, 322 140 C 332 202, 110 222, 88 150 Z",
@@ -89,7 +75,7 @@ export function FigurativeCoffin({ shape, color, photo, name }: Props) {
   const art = ART[shape];
   const clip = `medal-${shape}`;
   return (
-    <svg viewBox="0 0 420 260" role="img" aria-label={`${name} coffin`} className="anim-float block w-full" style={{ ["--tilt" as string]: "0deg" }}>
+    <svg viewBox="0 0 420 260" role="img" aria-label={`${name} coffin`} className="block w-full">
       <defs>
         <clipPath id={clip}>
           <circle cx={art.medal.x} cy={art.medal.y} r={art.medal.r} />
