@@ -1,0 +1,30 @@
+# Secrets and local config: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+secrets.*
+credentials.*
+settings.local.json
+.claude/
+
+# Dependencies and build output
+node_modules/
+dist/
+out/
+build/
+.build/
+target/
+DerivedData/
+*.app
+*.dmg
+
+# OS and editor noise
+.DS_Store
+*.log
+.idea/
+.vscode/
+xcuserdata/
