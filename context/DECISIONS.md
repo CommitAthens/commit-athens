@@ -9,3 +9,4 @@ Format: `- HH:MM — <who> — <decision> (why)`
 - Philip — Brain uses Philip's local Claude Code CLI (`claude -p`, Haiku 4.5, thinking off: ~2.8 s/roast) instead of an API key. ElevenLabs key pending: macOS `say` is the fallback voice.
 - Philip — Roast every 8–15 s (demo mode). Fotis owns the personality prompt.
 - Philip — ElevenLabs is free tier (10k chars, ~80 roasts). `VOICE=say` by default; set `VOICE=eleven` only for rehearsal and the demo. Voice: George (`JBFqnCBsd6RMkjVDRZzb`), swappable.
+- Philip — Merged Fotis's spec: adding popup fake ads, "Want help?" popup + fake CS facts, surveillance report + song. Tone = jealousy aimed at the situation, plus his tired/sighing energy. Voice stays on (overrides his "no sound by default"). Not adding: toolbar, star nag, wandering.
