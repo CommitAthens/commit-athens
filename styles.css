@@ -34,8 +34,8 @@ button:focus-visible { outline: 3px solid #7fd1ff; outline-offset: 2px; }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(90%, 520px); margin: 0; text-align: center; }
 #toast.show { background: #0f1b33; color: #fff; padding: 14px 18px; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 25%); }
 
-.hero { position: relative; padding-top: 230px; background: #6fa8e8; }
-.scene { display: block; width: 100%; height: auto; }
+.hero { position: relative; padding-top: 230px; background: #cbd8ef; }
+.scene { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 4%); mask-image: linear-gradient(transparent, #000 4%); }
 .hero-text { position: absolute; inset: 0 0 auto 0; padding: 16px 20px; text-align: center; color: #14213d; }
 #campus-logo { width: 72px; height: 72px; margin: 0 auto 4px; }
 .hero-text h1 { margin: 4px 0; font-size: clamp(1.8rem, 5vw, 3.2rem); text-shadow: 0 0 12px #fff; }

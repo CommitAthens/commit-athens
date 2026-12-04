@@ -12,7 +12,7 @@ const book = (x, y, str) =>
 
 const LOGOS = {
   // Three books, none of them studied.
-  hardly: shield("#8c1425", book(10, 12, "ME") + book(34, 12, "H.") + book(22, 33, "Zz")),
+  barvard: shield("#8c1425", book(10, 12, "BAR") + book(34, 12, "VA") + book(22, 33, "RD")),
   // An open book under a layer of dripping fudge.
   oxfudge: shield("#0b2750",
     `<path d="M13 28q10-5 19 2q9-7 19-2v19q-10-4-19 2q-9-6-19-2z" fill="#fff"/><path d="M32 30v19" stroke="#0b2750" stroke-width="1.5"/>` +

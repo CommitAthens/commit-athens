@@ -20,8 +20,8 @@ function shuffled(list) {
   return copy;
 }
 
-// A different university is the working one on every page load.
-const openUniversity = pick(UNIVERSITIES);
+// Barvard is the only university that is actually open.
+const openUniversity = UNIVERSITIES.find((u) => u.id === "barvard");
 
 function button(label, onClick) {
   const el = document.createElement("button");
