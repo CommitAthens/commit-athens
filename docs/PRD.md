@@ -1,6 +1,6 @@
-# Santa Blind: Product Requirements (Draft v0.3)
+# Santa Blind: Product Requirements (Draft v0.4)
 
-> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. The emoji gift catalog is being built on another branch; section 7 sets out the contract between that work and this one.
+> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Gifts in Phase 2 are typed and turned into an emoji by the gift matcher (D11, section 7), which replaces the emoji catalog picker.
 
 ## Decision log
 
@@ -21,13 +21,16 @@
 | D14 | Same room or remote | **Both.** Every player's own screen shows everything; no shared screen is needed. |
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
-| D11 | Catalog contract | **Pending**, to be agreed with the catalog branch shortly. |
+| D11 | Catalog contract | **Replaced by typed gifts.** Givers type a gift; the gift matcher turns it into one emoji (section 7). |
+| D17 | Low-confidence matches | **Allowed.** The emoji is a best guess, shown with "Interesting choice of a gift, no guarantees". The giver can still submit or retype. |
+| D18 | What a recipient sees | **Emoji + the typed word** (e.g. "🚲 bike"), once a reveal exists (D1). |
+| D19 | Offensive emojis | **Small blocklist** in the matcher (weapons, 💩, 🖕, …). The typed text itself is still unfiltered (D10). |
 
 ---
 
 ## 1. Summary
 
-Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Then every player gives each of the others a gift from a set of emoji. When the game ends, everyone sees what each person wanted next to what the group thought they wanted.
+Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Then every player gives each of the others a gift by typing it, and the game turns each typed gift into an emoji. When the game ends, everyone sees what each person wanted next to what the group thought they wanted.
 
 **Why it exists:** to get people laughing together, and to let each person see how the others see them ("you all think I want a 🧦?").
 
@@ -72,7 +75,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - A player can edit their wish until the phase ends (D16).
 
 ### 4.3 Phase 2: Give (optionally timed)
-- Each player gives **one emoji gift to every other player**, chosen from the emoji gift catalog (section 7).
+- Each player gives **one gift to every other player** by typing it (up to 20 characters). The gift matcher (section 7) turns the text into one emoji, previewed as they type.
 - **[ASSUMPTION]** Nobody gives a gift to themselves.
 - The same emoji can be given to several people, and a player can receive the same emoji from several givers (D12).
 - The phase ends when everyone is done or, if the timer is on, when it runs out (`GIVE_SECONDS`).
@@ -92,7 +95,7 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 ### 5.2 Identity
 - FR6: A display name has 1 to 20 characters and must be unique within the room (case-insensitive).
 - FR7: **The session never dies** (D8). The player's session is kept in the browser (a cookie or localStorage token tied to their seat). Locking the phone, switching apps, refreshing or closing the tab and opening the link again all put the player straight back into **their room, in the current phase**, with no code to re-enter and no duplicate player. The session lasts as long as the room (FR2).
-- FR7a: **Picks are saved as they're made.** Every wish edit and every gift pick goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
+- FR7a: **Picks are saved as they're made.** Every wish edit and every typed gift goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
 - FR7b: The timer keeps running while a player is away; only the host being away pauses the room (FR21).
 - FR7c: A session belongs to one browser. A player who switches to a different phone or browser can't get back into their seat. In the lobby, the host can remove the old seat (FR22) so they can join again; after the start, that player is out of luck. **[OPEN]** Is that acceptable?
 - FR22: **In the lobby the host can remove a player** (for example someone who joined twice) and can **close the room**, which sends everyone out. Other players can leave the lobby. Nobody can leave after the game starts.
@@ -103,15 +106,15 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 - FR10: Profanity filtering is deferred (D10).
 
 ### 5.4 Gift assignment
-- FR11: The interface shows each other player with an emoji picker drawn from the catalog.
+- FR11: The interface shows each other player with a text field (20-character limit, like FR8) and a live preview of the emoji the gift matcher picks. A weak match shows the low-confidence message under the emoji (D17).
 - FR12: A progress indicator shows how many of the N−1 players have a gift so far.
-- FR13: The server checks that every emoji ID exists in the active catalog.
+- FR13: The server runs the matcher again on the submitted text and stores both the text and the resulting emoji. It never trusts an emoji sent by the browser, and storing the emoji at submit time means later synonym edits can't change gifts already given.
 
 ### 5.5 Timers
 - FR14: The **server keeps the official time**. Clients count down from a server deadline (`phaseEndsAt`), not from their own clock.
 - FR15: The timer is **optional** (D6). In the lobby the host turns it on or off. When it's on, each phase gets **2:00** by default (`WISH_SECONDS`=`GIVE_SECONDS`=120). When it's off, a phase ends only once everyone has submitted, and the host can press **End phase** to move on without the stragglers.
 - FR16: The phase advances early once all connected players have submitted.
-- FR17: **Auto-fill on timeout** (D5). A missing wish is stored as "🤐 (no wish)". Each missing gift is filled with a random catalog item and marked "🎲 auto-picked", so every player always ends up with a complete set of gifts.
+- FR17: **Auto-fill on timeout** (D5). A missing wish is stored as "🤐 (no wish)". Each missing gift is filled with a random entry from the matcher's curated gift list and marked "🎲 auto-picked", so every player always ends up with a complete set of gifts.
 
 ### 5.6 Real-time sync
 - FR18: All clients see lobby changes, phase changes and the "X of N done" count within about 1 s.
@@ -124,42 +127,37 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 ## 6. Non-functional requirements
 - Works on a phone browser, since most people will join from their phones.
 - No personal data beyond the display name. Rooms and their contents are deleted when they expire.
-- Accessible emoji: every catalog item has a text label for screen readers and tooltips.
+- Accessible emoji: every gift emoji is labelled with the typed text for screen readers and tooltips.
 - Handles at least 12 players per room and many rooms at once.
 
-## 7. Contract with the emoji catalog (other branch)
+## 7. Gift matcher (typed gift → emoji)
 
-So that the two branches don't block each other, this proposes a shape for the catalog. The colleague owns the content.
+Replaces the catalog contract (D11). The module is `src/lib/gift-emoji/`, ported from a colleague's Python reference (`scripts/gift_emoji.py`).
 
 ```ts
-type GiftCategory = {
-  id: string;        // "food", "pets", "travel"
-  label: string;     // "Food & Drink"
-};
-
-type Gift = {
-  id: string;        // stable ID, e.g. "gift_socks"; never key on the raw emoji
-  emoji: string;     // "🧦"
-  label: string;     // "Socks", used for accessibility and captions
-  categoryId: string;
-};
-
-export const GIFT_CATALOG: { categories: GiftCategory[]; gifts: Gift[] };
+matchGift(text: string): { emoji: string; confident: boolean; message: string | null }
 ```
 
-Questions for the colleague:
-- Is it **one category per game** (the host picks "Food" and everyone gives food) or **all categories** in one picker?
-- How many items? Under about 12, gifts repeat constantly. Over about 60, the picker gets slow on a phone.
-- Will the emoji render the same on iOS, Android and Windows? Newer emoji show up as empty boxes on older devices.
+- **Always returns an emoji** and never throws. Empty input returns 🎁, not confident.
+- Pipeline: normalize (lowercase, fold accents, strip punctuation, simple singulars) → exact curated synonym → exact Unicode emoji name or name word → typo of a curated word (similarity ≥ 0.75) → closest match over everything. That last step is confident only at ≥ 0.75; otherwise `message` is "Interesting choice of a gift, no guarantees".
+- A typed emoji is used as the gift. Gifts of several words match the whole phrase first, then the best word (ties go to the last word: "red bike" → 🚲).
+- Only real (RGI) emojis are returned. Plain symbols and blocked emojis (D19) never are.
+- Settings (message, threshold, fallback, show/hide message) are in `src/lib/config.ts`. Synonyms are in `synonyms.json`. Results are drawn only by `GiftEmoji.tsx`.
+
+Known limits:
+- Non-Latin text (e.g. Greek) falls back to 🎁 with the message until synonyms in that language are added.
+- Matching one word of a Unicode name counts as confident even when the meaning is off ("finger" → 🤫). Fix specific words by adding curated synonyms.
+- The emoji table is pinned to the Unicode version it was generated with (15.1). Newer emojis need `npm run gen:gift-emoji`.
+- Newer emojis may show as empty boxes on older phones. Still to check in mobile QA (M3).
 
 ## 8. Proposed data model (sketch)
 
 ```ts
 Room   { code, hostPlayerId, phase: 'lobby'|'wish'|'give'|'done',
-         phaseEndsAt, settings: { wishSeconds, giveSeconds, categoryId? }, createdAt }
+         phaseEndsAt, settings: { wishSeconds, giveSeconds }, createdAt }
 Player { id, roomCode, name, sessionToken, connected, isHost }
 Wish   { roomCode, playerId, text }                    // hidden from other players
-Give   { roomCode, fromPlayerId, toPlayerId, giftId }  // unique (from, to)
+Give   { roomCode, fromPlayerId, toPlayerId, text, emoji, confident, autoPicked }  // unique (from, to)
 ```
 
 ## 9. Holes and risks
@@ -172,7 +170,9 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 **H15. Knowing when "everybody" has joined (resolved, D15).** The host checks the player list and presses **Start**.
 
-**H11. Timing of the catalog dependency (pending, D11).** Until the contract is agreed, develop against a stub catalog of about 10 items that matches the section 7 shape, and swap it out once the contract is agreed.
+**H11. Catalog dependency (resolved, D11).** Typed gifts and the gift matcher replace the catalog, so there is no cross-branch dependency.
+
+**H16. Typing is slower than tapping.** In a 12-player game each person types 11 gifts; with the 2:00 timer that is about 11 s each. Watch this in playtests; options are a longer Give timer or a cap on recipients (D4).
 
 **H12. Client clocks drift.** Countdowns based on the device clock disagree between phones by seconds. The server deadline (FR14) fixes this. Also allow a short grace period of about 1.5 s for submissions that arrive after the deadline.
 
@@ -180,14 +180,14 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 ## 10. Open decisions (checklist)
 
-- [ ] Catalog contract (D11)
+- [x] Catalog contract (D11): replaced by typed gifts
 - [ ] Switching devices mid-game (FR7c)
 - [ ] Later: what happens after Phase 2 (D1), group size (D4), moderation (D10)
 
 ## 11. Proposed milestones
 
-1. **M0, contract:** agree on the catalog type (section 7) and build a stub catalog.
+1. **M0, gift matcher (done):** typed gift → emoji module, tests, and a temporary "Try a gift" card on the Phase 2 placeholder.
 2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
-3. **M2, phases:** wish phase **done** (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away); give phase next.
-4. **M3, polish:** accessibility, mobile QA, swap in the real catalog.
+3. **M2, phases:** wish phase **done** (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away); give phase next (typed gifts with `GiftField` per recipient; then remove the try-it card).
+4. **M3, polish:** accessibility, mobile QA (including emoji rendering on older phones), synonym tuning from playtests.
 5. **Later:** what comes after Phase 2 (D1).

@@ -1,6 +1,8 @@
 "use client";
 
+import { GIFT_TRY_IT_ENABLED } from "@/lib/config";
 import type { RoomView } from "@/lib/types";
+import { GiftTryIt } from "../GiftTryIt";
 import { PlayerList } from "./PlayerList";
 
 /** Placeholder until Phase 2 (Give) is built: confirms the player's wish is locked in. */
@@ -22,6 +24,7 @@ export function GivePhase({ view }: { view: RoomView }) {
           straight back here.
         </p>
       </section>
+      {GIFT_TRY_IT_ENABLED && <GiftTryIt />}
       <section className="card">
         <h2>
           Players <span className="count">{view.players.length}</span>

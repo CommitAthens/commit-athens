@@ -335,3 +335,39 @@ input:focus {
 .qr-placeholder {
   background: var(--bg);
 }
+
+/* Gift → emoji result (src/components/GiftEmoji.tsx) */
+.gift {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gift-preview {
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+.gift-emoji {
+  line-height: 1;
+}
+.gift-preview .gift-emoji {
+  font-size: 3rem;
+}
+.gift-chip .gift-emoji {
+  font-size: 1.5rem;
+}
+.gift-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.gift-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.gift-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

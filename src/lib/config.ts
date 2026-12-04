@@ -37,3 +37,19 @@ export const DEFAULT_PHASE_SECONDS = 120;
 export const TIMER_DEFAULT_ON = true;
 /** Submissions that arrive just after the deadline still count (PRD H12). */
 export const SUBMIT_GRACE_MS = 1_500;
+/* ---- Gift → emoji matcher (src/lib/gift-emoji). Change behavior here, not in the UI. ---- */
+
+/** Max length of a typed gift. Same rule as wishes (D9), counted in graphemes. */
+export const GIFT_MAX = WISH_MAX;
+/** Returned for empty input, or when nothing at all can be matched. */
+export const GIFT_FALLBACK_EMOJI = "🎁";
+/** Fuzzy similarity (0–1) a match needs to count as confident. Below it, the emoji is a guess. */
+export const GIFT_MATCH_THRESHOLD = 0.75;
+/** Shown next to the emoji when the match is a guess. */
+export const GIFT_LOW_CONFIDENCE_MESSAGE = "Interesting choice of a gift, no guarantees";
+/** Set to false to hide the message everywhere (the match is still marked not confident). */
+export const GIFT_SHOW_LOW_CONFIDENCE_MESSAGE = true;
+/** How long typing must pause before the emoji preview updates, so it doesn't flicker per letter. */
+export const GIFT_PREVIEW_DELAY_MS = 250;
+/** Shows a "try typing a gift" box on the Phase 2 placeholder until giving gifts is built. */
+export const GIFT_TRY_IT_ENABLED = true;
