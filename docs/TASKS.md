@@ -25,8 +25,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | done |
 | B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | done |
 | N1 | Review fixes: B6 browser audio formats + all review nits | back | B1–B8 | done |
-| A1 | Item images (generated pastel SVGs) + Polychronis avatar | design | B1 | doing |
-| V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | doing |
+| A1 | Item images (generated pastel SVGs) + Polychronis avatar | design | B1 | review |
+| V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | review |
 | N2 | B10/B11 review nits | back | B10, B11 | doing |
 | B9a | Demo script + recorder (dry run without keys) | back | B4–B11 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
