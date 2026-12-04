@@ -1,4 +1,4 @@
-# Santa Blind: Product Requirements (Draft v0.2)
+# Santa Blind: Product Requirements (Draft v0.3)
 
 > Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. The emoji gift catalog is being built on another branch; section 7 sets out the contract between that work and this one.
 
@@ -10,10 +10,13 @@
 | D2 | Scoring / matching wishes to gifts | **No exact matching.** No automatic scoring. |
 | D3 | Wishes visible during Phase 2? | **Hidden.** Players don't know each other's wishes. |
 | D4 | Phase 2 size in big groups | **Deferred.** |
-| D5 | Missed submissions on timeout | **Auto-fill**, shown visibly (FR17). |
+| D5 | Missed submissions on timeout | **Auto-fill:** the game automatically picks a gift for anyone you didn't pick one for, shown visibly (FR17). |
 | D6 | Timers | **Optional timer**, default **2:00** per phase (FR15). |
 | D7 | Host leaving | **The host stays for the whole game.** No host handoff (FR21). |
-| D8 | Phones locking mid-game | **Keep the screen on** while a game is running (FR20). |
+| D8 | Phones locking mid-game | **The session never dies.** Going back to the browser puts the player back in their room and phase (FR7). Keeping the screen on is a nice extra (FR20). |
+| D12 | Same emoji from several givers | **Allowed.** |
+| D13 | Late join | **Not allowed.** The game starts only once everybody has joined, and then the room locks. |
+| D14 | Same room or remote | **Both.** Every player's own screen shows everything; no shared screen is needed. |
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
 | D11 | Catalog contract | **Pending**, to be agreed with the catalog branch shortly. |
@@ -46,7 +49,7 @@ Santa Blind is a short party game in the browser. A host opens a room and shares
 |---|---|
 | **Host** | Creates the room and gets the join code. Starts the game. **[ASSUMPTION]** The host also plays. |
 | **Player** | Joins with the code and a display name, then plays both phases. |
-| **Spectator** | **[OPEN]** Can someone join after the game starts, or watch on a shared screen (a TV in the room)? |
+| **Spectator** | None in v1. Nobody joins after the start (D13), and no shared screen is needed (D14). |
 
 ## 4. Game flow
 
@@ -58,7 +61,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - The host creates a room and the system issues a **room code** (see 5.1).
 - Players enter the code and a display name.
 - Everyone sees a live list of who has joined.
-- The host presses **Start** once there are at least `MIN_PLAYERS` players.
+- The host presses **Start** once everybody is in the room and there are at least `MIN_PLAYERS` players. **[OPEN]** How does the game know "everybody" is in? Proposed: the host decides by looking at the player list, since the host knows who is invited.
 
 ### 4.2 Phase 1: Wish (optionally timed)
 - Each player privately types **a gift they would want**, up to **20 characters**.
@@ -69,7 +72,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 ### 4.3 Phase 2: Give (optionally timed)
 - Each player gives **one emoji gift to every other player**, chosen from the emoji gift catalog (section 7).
 - **[ASSUMPTION]** Nobody gives a gift to themselves.
-- **[OPEN]** Can the same emoji go to several people, or must each player's choices be distinct?
+- The same emoji can be given to several people, and a player can receive the same emoji from several givers (D12).
 - The phase ends when everyone is done or, if the timer is on, when it runs out (`GIVE_SECONDS`).
 
 ### 4.4 After Phase 2 (deferred, D1)
@@ -81,12 +84,14 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 - FR1: The code is 4 to 6 characters from an alphabet without look-alikes (no `0/O`, `1/I/L`). It is easy to read aloud.
 - FR2: A code expires when the room ends, or after `ROOM_TTL` (proposed: 2 h) without activity.
 - FR3: A room holds at least `MIN_PLAYERS`=3 players. A maximum is deferred (D4).
-- FR4: The room locks when the game starts. **[OPEN]** Can players join late?
+- FR4: The room locks when the game starts. New players cannot join (D13). Players who were already in can always come back (FR7).
 - FR5: Join attempts are rate-limited so nobody can guess codes by brute force.
 
 ### 5.2 Identity
 - FR6: A display name has 1 to 20 characters and must be unique within the room (case-insensitive).
-- FR7: The player's session lives in a token (cookie or localStorage), so **refreshing or reconnecting puts them back** in their seat and doesn't create a duplicate player.
+- FR7: **The session never dies** (D8). The player's session is kept in the browser (a cookie or localStorage token tied to their seat). Locking the phone, switching apps, refreshing or closing the tab and opening the link again all put the player straight back into **their room, in the current phase**, with no code to re-enter and no duplicate player. The session lasts as long as the room (FR2).
+- FR7a: **Picks are saved as they're made.** Every wish edit and every gift pick goes to the server immediately, so a player who comes back finds everything they had already picked. Auto-fill (FR17) only fills what is still missing.
+- FR7b: The timer keeps running while a player is away; only the host being away pauses the room (FR21).
 
 ### 5.3 Wish input
 - FR8: A strict limit of 20 characters (D9), enforced on both the client and the server. Implementation note: count with `Intl.Segmenter` so the client and server agree if someone types an emoji.
@@ -109,7 +114,7 @@ What happens after Phase 2 is out of scope for this PRD. This draft only guarant
 - FR19: Players who have submitted are marked ✅ for everyone, but their content stays hidden.
 
 ### 5.7 Device and host
-- FR20: **Keep the screen on** while a game is running (D8), using the browser's Screen Wake Lock API. Request it again whenever the tab becomes visible (browsers drop it when the tab is hidden). If the browser doesn't support it, show a hint: "Keep this screen open until the game ends."
+- FR20: **Nice to have:** keep the screen on while a game is running, using the browser's Screen Wake Lock API. Request it again whenever the tab becomes visible (browsers drop it when the tab is hidden). If the browser doesn't support it, show a hint: "Keep this screen open until the game ends."
 - FR21: **The host stays for the whole game** (D7). There's no host handoff. If the host's connection drops, the room pauses with "Waiting for host…" and the timer freezes until the host reconnects. Session restore (FR7) brings the host back.
 
 ## 6. Non-functional requirements
@@ -159,19 +164,19 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 **H5. Auto-fill and the timer (resolved, D5/D6).** With the timer off, auto-fill only applies when the host presses **End phase**.
 
-**H6. Phones locking mid-game (resolved, D7/D8).** Phones auto-lock after 30 seconds to a few minutes without a touch. A locked or backgrounded phone freezes the tab and drops its live connection, and when it's unlocked the browser may reload the page. In a phase where players are thinking for up to 2 minutes, this is likely. Keeping the screen on (FR20) and session restore (FR7) cover it. On the host's phone it would stall the whole room (FR21).
+**H6. Phones locking mid-game (resolved, D7/D8).** A locked phone freezes the tab and drops its connection, and the page may reload on unlock. Because the session lives in the browser and picks are saved as they're made (FR7, FR7a), the player simply comes back to where they were. Only a host who stays away stalls the room (FR21).
+
+**H15. Knowing when "everybody" has joined (open).** The game has no list of invited people, so it can't tell on its own that everyone is in. Proposed: the host decides and presses **Start**.
 
 **H11. Timing of the catalog dependency (pending, D11).** Until the contract is agreed, develop against a stub catalog of about 10 items that matches the section 7 shape, and swap it out once the contract is agreed.
 
 **H12. Client clocks drift.** Countdowns based on the device clock disagree between phones by seconds. The server deadline (FR14) fixes this. Also allow a short grace period of about 1.5 s for submissions that arrive after the deadline.
 
-**H14. The play setting is unclear.** Are people in the same room (a shared TV plus phones) or remote (each person on their own screen, maybe on a video call)? This decides whether the game needs a "big screen" view.
+**H14. Same room or remote (resolved, D14).** Both are supported. Each player's own screen shows everything, so remote players get the same experience as people in the room.
 
 ## 10. Open decisions (checklist)
 
-- [ ] Can a player receive the same emoji from several givers? (assumed yes) Must each giver's choices be distinct?
-- [ ] Late join / spectators
-- [ ] Same room vs remote play (H14)
+- [ ] How the game knows everybody has joined (H15); proposed: the host decides
 - [ ] Catalog contract (D11)
 - [ ] Later: what happens after Phase 2 (D1), group size (D4), moderation (D10)
 
