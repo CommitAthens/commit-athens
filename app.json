@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Πού είσαι ρε;",
+    "slug": "pou-eisai-re",
+    "scheme": "poueisaire",
+    "version": "1.0.0",
+    "userInterfaceStyle": "dark",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "ios": { "bundleIdentifier": "gr.poueisaire.app", "supportsTablet": true },
+    "android": { "package": "gr.poueisaire.app" },
+    "web": { "bundler": "metro", "favicon": "./assets/icon.png" },
+    "plugins": [
+      ["expo-notifications", { "color": "#DDFD70", "defaultChannel": "meetings" }],
+      ["expo-dev-client", { "launchMode": "most-recent" }]
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+project_id = "pou-eisai-re"
+
+[auth]
+site_url = "poueisaire://auth"
+additional_redirect_urls = ["poueisaire://auth"]
+
+[functions.push-worker]
+verify_jwt = false
