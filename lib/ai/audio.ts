@@ -28,10 +28,4 @@ export function cacheKey(parts: string[]): string {
   return createHash("sha1").update(JSON.stringify(parts)).digest("hex");
 }
 
-export function stripAudioTags(text: string): string {
-  return text.replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
-}
-
-export function respectful(text: string): string {
-  return `[gently] ${stripAudioTags(text)}`;
-}
+export { respectful, stripAudioTags } from "./tags";

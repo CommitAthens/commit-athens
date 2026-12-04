@@ -1,4 +1,4 @@
-import { stripAudioTags } from "@/lib/ai/audio";
+import { stripAudioTags } from "@/lib/ai/tags";
 import type { Item } from "@/types";
 import { reduce, type State } from "./index";
 
