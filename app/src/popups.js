@@ -1,5 +1,5 @@
 // Popups: fake ads and fake error dialogs in small always-on-top windows. Fully local, no network.
-// Every popup has a real close. closeAllPopups() is what ⌃⌥M uses.
+// Every popup has a real close. closeAllPopups() is what ⌃M uses.
 
 const { BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');

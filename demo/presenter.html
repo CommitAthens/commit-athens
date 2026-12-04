@@ -180,22 +180,22 @@
 </main>
 
 <footer>
-  <span><kbd>⌃⌥R</kbd> roast now</span>
-  <span><kbd>⌃⌥M</kbd> pause/resume + close popups</span>
-  <span><kbd>⌃⌥8</kbd> error dialog</span>
-  <span><kbd>⌃⌥1</kbd> grab cursor</span>
-  <span><kbd>⌃⌥5</kbd> type &amp; delete</span>
-  <span><kbd>⌃⌥H</kbd> want help?</span>
-  <span><kbd>⌃⌥U</kbd> annoyance up</span>
-  <span><kbd>⌃⌥P</kbd> cascade</span>
-  <span><kbd>⌃⌥G</kbd> song</span>
-  <span><kbd>⌃⌥Q</kbd> quit</span>
+  <span><kbd>⌃R</kbd> roast now</span>
+  <span><kbd>⌃M</kbd> pause/resume + close popups</span>
+  <span><kbd>⌃8</kbd> error dialog</span>
+  <span><kbd>⌃1</kbd> grab cursor</span>
+  <span><kbd>⌃5</kbd> type &amp; delete</span>
+  <span><kbd>⌃H</kbd> want help?</span>
+  <span><kbd>⌃U</kbd> annoyance up</span>
+  <span><kbd>⌃P</kbd> cascade</span>
+  <span><kbd>⌃G</kbd> song</span>
+  <span><kbd>⌃Q</kbd> quit</span>
   <span class="spacer"></span>
   <span>Page keys: ← → slides · Space timer · 0 reset</span>
 </footer>
 
 <script>
-// Keys shown as chips: write [k]⌃⌥R[/k] in the script text.
+// Keys shown as chips: write [k]⌃R[/k] in the script text.
 const k = (s) => s.replace(/\[k\](.+?)\[\/k\]/g, '<kbd>$1</kbd>');
 
 // start/end in seconds, from the final script (demo/presentation-script.md).
@@ -206,7 +206,7 @@ const SLIDES = [
     script: [
       ['say', "Hi everyone, we're [TEAM]. Tonight's theme is 'build the most ridiculous thing you can'. So we built <b>Ligbot</b>: an AI that lives on your computer, watches your screen, and roasts you. It doesn't help you. It never helps you."],
       ['say', 'Ligbot, say hi.'],
-      ['do', '[k]⌃⌥M[/k] (wake it) then [k]⌃⌥R[/k]. It roasts the title slide. <b>Stop talking until it\'s done.</b>'],
+      ['do', '[k]⌃M[/k] (wake it) then [k]⌃R[/k]. It roasts the title slide. <b>Stop talking until it\'s done.</b>'],
     ],
   },
   {
@@ -221,7 +221,7 @@ const SLIDES = [
     mock: `<h2>NuisanceOS 98½</h2><div class="dialog"><div class="tb"><span>User Error</span><span>NuisanceOS 98½ ✕</span></div><div class="body"><span>⛔</span><span>Error: User not found. Please insert a better user.</span></div><div class="btns"><span>OK</span></div></div>`,
     script: [
       ['say', 'It even comes with its own operating system: NuisanceOS 98½.'],
-      ['do', '[k]⌃⌥8[/k]: a real error dialog pops up over the slide. Read it out loud, then click <b>OK</b>.'],
+      ['do', '[k]⌃8[/k]: a real error dialog pops up over the slide. Read it out loud, then click <b>OK</b>.'],
       ['say', 'And clicking OK just gives you… another error.'],
       ['do', 'Close the second one with <b>close</b> (small link, bottom right).'],
     ],
@@ -230,14 +230,14 @@ const SLIDES = [
     title: 'LIVE DEMO', start: 50, end: 200,
     mock: `<div class="ad"><b>LIVE DEMO</b><span>SPECIAL OFFER: WATCH ME GET ROASTED</span></div>`,
     script: [
-      ['do', 'Cmd+Tab to the browser. One task per beat, and wait for each roast (~3 s). [k]⌃⌥R[/k] if it\'s slow.'],
+      ['do', 'Cmd+Tab to the browser. One task per beat, and wait for each roast (~3 s). [k]⌃R[/k] if it\'s slow.'],
       ['beats', [
         '<b>Email</b> (demo inbox): type <i>"Dear professor, could I have an extension"</i>. Wait.',
-        '<b>Instagram</b> (demo account): the switch triggers a reaction. Scroll, then [k]⌃⌥1[/k]: it grabs your cursor. React like it\'s real.',
-        '<b>Code editor</b>: click into a file, [k]⌃⌥5[/k]: it types a remark and deletes it. Type <code>git push</code> in the terminal (no Enter).',
-        '[k]⌃⌥H[/k] → say <b>"Yes, please, Ligbot."</b> → click <b>Yes</b>. It says no.',
+        '<b>Instagram</b> (demo account): the switch triggers a reaction. Scroll, then [k]⌃1[/k]: it grabs your cursor. React like it\'s real.',
+        '<b>Code editor</b>: click into a file, [k]⌃5[/k]: it types a remark and deletes it. Type <code>git push</code> in the terminal (no Enter).',
+        '[k]⌃H[/k] → say <b>"Yes, please, Ligbot."</b> → click <b>Yes</b>. It says no.',
         '<b>~2:30 Audience:</b> "Shout something I should do." Do the first doable thing.',
-        '<b>~3:00 Unhinged:</b> "This was the polite version. Let\'s make it unhinged." [k]⌃⌥U[/k] once.',
+        '<b>~3:00 Unhinged:</b> "This was the polite version. Let\'s make it unhinged." [k]⌃U[/k] once.',
       ]],
       ['warn', 'Ads and dialogs pop up on their own. Close one with the small <b>close ad</b> link: the big X runs away, and that\'s the joke.'],
     ],
@@ -246,7 +246,7 @@ const SLIDES = [
     title: 'How it works', start: 200, end: 225,
     mock: `<h2>How it works</h2><div class="flow"><div><b>Screenshot</b>every 10–18 s</div><i>→</i><div><b>Claude Haiku 4.5</b>reads it, writes a roast</div><i>→</i><div><b>ElevenLabs</b>gives it a voice</div><i>→</i><div><b>Ligbot</b>roasts &amp; pranks</div></div><p class="small">Electron · Claude Haiku 4.5 · ElevenLabs · Web Audio</p>`,
     script: [
-      ['do', '[k]⌃⌥M[/k] first (pause, so it doesn\'t talk over you). Back to the slides.'],
+      ['do', '[k]⌃M[/k] first (pause, so it doesn\'t talk over you). Back to the slides.'],
       ['say', 'Every 10 to 18 seconds, Ligbot takes a screenshot. Claude Haiku 4.5 reads it and writes one roast, and sometimes picks a prank from a fixed list of six harmless ones: it can never click, delete or send anything. ElevenLabs turns the roast into its voice. Electron keeps it floating on top of everything, and the sound effects are synthesized live with Web Audio.'],
       ['say', 'We built it tonight, five people, each with our own AI agent, all sharing one GitHub repo.'],
     ],
@@ -266,10 +266,10 @@ const SLIDES = [
     mock: `<h1>Ligbot</h1><p>It never helps. You're welcome.</p><p class="small">[TEAM] · Voice powered by ElevenLabs</p><div class="orb"></div>`,
     script: [
       ['say', "One last thing. Ligbot doesn't like being turned off."],
-      ['do', '[k]⌃⌥M[/k] (resume), then [k]⌃⌥P[/k]: the cascade explodes and Ligbot blames itself. The popups vanish on their own after 10 s.'],
-      ['warn', 'Timer <b>before 4:15</b>? Press [k]⌃⌥G[/k] for the song (~23 s). Later than that: skip it.'],
+      ['do', '[k]⌃M[/k] (resume), then [k]⌃P[/k]: the cascade explodes and Ligbot blames itself. The popups vanish on their own after 10 s.'],
+      ['warn', 'Timer <b>before 4:15</b>? Press [k]⌃G[/k] for the song (~23 s). Later than that: skip it.'],
       ['say', "That's Ligbot. It never helps. You're welcome. Please vote for us, before it learns how to vote for itself."],
-      ['do', '[k]⌃⌥Q[/k] to quit.'],
+      ['do', '[k]⌃Q[/k] to quit.'],
     ],
   },
 ];

@@ -93,4 +93,5 @@ No image-generation API, no persistent saved memes, no mic/chat, no changes to t
 2. **Reddit: local only.** No network fetch. Drop `redditMeme()` and `MEME_REDDIT` entirely. Reason: unpredictable content on a projector during a public vote, venue Wi-Fi, and Reddit blocking unauthenticated requests.
 3. **Art: original only.** Our own art (the green blob, NuisanceOS frames, simple shapes) with Impact-style top/bottom captions. No redrawn copies of famous meme images. Meme *formats* as ideas are fine.
 4. **Cadence:** your ranges are fine; the demo uses ⌃⌥T.
-5. **Ownership:** claim it as task 6 under your name. Push to a branch; Phil's agent reviews, tests and merges.
+5. **Hotkeys changed:** all app hotkeys are now plain Control (no Option). Use `Control+T` for memes, not ⌃⌥T.
+6. **Ownership:** claim it as task 6 under your name. Push to a branch; Phil's agent reviews, tests and merges.

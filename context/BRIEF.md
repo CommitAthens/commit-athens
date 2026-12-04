@@ -37,21 +37,21 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 Never: click, close, delete, send, submit, key combos.
 
 ## Safety
-Hotkeys, all Control+Option (Cmd+Shift+Q is macOS log out):
+Hotkeys, all plain Control (⌃):
 
 | Key | Does |
 |---|---|
-| ⌃⌥M | Mute + pause everything and close all popups (again to resume) |
-| ⌃⌥Q | Quit |
-| ⌃⌥R | Roast now |
-| ⌃⌥1–6 | Action now: 1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search |
-| ⌃⌥7 | Fake ad |
-| ⌃⌥8 | Fake error dialog |
-| ⌃⌥P | Finale cascade: 6–8 ads + dialogs with sounds, auto-close after 10 s |
-| ⌃⌥H | "Want help?" |
-| ⌃⌥U | Cycle annoyance level (mild → spicy → unhinged), announced out loud |
-| ⌃⌥S | Surveillance report |
-| ⌃⌥G | Song about the session (finale): floats across the screen while singing |
+| ⌃M | Mute + pause everything and close all popups (again to resume) |
+| ⌃Q | Quit |
+| ⌃R | Roast now |
+| ⌃1–6 | Action now: 1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search |
+| ⌃7 | Fake ad |
+| ⌃8 | Fake error dialog |
+| ⌃P | Finale cascade: 6–8 ads + dialogs with sounds, auto-close after 10 s |
+| ⌃H | "Want help?" |
+| ⌃U | Cycle annoyance level (mild → spicy → unhinged), announced out loud |
+| ⌃S | Surveillance report |
+| ⌃G | Song about the session (finale): floats across the screen while singing |
 
 ## Code layout and contracts (so 5 people don't collide)
 ```
@@ -100,8 +100,8 @@ Status (built and tested on Philip's Mac):
 - Fake error dialogs: "NuisanceOS 98½" retro style (17 messages). Any button = OK, which spawns one more dialog (once, max depth 2). Title-bar X and "close" always close.
 - Pet reacts to its own popups with cached lines ("Oh, an ad. Not mine. Probably.").
 - `ANNOYANCE=mild|spicy|unhinged` (spicy default): ads every 90–150 / 45–85 / 15–30 s, dialogs 120–200 / 70–120 / 20–40 s, sound chance 0.3 / 0.5 / 0.9, popup-comment chance 0.2 / 0.3 / 0.5.
-- Balance: timed popups (ads, dialogs, auto "Want help?") keep a min gap of 40 / 18 / 5 s, skip songs, and close themselves after 30 / 30 / 20 s so ignored ones don't pile up. Auto "Want help?" at most once a minute. A full song gap restarts after any song, so no spontaneous song right after the ⌃⌥G finale. Hotkeys ignore all of this.
-- Spontaneous singing (Stef): every 150–270 s at spicy (55% chance; mild 240–420 s, unhinged 75–140 s), it sings a short canned original song, floats to the upper-left while singing, nudges the front window 12 px and back, then glides home. `SING=off` disables. ⌃⌥M stops it and sends the pet home.
+- Balance: timed popups (ads, dialogs, auto "Want help?") keep a min gap of 40 / 18 / 5 s, skip songs, and close themselves after 30 / 30 / 20 s so ignored ones don't pile up. Auto "Want help?" at most once a minute. A full song gap restarts after any song, so no spontaneous song right after the ⌃G finale. Hotkeys ignore all of this.
+- Spontaneous singing (Stef): every 150–270 s at spicy (55% chance; mild 240–420 s, unhinged 75–140 s), it sings a short canned original song, floats to the upper-left while singing, nudges the front window 12 px and back, then glides home. `SING=off` disables. ⌃M stops it and sends the pet home.
 - Popups are non-focusable: they never steal focus, and closing the last one no longer quits the app (bug fixed).
 - Demo run sheet with hotkey cues: `demo/script.md`; pre-demo checklist: `demo/checklist.md`.
 - Offline: brain falls back to 12 canned lines in rotation; voice falls back to macOS `say`.

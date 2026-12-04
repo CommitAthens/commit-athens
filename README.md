@@ -7,7 +7,7 @@
 One night, one joke, one live demo. Built for **Commit Athens 2** (2026-12-04) — theme: *build the most ridiculous thing you can*. Five minutes on the big screen. Public vote. 22:30.
 
 ```
-● LIVE    ROASTS EVERY 8–15s    ⌃⌥M MUTE    ⌃⌥Q QUIT
+● LIVE    ROASTS EVERY 8–15s    ⌃M MUTE    ⌃Q QUIT
 ```
 
 ## The bit
@@ -37,15 +37,15 @@ To roast a single screenshot without Electron: `npm run try-roast -- path/to/sho
 
 | Key | Does |
 | --- | --- |
-| `⌃⌥M` | Mute and pause everything, close all popups (again to resume) |
-| `⌃⌥R` | Roast now |
-| `⌃⌥Q` | Quit |
-| `⌃⌥1`–`⌃⌥6` | Force an action: drag, shake, scroll, block, type-and-delete, helpful search |
-| `⌃⌥7` / `⌃⌥8` | Fake ad / fake error dialog |
-| `⌃⌥P` | Finale cascade — ads, dialogs, sounds, auto-close after 10 s |
-| `⌃⌥H` | "Want help?" (it won't) |
-| `⌃⌥U` | Cycle annoyance: mild → spicy → unhinged |
-| `⌃⌥S` / `⌃⌥G` | Surveillance report / song |
+| `⌃M` | Mute and pause everything, close all popups (again to resume) |
+| `⌃R` | Roast now |
+| `⌃Q` | Quit |
+| `⌃1`–`⌃6` | Force an action: drag, shake, scroll, block, type-and-delete, helpful search |
+| `⌃7` / `⌃8` | Fake ad / fake error dialog |
+| `⌃P` | Finale cascade — ads, dialogs, sounds, auto-close after 10 s |
+| `⌃H` | "Want help?" (it won't) |
+| `⌃U` | Cycle annoyance: mild → spicy → unhinged |
+| `⌃S` / `⌃G` | Surveillance report / song |
 
 ## How it works
 

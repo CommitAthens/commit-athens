@@ -19,7 +19,7 @@ const ROAST_MAX = Number(process.env.ROAST_MAX || 18) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SING_ON = process.env.SING !== 'off';
-const HELP_COOLDOWN = 60 * 1000; // automatic "Want help?" at most once a minute (⌃⌥H ignores it)
+const HELP_COOLDOWN = 60 * 1000; // automatic "Want help?" at most once a minute (⌃H ignores it)
 const WIN_W = 380;
 const WIN_H = 560; // tall enough for a full song in the bubble; the empty part is transparent and click-through
 
@@ -127,7 +127,7 @@ function scheduleSing() {
 }
 
 async function surpriseSong({ session = false, manual = false } = {}) {
-  // A manual song (⌃⌥G, the finale cue) waits for the current line to finish instead of being dropped.
+  // A manual song (⌃G, the finale cue) waits for the current line to finish instead of being dropped.
   if (manual) for (let i = 0; i < 100 && busy; i++) await new Promise((r) => setTimeout(r, 100));
   if (!SING_ON || paused || singing || busy) return;
   singing = true;
@@ -291,8 +291,12 @@ function startPopupLoops() {
 }
 
 function registerHotkeys() {
-  // ⌃⌥M: mute + pause, press again to resume.
-  globalShortcut.register('Control+Alt+M', () => {
+  // Plain Control hotkeys. macOS refuses any that a system shortcut already owns (e.g. Control+1..8 when
+  // Mission Control's "Switch to Desktop N" is on), so log the refused ones instead of failing silently.
+  const refused = [];
+  const key = (accel, fn) => globalShortcut.register(accel, fn) || refused.push(accel);
+  // ⌃M: mute + pause, press again to resume.
+  key('Control+M', () => {
     paused = !paused;
     console.log(paused ? '[paused]' : '[resumed]');
     if (paused) {
@@ -308,51 +312,52 @@ function registerHotkeys() {
     }
     win.webContents.send('paused', paused);
   });
-  // ⌃⌥R: roast right now (stage timing).
-  globalShortcut.register('Control+Alt+R', () => {
+  // ⌃R: roast right now (stage timing).
+  key('Control+R', () => {
     paused = false;
     win.webContents.send('paused', false);
     schedule(0);
   });
-  // ⌃⌥1..6: fire one action now (stage control, ignores the cooldown).
+  // ⌃1..6: fire one action now (stage control, ignores the cooldown).
   ACTION_NAMES.forEach((name, i) => {
-    globalShortcut.register(`Control+Alt+${i + 1}`, () => {
+    key(`Control+${i + 1}`, () => {
       lastAction = Date.now();
       stats.count('actions');
       doAction(name);
     });
   });
-  // ⌃⌥H: offer "help" now.
-  globalShortcut.register('Control+Alt+H', () => frontApp().then(offerHelp));
-  // ⌃⌥7: pop a fake ad now.
-  globalShortcut.register('Control+Alt+7', () => {
+  // ⌃H: offer "help" now.
+  key('Control+H', () => frontApp().then(offerHelp));
+  // ⌃7: pop a fake ad now.
+  key('Control+7', () => {
     popups.spawnAd({ sfx: sfxChance() });
     stats.count('ads');
   });
-  // ⌃⌥P: popup cascade for the finale (every popup plays a sound if SFX is on; all auto-close after 10 s).
-  globalShortcut.register('Control+Alt+P', () => {
+  // ⌃P: popup cascade for the finale (every popup plays a sound if SFX is on; all auto-close after 10 s).
+  key('Control+P', () => {
     if (paused) return;
     popups.cascade({ sfx: SFX_ON ? 1 : 0 });
     setTimeout(() => sayFixed(lines.cascade(), { wait: true }), 900);
   });
-  // ⌃⌥U: cycle annoyance level (mild → spicy → unhinged), the pet announces it, popup timers restart at the new pace.
-  globalShortcut.register('Control+Alt+U', () => {
+  // ⌃U: cycle annoyance level (mild → spicy → unhinged), the pet announces it, popup timers restart at the new pace.
+  key('Control+U', () => {
     console.log(`[annoyance] ${annoyance.cycle()}`);
     startPopupLoops();
     scheduleSing();
     sayFixed(annoyance.announce(), { wait: true });
   });
-  // ⌃⌥8: pop a fake error dialog now.
-  globalShortcut.register('Control+Alt+8', () => popups.spawnDialog({ sfx: sfxChance() }));
-  // ⌃⌥S: spoken surveillance report.
-  globalShortcut.register('Control+Alt+S', () => {
+  // ⌃8: pop a fake error dialog now.
+  key('Control+8', () => popups.spawnDialog({ sfx: sfxChance() }));
+  // ⌃S: spoken surveillance report.
+  key('Control+S', () => {
     schedule();
     sayFixed(stats.report(), { wait: true, cache: false });
   });
-  // ⌃⌥G: sing an original song about the session, floating across the screen.
-  globalShortcut.register('Control+Alt+G', () => surpriseSong({ session: true, manual: true }));
-  // ⌃⌥Q: quit.
-  globalShortcut.register('Control+Alt+Q', () => app.quit());
+  // ⌃G: sing an original song about the session, floating across the screen.
+  key('Control+G', () => surpriseSong({ session: true, manual: true }));
+  // ⌃Q: quit.
+  key('Control+Q', () => app.quit());
+  if (refused.length) console.error(`[hotkeys] macOS refused: ${refused.join(', ')}`);
 }
 
 function checkPermissions() {

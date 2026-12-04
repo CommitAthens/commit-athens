@@ -1,5 +1,5 @@
 // Annoyance level: scales how often ads, dialogs, sounds and popup comments happen.
-// ANNOYANCE=mild|spicy|unhinged in .env (spicy by default); ⌃⌥U cycles it live.
+// ANNOYANCE=mild|spicy|unhinged in .env (spicy by default); ⌃U cycles it live.
 
 const LEVELS = {
   //          seconds between ads / dialogs   chance per event

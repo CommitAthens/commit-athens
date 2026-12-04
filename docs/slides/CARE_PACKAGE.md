@@ -198,7 +198,7 @@ Rewrite the Kimi prompt to fix exactly these problems without changing what alre
 Using CARE_PACKAGE.md Part 3 (the 5-minute run of show) and our final slide list:
 [PASTE THE SLIDE TITLES]
 
-Write speaker notes for the presenter, slide by slide, with a time stamp for each (total 5:00, with the live demo from 0:30 to 3:30 and no slides during it). Each note: max 2 short sentences, spoken style, punchy. Include the exact hook line for 0:00 and the exact closing line. Mark where the presenter presses the app hotkeys: ⌃⌥U (annoyance to unhinged), ⌃⌥S (surveillance report), ⌃⌥P (popup cascade), ⌃⌥M (emergency pause).
+Write speaker notes for the presenter, slide by slide, with a time stamp for each (total 5:00, with the live demo from 0:30 to 3:30 and no slides during it). Each note: max 2 short sentences, spoken style, punchy. Include the exact hook line for 0:00 and the exact closing line. Mark where the presenter presses the app hotkeys: ⌃U (annoyance to unhinged), ⌃S (surveillance report), ⌃P (popup cascade), ⌃M (emergency pause).
 ```
 
 ### Prompt E: style lock (if Kimi keeps drifting)
