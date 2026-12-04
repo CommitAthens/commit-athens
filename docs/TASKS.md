@@ -22,6 +22,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | doing |
 | B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | review |
 | B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
+| B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | doing |
+| B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -175,3 +177,30 @@ Build:
 - Both set `x-ai-mode`.
 
 Checks (no key): 1) `describeVoice` returns 40–120 words and differs for opposite personas; 2) voice-design returns 200 with `mode: "stub"` for each purpose; 3) clone without consent → 403; 4) clone with consent and a small WAV → 200 `stub-clone`; 5) bad persona → 400.
+
+---
+
+## Backend batch 4: B10, B11
+
+Same rules: only your paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`. Reuse B4's `lib/ai/llm.ts` and B5's `lib/ai/elevenlabs.ts`, `lib/ai/audio.ts` by importing them; do not edit them (if you must, say why in your summary).
+
+### B10: Heckled best man speech (folders `app/api/dialogue/`, new file `lib/ai/dialogue.ts`)
+
+Build:
+- `lib/ai/dialogue.ts` (pure): `type Line = { speaker: "bestman" | "aunt" | "uncle"; text: string }`; `stubSpeech(keywords: string[], style): Line[]` (deterministic, 6–8 lines, best man speaks, aunt and uncle heckle at least once each, each line ≤ 25 words with one audio tag); `isValidSpeech(lines)`; `speechPrompt(keywords, style, respectMode)`. `style` = `"touching" | "standup" | "uncle-after-four-tsipouro"`. Respect Mode → only the best man, warm, no heckling, no tags.
+- `POST /api/dialogue { keywords: string[] (1–3, each ≤ 20 chars), style, respectMode?, format?: "json" | "audio" }`. `json` (default) → `{ lines, mode }`; script from Claude (structured output, same pattern as B4) in live mode, else cached, else stub. `audio` → ElevenLabs Text to Dialogue with one voice per speaker (`ELEVENLABS_VOICE_BESTMAN`, `_AUNT`, `_UNCLE` env vars, add them to `.env.example`), check the current ElevenLabs docs for the endpoint; stub → silent WAV via `silentWav`. Header `x-ai-mode`. Bad input → 400.
+- Tone: jokes about the couple, the relatives, the envelopes, never cruel about anyone's body or divorce.
+
+Checks (no keys): 1) json stub returns 6–8 lines with both hecklers; 2) Respect Mode returns best man only, no `[tags]`; 3) audio stub returns `audio/wav`; 4) 4 keywords or an unknown style → 400; 5) same input → same stub output.
+
+### B11: Eulogy and send-off song (folders `app/api/eulogy/`, new file `lib/ai/eulogy.ts`)
+
+The user pre-plans their own send-off. The comedy is about their life, habits and family, never about death, dying or grief.
+
+Build:
+- `lib/ai/eulogy.ts` (pure): `stubEulogy(name, facts: string[], style): string` (deterministic, 60–110 words, 2–3 audio tags such as `[warmly]`, `[chuckles]`), `respectfulEulogy(name, facts)` (gentle, sincere, no jokes, no tags), `eulogyPrompt(name, facts, style, respectMode)`, `sendoffMusicPrompt(persona: Persona, facts: string[]): string` (an Eleven Music prompt for a 20-second upbeat send-off in a style derived from the persona: high energy → bouzouki dance, high elegance → string quartet, high drama → cinematic, else a laid-back acoustic tune).
+- `style` = `"heartfelt" | "roast-lite" | "greek-epic"`.
+- `POST /api/eulogy { name (1–40 chars), facts: string[] (exactly 3, each ≤ 80 chars), style, persona?, respectMode? }` → `{ text, musicPrompt, mode }`. Live: Claude (B4 pattern, plain text is fine, validate length), else cached, else stub. Respect Mode → `respectfulEulogy`, and the music prompt becomes a calm instrumental.
+- The response is text only; the frontend sends `text` to `/api/tts` with the cloned `voiceId`, and `musicPrompt` to `/api/music`.
+
+Checks (no keys): 1) stub text is 60–110 words with 2–3 tags; 2) Respect Mode text has no tags and none of the stub's joke lines; 3) `sendoffMusicPrompt` gives four different styles for four opposite personas; 4) 2 facts or a 41-char name → 400; 5) no output mentions corpses, dying, coffins being lowered, grief or tears.
