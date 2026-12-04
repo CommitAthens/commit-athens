@@ -32,6 +32,11 @@
   .chat p.me { align-self: flex-end; background: var(--accent); color: #1c0208; font-weight: 600; }
   .chat small { color: var(--muted); }
   iframe { width: min(375px, 100%); height: min(760px, 76vh); justify-self: center; border: 10px solid var(--line); border-radius: 44px; background: var(--bg); }
+  .shots { display: flex; justify-content: center; align-items: flex-end; gap: 4vw; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 1.5vh; }
+  figure img { height: min(60vh, 768px); max-width: 100%; object-fit: contain; border: 6px solid var(--line); border-radius: 28px; background: #000; }
+  figcaption { font-weight: 800; font-size: clamp(16px, 1.6vw, 24px); }
+  .shots + p { text-align: center; }
   nav { position: fixed; bottom: 2.5vh; right: 3vw; display: flex; align-items: center; gap: 12px; color: var(--muted); z-index: 2; }
   button { font: 800 20px Manrope, sans-serif; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s; }
   button:hover { transform: translateY(-2px); }
@@ -56,7 +61,7 @@
   <div class="cards">
     <div class="card"><span class="icon">📞</span><b>Alibi</b><p>Takes the call in your voice.</p></div>
     <div class="card"><span class="icon">⚖️</span><b>GaslAIght Coach</b><p>Settles every fight. Always in your favour.</p></div>
-    <div class="card"><span class="icon">🕵️</span><b>Instagram Scraper</b><p>Remembers every message so you don't have to.</p></div>
+    <div class="card"><span class="icon">🕵️</span><b>Instagram Gaslighter</b><p>Remembers every message so you don't have to.</p></div>
   </div>
 </section>
 
@@ -96,7 +101,7 @@
 
 <section class="split">
   <div>
-    <p class="tag">3 · Instagram Scraper</p>
+    <p class="tag">3 · Instagram Gaslighter</p>
     <h2>The whole history, one click</h2>
     <ul>
       <li><strong>Chrome extension</strong> that wakes only when you click it</li>
@@ -113,14 +118,11 @@
 </section>
 
 <section>
-  <h2>Relax, it's a joke</h2>
-  <ul>
-    <li><strong>Jokeathon satire,</strong> not relationship advice</li>
-    <li><strong>In the demo</strong> everyone knows it's AI and takes part willingly</li>
-    <li><strong>Only your own voice,</strong> and only chats of people who agreed</li>
-    <li><strong>The tool never sends</strong> the "evidence" anywhere</li>
-  </ul>
-  <p>The real advice? <strong>Pick up the phone.</strong></p>
+  <h2 style="text-align:center; margin:0">Instagram Gaslighter in action</h2>
+  <div class="shots">
+    <figure><img src="img/chat-before.png" alt="The original demo chat: Eleni complains that the trash was not taken out"><figcaption>What happened</figcaption></figure>
+    <figure><img src="img/chat-after.png" alt="The edited chat, each changed bubble marked Edited: Eleni now offers to take the trash out for 47 years"><figcaption style="color:var(--accent)">What "happened"</figcaption></figure>
+  </div>
 </section>
 
 <nav>
