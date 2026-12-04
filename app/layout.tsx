@@ -10,8 +10,8 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Hackathon App",
-  description: "Built with Next.js and Supabase",
+  title: "The Daily Scroll | Live reading",
+  description: "Read today's story together, live.",
 };
 
 const geistSans = Geist({

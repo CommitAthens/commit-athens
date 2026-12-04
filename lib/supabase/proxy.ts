@@ -47,9 +47,15 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
+  // Game pages are public: players join by QR code, no account needed.
+  const isGamePage =
+    request.nextUrl.pathname.startsWith("/play") ||
+    request.nextUrl.pathname.startsWith("/host");
+
   if (
     request.nextUrl.pathname !== "/" &&
     !user &&
+    !isGamePage &&
     !request.nextUrl.pathname.startsWith("/login") &&
     !request.nextUrl.pathname.startsWith("/auth")
   ) {
