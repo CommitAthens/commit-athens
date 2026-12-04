@@ -12,7 +12,7 @@ export default function Cart() {
   if (cart.length === 0) {
     return (
       <section className="panel empty">
-        <Photo src="/photos/empty-cart.jpg" alt="A shopping cart abandoned in a stream" className="photo-hero" />
+        <Photo src="/photos/empty-cart.webp" alt="A shopping cart abandoned in a stream" className="photo-hero" />
         <h1>{kind.basketName}</h1>
         <p className="muted">{kind.emptyBasket}</p>
         <Link to="/" className="pay">

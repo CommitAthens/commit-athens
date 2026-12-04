@@ -8,7 +8,8 @@ import Price from '../Price'
 export default function Checkout() {
   const { kind, cart, cartTotal, balance, completeOrder } = useShop()
   const navigate = useNavigate()
-  const [address, setAddress] = useState('')
+  // Each persona's usual address is filled in already; they can still change it.
+  const [address, setAddress] = useState(kind?.addressHint ?? '')
   const [options, setOptions] = useState<DeliveryOption[] | null>(null)
   const [deliveryId, setDeliveryId] = useState('standard')
   const [paying, setPaying] = useState(false)

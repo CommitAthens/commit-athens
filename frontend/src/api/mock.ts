@@ -2,7 +2,7 @@ import type { DeliveryOption, Kind, Product } from '../types'
 import type { Api } from './index'
 
 // Photos live in frontend/public/photos. Credits are in CREDITS.md there.
-const photo = (name: string) => `/photos/${name}.jpg`
+const photo = (name: string) => `/photos/${name}.webp`
 
 const kinds: Kind[] = [
   {
@@ -402,7 +402,12 @@ const products: Product[] = [
   p('sedan', 'Luxury Parking Space Inflator', 'Limited Edition', 'sedan-parking', 35, 'Because apparently everyone else parks like an idiot.'),
   p('sedan', 'Turbocharged Cup Holder', '300 KM/H Coffee', 'sedan-cup', 15, "Keeps your coffee at 300 km/h even when you're parked."),
   p('sedan', 'Fake Ferrari Engine Speaker', 'Pure Ego', 'sedan-speaker', 40, "Your car sounds like a supercar. Your actual engine doesn't have to know."),
+<<<<<<< Updated upstream
   p('sedan', 'Premium Tire AIR', 'Vintage Reserve', 'sedan-air', 18, 'The same air as outside, but your tires will know the difference.'),
+=======
+  p('sedan', 'New Driver', 'Fresh Start', 'sedan-driver', 45, 'Replaces the current one. Still learning, but at least uses the indicators.'),
+  p('sedan', 'Race Driver', 'Go Faster', 'sedan-racer', 90, 'Same car, much faster. Does not brake for speed bumps or feelings.'),
+>>>>>>> Stashed changes
 
   p('cat', 'Cardboard Box', 'Best Seller', 'cat-box', 2, 'If it fits, you sits.'),
   p('cat', 'Ball of Yarn', 'Chaos Starter', 'cat-yarn', 3, 'Hours of unravelling, then someone else tidies up.'),

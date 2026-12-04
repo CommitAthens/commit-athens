@@ -28,5 +28,5 @@ The look follows the Stitch "Shop" designs: rounded cards, pill buttons, soft sh
 - `frontend/` is the React app (Vite + TypeScript). Use bun: `bun install`, `bun dev`, `bun run build`.
 - `backend/` will be the API. It is not built yet.
 - Until the backend exists, the frontend uses a mock. The app only talks to the backend through `frontend/src/api`, and the mock in `frontend/src/api/mock.ts` holds all personas (called `kinds` in code), their themes and wording, products and delivery options. To add a new customer, add it there.
-- Photos are local files in `frontend/public/photos`, taken from Wikimedia Commons. `CREDITS.md` in that folder lists each photo's source and licence; add a line there when adding a photo.
+- Photos are local files in `frontend/public/photos`, taken from Wikimedia Commons, 500px wide and saved as WebP to keep them small (`cwebp -q 78 -m 6 -metadata none in.jpg -o name.webp`). `CREDITS.md` in that folder lists each photo's source and licence; add a line there when adding a photo.
 - Shared state (chosen persona, cart, wallets, last order) lives in `frontend/src/shop.tsx` and is saved to localStorage.

@@ -30,3 +30,7 @@ bin/rails server          # http://localhost:3000, admin login admin/admin
 ```
 
 Admin page: open `admin/index.html` in a browser.
+
+## Deploy
+
+The shop deploys to Vercel through `vercel.json`, which builds `frontend/` as a Vite app and serves `index.html` for every page so the router can handle paths like `/cart`. The backend isn't deployed there.
