@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "agent:setup": "node scripts/setup-agent.mjs",
     "build": "next build --webpack",
     "lint": "eslint ."
   },
