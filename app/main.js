@@ -1,0 +1,135 @@
+// Main process: the window, the roast loop, hotkeys.
+
+require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true });
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, systemPreferences } = require('electron');
+const fs = require('fs');
+const path = require('path');
+const { captureScreen } = require('./src/capture');
+const { roast } = require('./src/brain');
+const { speak } = require('./src/voice');
+const { runAction } = require('./src/actions');
+
+const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
+const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
+const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
+const WIN_W = 300;
+const WIN_H = 320;
+
+let win;
+let timer = null;
+let paused = false;
+let busy = false;
+let lastAction = 0;
+let recent = [];
+let resolveDone = null;
+
+function assetList(dir, exts) {
+  const full = path.join(__dirname, 'assets', dir);
+  if (!fs.existsSync(full)) return [];
+  return fs.readdirSync(full).filter((f) => exts.some((e) => f.endsWith(e))).map((f) => path.join(full, f));
+}
+
+function createWindow() {
+  const area = screen.getPrimaryDisplay().workArea;
+  win = new BrowserWindow({
+    width: WIN_W,
+    height: WIN_H,
+    x: area.x + area.width - WIN_W - 20,
+    y: area.y + area.height - WIN_H - 10,
+    transparent: true,
+    frame: false,
+    hasShadow: false,
+    resizable: false,
+    skipTaskbar: true,
+    // Never take focus, so type_and_delete lands in the human's app, not ours.
+    focusable: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.js') },
+  });
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  // Clicks pass through to the apps below, except over the character (renderer toggles this).
+  win.setIgnoreMouseEvents(true, { forward: true });
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.send('assets', {
+      sprites: assetList('sprites', ['.png', '.gif']),
+      fillers: assetList('fillers', ['.mp3', '.wav']),
+    });
+  });
+}
+
+function schedule(delay) {
+  clearTimeout(timer);
+  const ms = delay ?? ROAST_MIN + Math.random() * (ROAST_MAX - ROAST_MIN);
+  timer = setTimeout(turn, ms);
+}
+
+function waitForAudio() {
+  return new Promise((resolve) => {
+    resolveDone = resolve;
+    setTimeout(resolve, 20000);
+  });
+}
+
+// One roast: filler -> screenshot -> brain -> voice -> speak -> maybe an action.
+async function turn() {
+  if (paused || busy) return schedule();
+  busy = true;
+  try {
+    win.webContents.send('filler');
+    const img = await captureScreen();
+    const { line, action } = await roast(img, recent);
+    recent = [...recent, line].slice(-5);
+    if (paused) return;
+    const voice = await speak(line);
+    console.log(`[say] ${line}${action ? `  [${action}]` : ''}`);
+    win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
+    await waitForAudio();
+    if (action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
+      lastAction = Date.now();
+      await runAction(action, win);
+    }
+  } catch (e) {
+    console.error('[turn] failed:', e.message);
+  } finally {
+    busy = false;
+    schedule();
+  }
+}
+
+ipcMain.on('done', () => resolveDone && resolveDone());
+ipcMain.on('mouse', (_e, overCharacter) => win.setIgnoreMouseEvents(!overCharacter, { forward: true }));
+
+function registerHotkeys() {
+  // ⌃⌥M: mute + pause, press again to resume.
+  globalShortcut.register('Control+Alt+M', () => {
+    paused = !paused;
+    console.log(paused ? '[paused]' : '[resumed]');
+    win.webContents.send('paused', paused);
+    if (!paused) schedule(1500);
+  });
+  // ⌃⌥R: roast right now (stage timing).
+  globalShortcut.register('Control+Alt+R', () => {
+    paused = false;
+    win.webContents.send('paused', false);
+    schedule(0);
+  });
+  // ⌃⌥Q: quit.
+  globalShortcut.register('Control+Alt+Q', () => app.quit());
+}
+
+function checkPermissions() {
+  const screenAccess = systemPreferences.getMediaAccessStatus('screen');
+  const accessibility = systemPreferences.isTrustedAccessibilityClient(true);
+  console.log(`[perm] screen recording: ${screenAccess}, accessibility: ${accessibility}`);
+}
+
+app.whenReady().then(() => {
+  if (app.dock) app.dock.hide();
+  checkPermissions();
+  createWindow();
+  registerHotkeys();
+  schedule(3000);
+});
+
+app.on('will-quit', () => globalShortcut.unregisterAll());

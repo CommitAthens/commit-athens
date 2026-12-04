@@ -1,0 +1,9 @@
+{
+  "name": "commit-athens",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix app install",
+    "start": "npm --prefix app start",
+    "try-roast": "npm --prefix app run try-roast --"
+  }
+}

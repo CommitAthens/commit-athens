@@ -1,0 +1,19 @@
+{
+  "name": "nuisance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An AI that lives on your computer and roasts you. Commit Athens 2.",
+  "main": "main.js",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "try-roast": "node scripts/try-roast.js"
+  },
+  "dependencies": {
+    "@jitsi/robotjs": "^0.6.24",
+    "dotenv": "^17.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}
