@@ -169,6 +169,8 @@ input:focus {
 }
 
 .room-code {
+  align-self: center;
+  text-align: center;
   font-size: 2.6rem;
   font-weight: 800;
   letter-spacing: 0.25em;
@@ -310,4 +312,26 @@ input:focus {
 }
 .segmented button:disabled {
   cursor: wait;
+}
+
+/* Landing choices */
+.btn.choice {
+  font-size: 1.3rem;
+  padding: 22px;
+}
+.btn.back {
+  align-self: center;
+  border: 0;
+}
+
+/* Join QR code */
+.qr img,
+.qr-placeholder {
+  display: block;
+  width: 200px;
+  height: 200px;
+  border-radius: 8px;
+}
+.qr-placeholder {
+  background: var(--bg);
 }

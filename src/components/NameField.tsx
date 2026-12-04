@@ -3,7 +3,15 @@
 import { NAME_MAX } from "@/lib/config";
 import { graphemeLength } from "@/lib/text";
 
-export function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function NameField({
+  value,
+  onChange,
+  autoFocus = false,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  autoFocus?: boolean;
+}) {
   const len = graphemeLength(value.trim());
   return (
     <label className="field">
@@ -15,6 +23,7 @@ export function NameField({ value, onChange }: { value: string; onChange: (v: st
         onChange={(e) => onChange(e.target.value)}
         autoComplete="nickname"
         placeholder="e.g. Sam"
+        autoFocus={autoFocus}
         required
       />
     </label>

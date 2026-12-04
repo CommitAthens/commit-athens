@@ -4,7 +4,7 @@ A party game in the browser. A host opens a room and shares the code. Each playe
 
 ## Status
 
-- **Done (M1, lobby):** create a room, join by code or invite link, live player list with online dots, host starts the game (3+ players), room locks at start, host can remove players or close the room, sessions that survive phone locks, refreshes and reopened tabs.
+- **Done (M1, lobby):** a landing page with just Join or Host; join by code, invite link or QR code (shown in the lobby), live player list with online dots, host starts the game (3+ players), room locks at start, host can remove players or close the room, sessions that survive phone locks, refreshes and reopened tabs.
 - **Done (Phase 1, wish):** host picks a timer in the lobby (off, 1, 2, 3 or 5 minutes; 2 by default); each player privately writes a wish of up to 20 characters; drafts save as you type; Done shows ✅ to everyone; edit until the phase ends; the phase ends when everyone is done, when time runs out, or when the host ends it; drafts count and empty wishes become "🤐 (no wish)"; the timer freezes while the host is away.
 - **Next (Phase 2, give):** giving emoji gifts to each other player. After Phase 1, players currently see a holding screen with their locked-in wish.
 - **In progress elsewhere:** the gift → emoji matcher (separate session/branch).

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TIMER_OPTIONS_SECONDS } from "@/lib/config";
 import { formatClock } from "@/lib/text";
 import type { RoomView } from "@/lib/types";
+import { JoinQr } from "./JoinQr";
 import { PlayerList } from "./PlayerList";
 
 export function Lobby({
@@ -127,7 +128,9 @@ function InviteCard({ code }: { code: string }) {
 
   return (
     <section className="card center">
-      <p className="muted">Room code</p>
+      <p className="muted">Scan to join</p>
+      <JoinQr code={code} />
+      <p className="muted">or enter the code</p>
       <p className="room-code" aria-label={`Room code ${code.split("").join(" ")}`}>
         {code}
       </p>

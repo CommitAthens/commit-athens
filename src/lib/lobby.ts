@@ -206,7 +206,10 @@ function isOnline(lastSeen: number | undefined, now: number): boolean {
 
 /** View for a page render (no presence write; the page's first poll does that). */
 export async function initialView(store: Store, session: Session, room: Room): Promise<RoomView> {
-  return toView(room, session.playerId, await store.lastSeen(room.code), Date.now());
+  const now = Date.now();
+  const seen = await store.lastSeen(room.code);
+  seen[session.playerId] = now; // you're looking at the page, so you're online
+  return toView(room, session.playerId, seen, now);
 }
 
 export function toView(
