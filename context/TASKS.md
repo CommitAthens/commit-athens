@@ -10,8 +10,8 @@ Format: `- [ ] <task> — @<owner or unclaimed>`. Prompts are in `prompts/roles/
 - [ ] 5. Demo: script, checklist, backup video, rehearsals — @philip (agent)
 
 ## Next
-- [ ] Integrate: real brain + voice in the shell, first full run on Philip's MacBook
-- [ ] Tune timers, cooldown, model (Haiku vs Sonnet)
+- [x] Integrate: real brain + voice in the shell, first full run on Philip's MacBook
+- [x] Tune timers, cooldown, model (Haiku vs Sonnet): Haiku, balance pass 21:05
 
 ## Done
 - [x] Idea, design, stack, roles
