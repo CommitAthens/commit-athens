@@ -78,7 +78,6 @@ h1, h2, h3 { line-height: 1.2; }
 .scene { display: block; width: 100%; height: auto; border: 8px solid #fff; outline: 5px solid var(--ink); box-shadow: 14px 14px 0 var(--pink); transform: rotate(-1.2deg); }
 .sticker { position: absolute; margin: 0; padding: 8px 14px; font-weight: 900; background: var(--lime); border: 4px solid var(--ink); border-radius: 12px; box-shadow: var(--shadow); }
 .sticker.left { left: 6px; bottom: -14px; transform: rotate(5deg); }
-.sticker.right { right: 6px; top: -18px; background: var(--cyan); transform: rotate(-6deg); }
 .hero-degree { padding: 14px 24px 6px; text-align: center; }
 .about { max-width: 900px; margin: 34px auto; padding: 26px 0; background: #fff; border: 5px dashed var(--purple); border-radius: 34px; box-shadow: var(--shadow); transform: rotate(.5deg); }
 .about h2, .programme h2 { margin: 0 0 14px; font-size: 2rem; font-weight: 900; color: var(--purple); text-shadow: 3px 3px 0 var(--yellow); }
@@ -153,15 +152,15 @@ button.course:focus-visible { outline-offset: -4px; }
 .credits progress { width: 100%; height: 18px; accent-color: var(--pink); }
 .portal-degree { margin: 28px 0 0; text-align: center; }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
-.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; height: 100%; padding: 18px; text-align: left; color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); transform: rotate(-.8deg); }
-.tiles li:nth-child(even) .tile { background: #f1e4ff; transform: rotate(1deg); }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; height: 100%; padding: 18px; text-align: left; color: var(--ink); background: #6dffa8; border: 4px solid var(--ink); border-radius: 18px; box-shadow: var(--shadow); transform: rotate(-.8deg); }
+.tiles li:nth-child(even) .tile { transform: rotate(1deg); }
 .tile-code, .tile-teacher { font-size: .8rem; font-weight: 700; }
 .tile-name { font-size: 1.2rem; font-weight: 900; line-height: 1.25; }
 .tile-status { margin-top: auto; padding-top: 10px; font-size: .82rem; }
-.tiles li .tile.playable { background: var(--lime); animation: throb 1.4s ease-in-out infinite; }
+.tiles li .tile.playable { animation: throb 1.4s ease-in-out infinite; }
 .tiles li .tile.playable:hover { background: var(--yellow); }
-.tile.playable .tile-status { font-size: 1rem; font-weight: 900; }
-.tiles li .tile.done { background: #6dffa8; animation: none; }
+.tile.playable .tile-status { padding: 6px 14px; font-size: 1rem; font-weight: 900; background: #fff; border: 3px solid var(--ink); border-radius: 999px; }
+.tiles li .tile.done { animation: none; }
 .link { margin-bottom: 14px; padding: 6px 14px; font-weight: 900; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 999px; }
 
 .portal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 28px; align-items: start; }
