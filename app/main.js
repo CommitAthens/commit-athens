@@ -12,17 +12,12 @@ const { runAction, ACTION_NAMES } = require('./src/actions');
 const { watchApps, frontApp, frontWindow } = require('./src/watcher');
 const lines = require('./src/lines');
 const popups = require('./src/popups');
+const annoyance = require('./src/annoyance');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
-const AD_MIN = Number(process.env.AD_MIN || 40) * 1000;
-const AD_MAX = Number(process.env.AD_MAX || 80) * 1000;
-const DIALOG_MIN = Number(process.env.DIALOG_MIN || 60) * 1000;
-const DIALOG_MAX = Number(process.env.DIALOG_MAX || 110) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
-const SFX_CHANCE = 0.6;
-const REACT_CHANCE = Number(process.env.REACT_CHANCE || 0.35); // pet comments on a popup it just spawned
 const WIN_W = 380;
 const WIN_H = 380;
 
@@ -82,10 +77,10 @@ function createWindow() {
 }
 
 // Sometimes play a synthesized sound effect in the pet window. SFX=off disables all of them.
-function sfx(name, chance = SFX_CHANCE) {
+function sfx(name, chance = annoyance.settings().sfx) {
   if (SFX_ON && !paused && Math.random() < chance) win.webContents.send('sfx', name);
 }
-const sfxChance = () => (SFX_ON ? SFX_CHANCE : 0);
+const sfxChance = () => (SFX_ON ? annoyance.settings().sfx : 0);
 
 // Every screen action goes through here so it gets its sound.
 async function doAction(name) {
@@ -197,6 +192,25 @@ ipcMain.on('poke', () => {
 });
 ipcMain.on('mouse', (_e, overCharacter) => win.setIgnoreMouseEvents(!overCharacter, { forward: true }));
 
+// Fake ads and fake error dialogs, each on its own random timer scaled by the annoyance level.
+const popupTimers = {};
+function startPopupLoops() {
+  const loop = (kind) => {
+    clearTimeout(popupTimers[kind]);
+    popupTimers[kind] = setTimeout(() => {
+      if (!paused) {
+        if (kind === 'ad') {
+          popups.spawnAd({ sfx: sfxChance() });
+          stats.count('ads');
+        } else popups.spawnDialog({ sfx: sfxChance() });
+      }
+      loop(kind);
+    }, annoyance.delay(kind));
+  };
+  loop('ad');
+  loop('dialog');
+}
+
 function registerHotkeys() {
   // ⌃⌥M: mute + pause, press again to resume.
   globalShortcut.register('Control+Alt+M', () => {
@@ -233,6 +247,12 @@ function registerHotkeys() {
     popups.cascade({ sfx: SFX_ON ? 1 : 0 });
     setTimeout(() => sayFixed(lines.cascade(), { wait: true }), 900);
   });
+  // ⌃⌥U: cycle annoyance level (mild → spicy → unhinged), the pet announces it, popup timers restart at the new pace.
+  globalShortcut.register('Control+Alt+U', () => {
+    console.log(`[annoyance] ${annoyance.cycle()}`);
+    startPopupLoops();
+    sayFixed(annoyance.announce(), { wait: true });
+  });
   // ⌃⌥8: pop a fake error dialog now.
   globalShortcut.register('Control+Alt+8', () => popups.spawnDialog({ sfx: sfxChance() }));
   // ⌃⌥S: spoken surveillance report.
@@ -265,7 +285,12 @@ async function actionTest() {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
     else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
-    else if (name === 'cascade') {
+    else if (name === 'annoy') {
+      for (let i = 0; i < 3; i++) {
+        console.log(`[annoyance] ${annoyance.cycle()} ad delay ~${Math.round(annoyance.delay('ad') / 1000)} s`);
+        await sayFixed(annoyance.announce(), { wait: true });
+      }
+    } else if (name === 'cascade') {
       popups.cascade({ sfx: SFX_ON ? 1 : 0 });
       await new Promise((r) => setTimeout(r, 3000));
       console.log(`[test] popups open: ${BrowserWindow.getAllWindows().filter((w) => w.kind).length}`);
@@ -305,25 +330,10 @@ app.whenReady().then(() => {
     sfxChance,
     // Sometimes the pet comments on its own popup (only single popups; sayFixed skips if it's mid-sentence).
     onPopup: (kind, opts) => {
-      if (!opts.autoClose && (opts.depth || 1) === 1 && Math.random() < REACT_CHANCE) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
+      if (!opts.autoClose && (opts.depth || 1) === 1 && Math.random() < annoyance.settings().react) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
     },
   });
-  // Fake ads and fake error dialogs, each on its own random timer.
-  (function adLoop() {
-    setTimeout(() => {
-      if (!paused) {
-        popups.spawnAd({ sfx: sfxChance() });
-        stats.count('ads');
-      }
-      adLoop();
-    }, AD_MIN + Math.random() * (AD_MAX - AD_MIN));
-  })();
-  (function dialogLoop() {
-    setTimeout(() => {
-      if (!paused) popups.spawnDialog({ sfx: sfxChance() });
-      dialogLoop();
-    }, DIALOG_MIN + Math.random() * (DIALOG_MAX - DIALOG_MIN));
-  })();
+  startPopupLoops();
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
     console.log(`[switch] ${app}`);
