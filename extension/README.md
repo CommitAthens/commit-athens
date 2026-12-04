@@ -20,6 +20,10 @@ npm run typecheck
 
 After a rebuild, hit the reload ↻ on the extension card and refresh the Instagram tab.
 
+## Open a chat in Judge Biasworth
+
+Start the [web app](../web-judge/README.md) at `http://localhost:3000`, then reload the built extension. In the extension panel, choose **Sync history**, then **Open in Judge Biasworth**. The latest 12 text messages open as a preview. Choose **Open private case** to import them and get a verdict or coach reply. Imported cases have no invite link.
+
 ## Where the TODOs are
 
 | File | Owner | TODO |

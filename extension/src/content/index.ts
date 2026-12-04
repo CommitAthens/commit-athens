@@ -1,3 +1,4 @@
+import { JUDGE_LIMIT } from '../lib/judge';
 import { findOverlap, findThread, mergeHistory } from '../lib/merge';
 import { getThreads } from '../lib/storage';
 import type { BgRequest, BgResponse, ChatMessage } from '../lib/types';
@@ -20,10 +21,13 @@ if (!window.__gaslaight) {
   window.__gaslaight = true;
 
   let history: ChatMessage[] = [];
+  let syncedChat: { path: string; partner: string } | undefined;
 
   const panel = mountPanel({
     async onSync() {
       panel.setStatus('Syncing...');
+      const path = location.pathname;
+      syncedChat = undefined;
       const partner = getPartnerName();
       const thread = findThread(await getThreads(), partner);
       const exportMsgs = thread?.messages ?? [];
@@ -31,7 +35,9 @@ if (!window.__gaslaight) {
       const isDone = (collected: ChatMessage[]) => exportMsgs.length > 0 && findOverlap(exportMsgs, collected) !== -1;
       const domMsgs = await scrollAndCollect(isDone, (n) => panel.setStatus(`Syncing... ${n} msgs on page`));
       const { history: merged, gap } = mergeHistory(exportMsgs, domMsgs);
+      if (location.pathname !== path) throw new Error('The chat changed during sync. Sync the current chat again.');
       history = merged;
+      syncedChat = { path, partner };
       panel.setStatus(
         `Partner: ${partner || '?'}\nExport: ${exportMsgs.length} msgs, page: ${domMsgs.length} msgs\n` +
           `Merged: ${history.length}${gap ? ' (no overlap found)' : ''}`,
@@ -59,6 +65,15 @@ if (!window.__gaslaight) {
         );
       });
       panel.setStatus('Verdict delivered.');
+    },
+
+    async onJudge() {
+      if (!syncedChat || syncedChat.path !== location.pathname || !history.length) {
+        throw new Error('Sync this chat first.');
+      }
+      const res = await send({ type: 'open-judge', partner: syncedChat.partner, history: history.slice(-JUDGE_LIMIT) });
+      if (!res.ok) throw new Error(res.error);
+      panel.setStatus('Review the transcript in the Judge tab.');
     },
 
     onForge() {

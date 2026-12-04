@@ -22,13 +22,20 @@ export interface CoachResult {
   fakeMessages: { sender: Sender; text: string }[];
 }
 
-/** Messages exchanged between the content script and the background worker. */
+export interface JudgeTranscript {
+  names: { main: string; partner: string };
+  messages: { from: 'main' | 'partner'; text: string }[];
+}
+
+/** Messages exchanged between content scripts and the background worker. */
 export type BgRequest =
   | { type: 'capture' }
-  | { type: 'coach'; history: ChatMessage[] };
+  | { type: 'coach'; history: ChatMessage[] }
+  | { type: 'open-judge'; history: ChatMessage[]; partner: string }
+  | { type: 'judge-transcript' };
 
 export type BgResponse =
-  | { ok: true; dataUrl?: string; coach?: CoachResult }
+  | { ok: true; dataUrl?: string; coach?: CoachResult; transcript?: JudgeTranscript }
   | { ok: false; error: string };
 
 export interface Settings {

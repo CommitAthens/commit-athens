@@ -21,10 +21,12 @@ const aiOn = () => !!(LLM_URL && LLM_KEY && tokensUsed < TOKEN_BUDGET - 150);
 const rooms = new Map(); // code -> room
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function newRoom(mainName) {
-  const code = crypto.randomBytes(3).toString("hex").toUpperCase();
+function newRoom(mainName, privateCase = false) {
+  let code;
+  do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(code));
   const room = {
     code,
+    privateCase,
     mainKey: crypto.randomBytes(8).toString("hex"),
     names: { main: mainName || "Client", partner: "Partner" },
     messages: [],
@@ -249,6 +251,18 @@ const server = http.createServer(async (req, res) => {
       return json(res, { code: room.code, mainKey: room.mainKey });
     }
 
+    if (req.method === "POST" && url.pathname === "/api/import") {
+      const b = await body(req);
+      if (!Array.isArray(b?.messages) || !b.messages.length || b.messages.length > 12 || b.messages.some((m) =>
+        !m || (m.from !== "main" && m.from !== "partner") || typeof m.text !== "string" || !m.text.trim())) {
+        return json(res, { error: "Expected 1–12 messages from two speakers." }, 400);
+      }
+      const room = newRoom(typeof b.names?.main === "string" && clean(b.names.main, 24), true);
+      if (typeof b.names?.partner === "string") room.names.partner = clean(b.names.partner, 24) || "Partner";
+      for (const { from, text } of b.messages) push(room, { from, text: clean(text, 500) });
+      return json(res, { code: room.code, mainKey: room.mainKey }, 201);
+    }
+
     if (req.method === "GET" && url.pathname === "/api/coaches")
       return json(res, COACHES.map(({ id, emoji, name, tag }) => ({ id, emoji, name, tag })));
 
@@ -257,11 +271,12 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "GET" && url.pathname === "/api/events") {
       const role = url.searchParams.get("key") === room.mainKey ? "main" : "partner";
+      if (room.privateCase && role !== "main") return json(res, { error: "Room not found" }, 404);
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
       const client = { res, role };
       room.clients.add(client);
       const history = room.messages.filter((m) => !m.privateTo || m.privateTo === role);
-      res.write(`data: ${JSON.stringify({ type: "init", role, history, busy: room.busy, score: room.score, names: room.names, ai: aiOn() ? LLM_MODEL : null, model: stats })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "init", role, history, privateCase: room.privateCase, busy: room.busy, score: room.score, names: room.names, ai: aiOn() ? LLM_MODEL : null, model: stats })}\n\n`);
       const hb = setInterval(() => res.write(": hb\n\n"), 20000);
       req.on("close", () => { clearInterval(hb); room.clients.delete(client); });
       return;
@@ -269,7 +284,8 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST") {
       const b = await body(req);
-      const role = b.key === room.mainKey ? "main" : "partner";
+      const role = b?.key === room.mainKey ? "main" : "partner";
+      if (room.privateCase && role !== "main") return json(res, { error: "Room not found" }, 404);
 
       if (url.pathname === "/api/coach") {
         if (role !== "main") return json(res, { error: "Main user only" }, 403);
@@ -298,7 +314,7 @@ const server = http.createServer(async (req, res) => {
         runJudge(room, role === "partner" ? "appeal" : "rule");
         return json(res, { ok: true });
       }
-      if (url.pathname === "/api/demo" && role === "main") {
+      if (url.pathname === "/api/demo" && role === "main" && !room.privateCase) {
         playDemo(room, b.id);
         return json(res, { ok: true });
       }

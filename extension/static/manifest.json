@@ -7,6 +7,9 @@
   "host_permissions": ["https://www.instagram.com/*", "https://api.anthropic.com/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Activate GaslAIght" },
+  "content_scripts": [
+    { "matches": ["http://localhost/*"], "js": ["judge-bridge.js"], "run_at": "document_idle" }
+  ],
   "options_page": "options.html",
   "commands": {
     "_execute_action": {

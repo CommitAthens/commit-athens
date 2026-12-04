@@ -3,6 +3,7 @@
 export interface PanelHandlers {
   onSync: () => Promise<void>;
   onCoach: () => Promise<void>;
+  onJudge: () => Promise<void>;
   onForge: () => void;
   onCapture: () => Promise<void>;
 }
@@ -37,6 +38,7 @@ export function mountPanel(h: PanelHandlers): Panel {
       <div class="title">GaslAIght™ <span class="close" title="Close">✕</span></div>
       <button data-a="sync">Sync history</button>
       <button data-a="coach">Coach me</button>
+      <button data-a="judge">Open in Judge Biasworth</button>
       <button data-a="forge">Forge evidence</button>
       <button data-a="capture">Capture</button>
       <div class="status"></div>
@@ -57,6 +59,7 @@ export function mountPanel(h: PanelHandlers): Panel {
   const actions: Record<string, () => unknown> = {
     sync: h.onSync,
     coach: h.onCoach,
+    judge: h.onJudge,
     forge: h.onForge,
     capture: h.onCapture,
   };

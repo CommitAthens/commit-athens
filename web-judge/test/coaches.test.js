@@ -184,3 +184,30 @@ test('reconnecting renders history without treating array indexes as live-messag
   `);
   assert.deepEqual(Array.from(context.flags), [undefined, undefined]);
 });
+
+
+test('GaslAIght import preserves speakers and only the owner can access the case', async t => {
+  const base = await start(t);
+  const transcript = {
+    names: { main: 'Alex', partner: 'Sam' },
+    messages: [{ from: 'partner', text: 'Who ate the fries?' }, { from: 'main', text: 'Define ate.' }],
+  };
+  assert.equal((await post(base, '/api/import', { messages: [{ from: 'judge', text: 'Invalid sender' }] })).status, 400);
+  assert.equal((await post(base, '/api/import', { messages: Array(13).fill(transcript.messages[0]) })).status, 400);
+  const result = await post(base, '/api/import', transcript);
+  assert.equal(result.status, 201);
+  const { code, mainKey } = result.data;
+  const snapshot = await init(t, base, code, mainKey);
+  assert.equal(snapshot.privateCase, true);
+  assert.equal(snapshot.role, 'main');
+  assert.deepEqual(snapshot.names, transcript.names);
+  assert.deepEqual(snapshot.history.map(({ from, text }) => ({ from, text })), transcript.messages);
+  assert.equal((await fetch(`${base}/api/events?room=${code}`)).status, 404);
+  for (const route of ['join', 'message', 'judge', 'coach']) {
+    assert.equal((await post(base, `/api/${route}?room=${code}`, { key: 'wrong', text: 'fail' })).status, 404);
+  }
+  assert.equal((await post(base, `/api/demo?room=${code}`, { key: mainKey })).status, 404);
+  const reply = await post(base, `/api/coach?room=${code}`, { key: mainKey, coach: 'sorry' });
+  assert.equal(reply.status, 200);
+  assert.equal(reply.data.source, 'offline');
+});

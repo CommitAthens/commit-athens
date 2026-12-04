@@ -13,6 +13,7 @@ const ctx = await esbuild.context({
     background: 'src/background.ts',
     content: 'src/content/index.ts',
     options: 'src/options.ts',
+    'judge-bridge': 'src/judge-bridge.ts',
   },
   bundle: true,
   format: 'iife',
