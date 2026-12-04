@@ -37,7 +37,7 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 Never: click, close, delete, send, submit, key combos.
 
 ## Safety
-Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit, `⌃⌥1`–`⌃⌥6` fire an action now (1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search).
+Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit, `⌃⌥1`–`⌃⌥6` fire an action now (1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search), `⌃⌥7` fake ad, `⌃⌥H` "Want help?", `⌃⌥S` surveillance report, `⌃⌥G` song (finale).
 
 ## Code layout and contracts (so 5 people don't collide)
 ```
@@ -81,6 +81,8 @@ Status (built and tested on Philip's Mac):
 - Eyes follow the cursor, blinks, bubble types in sync with the voice. Click it and it complains.
 - Fillers per voice in `assets/fillers/{say,eleven}`; fixed lines cached in `app/.voice-cache/`.
 - Placeholder green blob until sprites land in `assets/sprites/`.
+- From Fotis's spec (`docs/annoying-assistant-spec.md`): popup fake ads every 40–80 s (dodging X, real "close ad" link), "Want help?" popup on ~1 in 4 app switches (Yes/No both get "No. Figure it out."), fake CS facts (~12% of turns), surveillance report from in-memory session stats, original song about the session.
+- Privacy: Claude Code injects the account email into every call; `brain.js` strips emails and `PRIVATE_WORDS` from all output.
 
 ## Roles
 | # | Role | Prompt to paste into your agent |
