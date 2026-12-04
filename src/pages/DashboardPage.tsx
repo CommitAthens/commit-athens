@@ -9,12 +9,20 @@ import {
 import { useVoiceReactions } from "../features/voice/useVoiceReactions";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
-import { LIBRARY, itemByModelUrl } from "../shared/library";
+import {
+  itemByModelUrl,
+  removeFromLibrary,
+  removedIds,
+  restoreAllToLibrary,
+  restoreToLibrary,
+  visibleLibrary,
+} from "../shared/library";
+import { loadProgress, removeItem } from "../features/room/progress";
 import { MODEL_URL, PROCESSING_MS, type Session } from "../shared/types";
 
 const POLL_MS = 1000;
-/** Remembers that the model was shown, so a page reload doesn't drop you back to the QR. */
-const READY_KEY = "scanplay:modelUrl";
+
+const SCANNED_KEY = "scanplay:scanned";
 
 /** Laptop screen: QR -> processing -> 3D viewer + hands + game. Owner: Person 1 (flow), shared. */
 export function DashboardPage() {
@@ -22,19 +30,26 @@ export function DashboardPage() {
   const [qr, setQr] = useState("");
   const [error, setError] = useState("");
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
-  const [resumeModel, setResumeModel] = useState(() =>
-    sessionStorage.getItem(READY_KEY),
+  /**
+   * Library pick: skip scanning and go straight to the 3D view. Nothing is remembered:
+   * every page load (reload, reopen) starts at the QR again and needs a new scan.
+   */
+  const [picked, setPicked] = useState<string | null>(null);
+  const choose = (modelUrl: string) => setPicked(modelUrl);
+  /** The scanned object only joins the library after a scan, until this tab is closed. */
+  const [scanned] = useState(() => sessionStorage.getItem(SCANNED_KEY) === "1");
+  const [, setLibraryVersion] = useState(0); // re-render after remove/restore
+  const library = visibleLibrary().filter(
+    (i) => scanned || i.modelUrl !== MODEL_URL,
   );
-  /** Library pick: skip scanning and go straight to the 3D view. */
-  const choose = (modelUrl: string) => {
-    sessionStorage.setItem(READY_KEY, modelUrl);
-    setResumeModel(modelUrl);
-  };
+  const removedCount = removedIds().length;
+  const unlocked = loadProgress().unlocked;
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   // Create a session, then poll until the model is ready. Polling survives network
   // blips, and a 404 (dev server restarted, store emptied) starts a fresh session.
   useEffect(() => {
-    if (resumeModel) return;
+    if (picked) return;
     let stopped = false;
     let timer = 0;
     let sessionId = "";
@@ -78,7 +93,10 @@ export function DashboardPage() {
             if (stopped) return;
             setSession(s);
             if (s.status === "ready") {
-              if (s.modelUrl) sessionStorage.setItem(READY_KEY, s.modelUrl);
+              sessionStorage.setItem(SCANNED_KEY, "1");
+              // Scanning the cup brings it back even if it was removed from the library.
+              const scannedItem = itemByModelUrl(MODEL_URL);
+              if (scannedItem) restoreToLibrary(scannedItem.id);
               return;
             }
           }
@@ -96,12 +114,12 @@ export function DashboardPage() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [resumeModel]);
+  }, [picked]);
 
   // /?demo skips the phone step: straight to the 3D view + hands + game.
   if (new URLSearchParams(location.search).has("demo"))
     return <Playground modelUrl={MODEL_URL} />;
-  if (resumeModel) return <Playground modelUrl={resumeModel} />;
+  if (picked) return <Playground modelUrl={picked} />;
   if (error) return <Centered>Could not reach the server: {error}</Centered>;
   if (!session) return <Centered>Starting…</Centered>;
   if (session.status === "ready" && session.modelUrl)
@@ -148,24 +166,92 @@ export function DashboardPage() {
               …or pick an object
             </h2>
             <div className="grid grid-cols-3 gap-3" data-testid="library">
-              {LIBRARY.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => choose(item.modelUrl)}
-                  className="group flex flex-col overflow-hidden rounded-xl bg-white/5 text-left ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
-                >
-                  <img
-                    src={item.thumbUrl}
-                    alt=""
-                    className="aspect-square w-full object-cover transition group-hover:scale-105"
-                  />
-                  <span className="px-2 py-1.5 text-sm font-medium">
-                    {item.name}
-                  </span>
-                </button>
-              ))}
+              {library.map((item) => {
+                const isUnlocked = unlocked.includes(item.id);
+                return (
+                  <div key={item.id} className="group relative">
+                    <button
+                      type="button"
+                      onClick={() => choose(item.modelUrl)}
+                      className="flex w-full flex-col overflow-hidden rounded-xl bg-white/5 text-left ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                    >
+                      <img
+                        src={item.thumbUrl}
+                        alt=""
+                        className="aspect-square w-full object-cover transition group-hover:scale-105"
+                      />
+                      <span className="px-2 pt-1.5 text-sm font-medium">
+                        {item.name}
+                      </span>
+                      <span
+                        className={`px-2 pb-1.5 text-[11px] ${isUnlocked ? "text-emerald-400/80" : "text-slate-500"}`}
+                        data-testid="unlock-status"
+                      >
+                        {isUnlocked
+                          ? "🔓 Unlocked"
+                          : `🔒 Score ${item.unlockScore}`}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.name} from the library`}
+                      title="Remove from library"
+                      onClick={() => setConfirming(item.id)}
+                      className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm text-slate-200 opacity-0 transition group-hover:opacity-100 hover:bg-red-500 focus-visible:opacity-100"
+                    >
+                      ×
+                    </button>
+                    {confirming === item.id && (
+                      <div
+                        role="alertdialog"
+                        aria-label={`Remove ${item.name}?`}
+                        className="absolute inset-0 flex flex-col justify-center gap-2 rounded-xl bg-slate-950/95 p-2 text-center ring-1 ring-red-400/60"
+                      >
+                        <p className="text-xs font-semibold">
+                          ⚠️ Remove {item.name}?
+                        </p>
+                        <p className="text-[11px] leading-tight text-slate-400">
+                          It leaves the library and your room.
+                        </p>
+                        <div className="flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setConfirming(null)}
+                            className="flex-1 rounded-md bg-white/10 py-1 text-xs hover:bg-white/20"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              removeFromLibrary(item.id);
+                              removeItem(item.id);
+                              setConfirming(null);
+                              setLibraryVersion((v) => v + 1);
+                            }}
+                            className="flex-1 rounded-md bg-red-500/90 py-1 text-xs font-semibold hover:bg-red-500"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
+            {removedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  restoreAllToLibrary();
+                  setLibraryVersion((v) => v + 1);
+                }}
+                className="self-start text-xs text-slate-500 underline-offset-2 hover:text-slate-300 hover:underline"
+              >
+                Restore removed objects ({removedCount})
+              </button>
+            )}
           </section>
         </div>
       ) : (
@@ -222,10 +308,7 @@ function Playground({ modelUrl }: { modelUrl: string }) {
       </div>
       <button
         type="button"
-        onClick={() => {
-          sessionStorage.removeItem(READY_KEY);
-          location.assign("/");
-        }}
+        onClick={() => location.assign("/")}
         className="absolute top-4 right-4 rounded-full bg-black/60 px-4 py-2 text-sm hover:bg-black/80"
       >
         New scan

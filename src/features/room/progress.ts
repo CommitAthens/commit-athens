@@ -1,8 +1,17 @@
 /**
- * My Room progress, saved in localStorage (per browser): which objects are unlocked
- * and where each placed object sits in the room (free position, size, turn).
+ * My Room progress: which objects are unlocked and where each placed object sits
+ * (free position, size, turn). Kept in sessionStorage, so it lasts while you move between
+ * pages in this tab, but a page refresh or closing the tab locks everything again.
  */
 const KEY = "scanplay:room:v2";
+
+// A refresh wipes progress. Normal link clicks (game -> My Room -> back) keep it.
+const nav = performance.getEntriesByType("navigation")[0] as
+  PerformanceNavigationTiming | undefined;
+if (nav?.type === "reload") sessionStorage.removeItem(KEY);
+// Older versions kept progress forever in localStorage: drop it.
+localStorage.removeItem(KEY);
+localStorage.removeItem("scanplay:room");
 
 export interface Placement {
   /** Room position (three.js world coords), bottom-centre of the object. */
@@ -25,18 +34,10 @@ export const MAX_ITEM_SCALE = 3;
 export function loadProgress(): RoomProgress {
   try {
     const raw = JSON.parse(
-      localStorage.getItem(KEY) ?? "null",
+      sessionStorage.getItem(KEY) ?? "null",
     ) as Partial<RoomProgress> | null;
-    // Unlocks from the earlier spot-based version carry over.
-    const old = JSON.parse(localStorage.getItem("scanplay:room") ?? "null") as {
-      unlocked?: unknown;
-    } | null;
-    const unlocked = [
-      ...(Array.isArray(raw?.unlocked) ? raw.unlocked : []),
-      ...(Array.isArray(old?.unlocked) ? (old.unlocked as string[]) : []),
-    ];
     return {
-      unlocked: Array.from(new Set(unlocked)),
+      unlocked: Array.isArray(raw?.unlocked) ? raw.unlocked : [],
       items: raw?.items && typeof raw.items === "object" ? raw.items : {},
     };
   } catch {
@@ -45,7 +46,7 @@ export function loadProgress(): RoomProgress {
 }
 
 function save(p: RoomProgress) {
-  localStorage.setItem(KEY, JSON.stringify(p));
+  sessionStorage.setItem(KEY, JSON.stringify(p));
 }
 
 export function isUnlocked(id: string) {

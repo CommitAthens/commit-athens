@@ -39,3 +39,40 @@ export function itemByModelUrl(url: string): LibraryItem | undefined {
 export function itemById(id: string): LibraryItem | undefined {
   return LIBRARY.find((i) => i.id === id);
 }
+
+/**
+ * Objects the user removed from the library (dashboard × button), saved in localStorage.
+ * Removed objects disappear from the dashboard library and from My Room.
+ */
+const REMOVED_KEY = "scanplay:removed";
+
+export function removedIds(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(REMOVED_KEY) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRemoved(ids: string[]) {
+  localStorage.setItem(REMOVED_KEY, JSON.stringify(ids));
+}
+
+export function removeFromLibrary(id: string) {
+  saveRemoved(Array.from(new Set([...removedIds(), id])));
+}
+
+export function restoreToLibrary(id: string) {
+  saveRemoved(removedIds().filter((x) => x !== id));
+}
+
+export function restoreAllToLibrary() {
+  saveRemoved([]);
+}
+
+/** The library minus removed objects. */
+export function visibleLibrary(): LibraryItem[] {
+  const removed = removedIds();
+  return LIBRARY.filter((i) => !removed.includes(i.id));
+}

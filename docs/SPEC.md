@@ -17,6 +17,7 @@ Film a real object with your phone, see it appear as a 3D model on the laptop, t
 2. Phone scans the QR, opens `/capture?s=<id>`, taps "Record video" (or picks one from the gallery) and films the paper cup.
 3. Phone shows a fake upload bar (~3 s). The video is never uploaded: the phone grabs 6 small stills from it (best effort, 6 s max, empty list if it fails) and sends only those.
 4. Dashboard shows "Processing your object…" with fake stages (receiving video → frames → features → mesh → textures) and the frames for ~4 s, then loads the cached paper-cup scan whatever was filmed.
+   The paper cup is hidden from the "…or pick an object" library until a scan finishes; it then stays there until the tab is closed (sessionStorage `scanplay:scanned`). Reloads never skip the QR.
 5. Webcam hand tracking (one hand, no pinch needed): the object sits between your thumb and index tip and follows your hand; opening/closing thumb–index resizes it. No hand = object stays put. Model slowly auto-spins.
 6. "Play" starts the mini game: a target ring appears; move the object into it and match its size; hold 1 s to score; next ring. 60 s round, score + end screen.
 
@@ -107,6 +108,7 @@ One ElevenLabs MP3, cut into `public/sounds/01..19.m4a` (script order). Played b
 ## My Room (unlocks)
 
 - Each library object has an `unlockScore` (600–1600, `src/shared/library.ts`). Reaching it in one round while playing with that object unlocks it (toast during play, link on the end screen).
+- Dashboard library cards show a small 🔓 Unlocked / 🔒 Score N line. A × on hover removes an object from the library after an inline warning (Cancel / Remove); it also leaves My Room. Saved in localStorage `scanplay:removed`; "Restore removed objects (n)" brings them back, and scanning brings the cup back.
 - `/room`: 3D room built from Kenney Furniture Kit (CC0) by `scripts/blender/build-room.py` → `public/models/room.glb` (its old `spot_*` nodes are unused).
 - Mouse only (no hand tracking). Pick an unlocked object, click any flat surface (floor, bed, shelves, desk) to drop it; a see-through preview follows the mouse. Click a placed object to select it: drag to move, mouse wheel or the Size slider to resize (40–300%), Turn buttons, Remove button or Delete key. Placed objects get blinking faces.
-- Progress (unlocked + placements) is saved in localStorage key `scanplay:room:v2` as `{pos, scale, rot}` per object (unlocks from the old `scanplay:room` key carry over). `/room?unlockall` unlocks everything for demos.
+- Progress (unlocked + placements, `{pos, scale, rot}` per object) is kept in sessionStorage key `scanplay:room:v2`: it survives moving between pages in the tab, but a page refresh or closing the tab locks everything and empties the room. `/room?unlockall` unlocks everything for demos.

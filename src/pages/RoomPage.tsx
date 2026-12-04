@@ -12,7 +12,7 @@ import {
   type Placement,
   type RoomProgress,
 } from "../features/room/progress";
-import { LIBRARY, itemById } from "../shared/library";
+import { LIBRARY, itemById, visibleLibrary } from "../shared/library";
 
 const ROOM_URL = "/models/room.glb";
 /** Bounding-sphere radius of a placed object at size 1 (room units ≈ metres). */
@@ -425,7 +425,8 @@ export function RoomPage() {
 
   const selItem = selected ? itemById(selected) : null;
   const selPlacement = selected ? progress.items[selected] : undefined;
-  const unlockedCount = LIBRARY.filter((i) =>
+  const items = visibleLibrary(); // minus objects removed on the dashboard
+  const unlockedCount = items.filter((i) =>
     progress.unlocked.includes(i.id),
   ).length;
   const hint = selItem
@@ -503,8 +504,8 @@ export function RoomPage() {
         <div>
           <h1 className="text-2xl font-bold">My Room</h1>
           <p className="text-sm text-slate-400">
-            {unlockedCount}/{LIBRARY.length} unlocked · beat an object's score
-            to unlock it
+            {unlockedCount}/{items.length} unlocked · beat an object's score to
+            unlock it
           </p>
         </div>
 
@@ -570,7 +571,7 @@ export function RoomPage() {
         )}
 
         <div className="grid grid-cols-2 gap-2" data-testid="room-items">
-          {LIBRARY.map((item) => {
+          {items.map((item) => {
             const unlocked = progress.unlocked.includes(item.id);
             const inRoom = !!progress.items[item.id];
             const isSel = selected === item.id;
