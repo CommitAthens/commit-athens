@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
 import { cacheKey } from "@/lib/ai/audio";
+import { audioRequestError as badRequest } from "@/lib/ai/audio-route";
 import {
   eulogyPrompt,
   respectfulEulogy,
@@ -10,6 +10,7 @@ import {
   validEulogyText,
 } from "@/lib/ai/eulogy";
 import { getMode, type AIMode } from "@/lib/ai/mode";
+import { generateAnthropicText } from "@/lib/ai/providers";
 import { personaTraits } from "@/lib/ai/verdict";
 import type { Persona } from "@/types";
 
@@ -24,29 +25,6 @@ function isPersona(value: unknown): value is Persona {
   });
 }
 
-function badRequest(error: string) {
-  return Response.json({ error }, { status: 400 });
-}
-
-async function liveEulogy({ system, user }: ReturnType<typeof eulogyPrompt>) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return null;
-
-  const client = new Anthropic({ apiKey, timeout: 8_000, maxRetries: 0 });
-  const result = await client.beta.messages.create({
-    model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
-    system,
-    messages: [{ role: "user", content: user }],
-    max_tokens: 512,
-    output_config: { effort: "low" },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-  }, { signal: AbortSignal.timeout(8_000) });
-
-  if (result.stop_reason !== "end_turn") return null;
-  return result.content.find((block) => block.type === "text")?.text.trim();
-}
-
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -57,8 +35,8 @@ export async function POST(request: Request) {
     return badRequest("Name must have 1–40 characters");
   }
   if (!Array.isArray(facts) || facts.length !== 3 ||
-    !facts.every((fact) => typeof fact === "string" && Array.from(fact).length <= 80)) {
-    return badRequest("Expected three facts of at most 80 characters each");
+    !facts.every((fact) => typeof fact === "string" && fact.trim() && Array.from(fact).length <= 80)) {
+    return badRequest("Expected three non-empty facts of at most 80 characters each");
   }
   if (style !== "heartfelt" && style !== "roast-lite" && style !== "greek-epic") {
     return badRequest("Invalid style");
@@ -69,7 +47,8 @@ export async function POST(request: Request) {
   const musicPrompt = respectMode
     ? "A 20-second calm instrumental with soft piano, warm strings, and a gentle resolution. No vocals."
     : sendoffMusicPrompt(persona, facts);
-  const respond = (text: string, mode: AIMode) => Response.json({ text, musicPrompt, mode });
+  const respond = (text: string, mode: AIMode) =>
+    Response.json({ text, musicPrompt, mode }, { headers: { "x-ai-mode": mode } });
 
   if (respectMode) return respond(respectfulEulogy(name, facts), "stub");
 
@@ -77,7 +56,7 @@ export async function POST(request: Request) {
   if (mode !== "stub") {
     const prompt = eulogyPrompt(name, facts, style, false);
     if (mode === "live") {
-      const live = await liveEulogy(prompt).catch(() => null);
+      const live = await generateAnthropicText(prompt, 512).then((text) => text?.trim()).catch(() => null);
       if (validEulogyText(live)) return respond(live, "live");
     }
 
