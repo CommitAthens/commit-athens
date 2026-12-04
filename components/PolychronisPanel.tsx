@@ -11,6 +11,8 @@ type Props = {
   onMicToggle?: () => void;
   audioSrc?: string | null;
   thinking?: boolean;
+  micDisabled?: boolean;
+  statusMessage?: string;
 };
 
 /** Strip ElevenLabs audio tags like [gasps] from text meant for reading. */
@@ -25,12 +27,15 @@ export function PolychronisPanel({
   onMicToggle,
   audioSrc,
   thinking = false,
+  micDisabled = false,
+  statusMessage,
 }: Props) {
   const [draft, setDraft] = useState("");
-  const endRef = useRef<HTMLLIElement>(null);
+  const logRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [messages.length, thinking]);
 
   function submit(e: FormEvent) {
@@ -43,7 +48,7 @@ export function PolychronisPanel({
 
   return (
     <section aria-label="Polychronis" className="flex flex-col gap-3 rounded-3xl bg-white/80 p-4 shadow-sm">
-      <ol role="log" aria-live="polite" className="flex max-h-72 flex-col gap-2 overflow-y-auto">
+      <ol ref={logRef} role="log" aria-live="polite" className="flex max-h-[min(18rem,40dvh)] flex-col gap-2 overflow-y-auto">
         {messages.map((m) => (
           <li
             key={m.id}
@@ -59,19 +64,21 @@ export function PolychronisPanel({
         ))}
         {thinking && (
           <li data-testid="thinking" className="self-start px-3 py-2 text-sm text-ink-faint">
-            Polychronis is composing…
+            Connecting to Polychronis…
           </li>
         )}
-        <li ref={endRef} aria-hidden="true" />
       </ol>
 
       {audioSrc && <audio data-testid="panel-audio" src={audioSrc} autoPlay controls className="w-full" />}
+
+      {statusMessage && <p role="status" className="text-sm text-ink-soft">{statusMessage}</p>}
 
       <form onSubmit={submit} className="flex items-center gap-2">
         {onMicToggle && (
           <button
             type="button"
             onClick={onMicToggle}
+            disabled={micDisabled}
             aria-pressed={listening}
             aria-label={listening ? "Stop talking" : "Talk to Polychronis"}
             className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full shadow ${
