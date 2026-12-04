@@ -7,7 +7,7 @@ const path = require('path');
 const { captureScreen } = require('./src/capture');
 const { roast } = require('./src/brain');
 const { speak } = require('./src/voice');
-const { runAction } = require('./src/actions');
+const { runAction, ACTION_NAMES } = require('./src/actions');
 const { watchApps, frontApp, frontWindowTitle } = require('./src/watcher');
 const lines = require('./src/lines');
 
@@ -152,6 +152,13 @@ function registerHotkeys() {
     win.webContents.send('paused', false);
     schedule(0);
   });
+  // ⌃⌥1..6: fire one action now (stage control, ignores the cooldown).
+  ACTION_NAMES.forEach((name, i) => {
+    globalShortcut.register(`Control+Alt+${i + 1}`, () => {
+      lastAction = Date.now();
+      runAction(name, win);
+    });
+  });
   // ⌃⌥Q: quit.
   globalShortcut.register('Control+Alt+Q', () => app.quit());
 }
@@ -162,11 +169,20 @@ function checkPermissions() {
   console.log(`[perm] screen recording: ${screenAccess}, accessibility: ${accessibility}`);
 }
 
+// ACTION_TEST=drag_cursor,shake_cursor runs those actions once at startup (dev only).
+async function actionTest() {
+  for (const name of (process.env.ACTION_TEST || '').split(',').filter(Boolean)) {
+    await runAction(name, win);
+    await new Promise((r) => setTimeout(r, 800));
+  }
+}
+
 app.whenReady().then(() => {
   if (app.dock) app.dock.hide();
   checkPermissions();
   createWindow();
   registerHotkeys();
+  if (process.env.ACTION_TEST) return void setTimeout(actionTest, 1500);
   // Opening hook: a fixed intro line once the window is up, then the roast loop.
   win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
   // React within ~2 s when the human switches app (stage: "open Instagram!").
