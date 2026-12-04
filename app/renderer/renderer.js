@@ -122,7 +122,8 @@ function typewrite(line, durationMs) {
 }
 
 // While singing, the bubble gets a little music-note flourish.
-window.nuisance.on('singing', (active) => character.classList.toggle('singing', Boolean(active)));
+// On body, not #character: #bubble is a sibling of the character, so `.singing #bubble` must match from an ancestor.
+window.nuisance.on('singing', (active) => document.body.classList.toggle('singing', Boolean(active)));
 
 window.nuisance.on('paused', (paused) => {
   character.classList.toggle('paused', paused);
