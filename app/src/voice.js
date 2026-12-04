@@ -1,5 +1,6 @@
 // Voice: line -> audio bytes.
-// ElevenLabs when a key is set; otherwise the macOS `say` command, so the app works before the key arrives.
+// ElevenLabs only when VOICE=eleven (the free tier is ~10k characters, about 80 roasts: save it for rehearsal and the demo).
+// Otherwise the macOS `say` command.
 
 const { execFile } = require('child_process');
 const fs = require('fs');
@@ -34,7 +35,9 @@ function macSay(line) {
 async function speak(line) {
   const t0 = Date.now();
   try {
-    const out = process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID ? await elevenLabs(line) : await macSay(line);
+    const useEleven = process.env.VOICE === 'eleven' && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID;
+    const out = useEleven ? await elevenLabs(line) : await macSay(line);
+    if (useEleven) console.log(`[voice] ElevenLabs used ${line.length} chars`);
     console.log(`[voice] ${Date.now() - t0} ms (${out.mime})`);
     return out;
   } catch (e) {
