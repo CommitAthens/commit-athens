@@ -4,9 +4,101 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>crashout</title>
+    <title>Dumb Ways to Procrastinate — Voice Nagging To-Do</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      globalThis.tailwind = globalThis.tailwind || {}
+      globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              sunny: '#FFE45E',
+              'sky-pop': '#7CD6FF',
+              'sky-soft': '#EAF8FF',
+              meadow: '#8AD43B',
+              'berry-pop': '#FF6B8B',
+              'mint-pop': '#6EE7B7',
+              ink: '#233142',
+              'light-primary': '#0066A6',
+              'light-on-primary': '#FFFFFF',
+              'light-primary-container': '#C9ECFF',
+              'light-on-primary-container': '#003559',
+              'light-secondary': '#C42B56',
+              'light-on-secondary': '#FFFFFF',
+              'light-secondary-container': '#FFD9E2',
+              'light-on-secondary-container': '#6E0B29',
+              'light-tertiary': '#2B7A0B',
+              'light-on-tertiary': '#FFFFFF',
+              'light-tertiary-container': '#D8F8C4',
+              'light-on-tertiary-container': '#164A00',
+              'light-error': '#C62828',
+              'light-on-error': '#FFFFFF',
+              'light-error-container': '#FFE2E0',
+              'light-on-error-container': '#7A1111',
+              'light-background': '#E8F7FF',
+              'light-on-background': '#233142',
+              'light-surface': '#E8F7FF',
+              'light-surface-container-lowest': '#FFFFFF',
+              'light-surface-container-low': '#F3FAFF',
+              'light-surface-container': '#E2F4FF',
+              'light-surface-container-high': '#D4EEFF',
+              'light-surface-container-highest': '#C5E7FF',
+              'light-on-surface': '#233142',
+              'light-on-surface-variant': '#4A5D73',
+              'light-outline': '#8FB8D1',
+              'light-outline-variant': '#D4ECFA',
+            },
+            borderRadius: {
+              sm: '8px',
+              DEFAULT: '16px',
+              md: '20px',
+              lg: '28px',
+              xl: '36px',
+              full: '9999px',
+            },
+            spacing: {
+              'gutter-xs': '4px',
+              'gutter-sm': '8px',
+              'gutter-md': '16px',
+              'gutter-lg': '24px',
+              'gutter-xl': '32px',
+              section: '40px',
+              'page-margin': '24px',
+            },
+            fontFamily: {
+              display: ['"Boogaloo"', 'sans-serif'],
+              headline: ['"Boogaloo"', 'sans-serif'],
+              title: ['"Capriola"', 'sans-serif'],
+              body: ['"Capriola"', 'sans-serif'],
+              label: ['"Capriola"', 'sans-serif'],
+              mono: ['"Sono"', 'monospace'],
+            },
+            fontSize: {
+              'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '400' }],
+              'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.2px', fontWeight: '400' }],
+              'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+              'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+              'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+              'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+              'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            },
+          },
+        },
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Capriola&family=Sono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
   </head>
-  <body>
+  <body class="sky-backdrop text-light-on-background font-body text-body-md antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
