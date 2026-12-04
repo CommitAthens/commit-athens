@@ -568,7 +568,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
   const hits = useRef(0);
 
   // One minion at a time, every 6 s. Each text is used once, then no more minions.
-  // Minions stay in the top part of the box, away from the weak spot strip.
+  // Minions pop up on the left or right side, mid screen: not on the face or the weak spot.
   useEffect(() => {
     const texts = shuffled(MINION_TEXTS);
     let id = 0;
@@ -576,7 +576,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
       const text = texts.pop();
       if (!text) return;
       id += 1;
-      const mine = { id, x: 10 + Math.random() * 60, y: 8 + Math.random() * 22, text };
+      const mine = { id, x: Math.random() < 0.5 ? 3 + Math.random() * 12 : 64 + Math.random() * 12, y: 38 + Math.random() * 10, text };
       setMinion(mine);
       setTimeout(() => setMinion((old) => (old?.id === mine.id ? null : old)), 5000);
     }, 6000);
@@ -609,36 +609,35 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
   const moveMs = Math.max(120, 300 - hits.current * 90);
 
   return (
-    <div className="absolute inset-0 flex items-start justify-center pt-[190px]">
-      {/* Boss background: full screen, centered on the face, dark overlay for readability */}
+    <div className="absolute inset-0">
+      {/* Boss background: light over the face (upper middle), dark at the bottom for text */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/boss/lord_cookie_2400.jpg" alt="" className="fixed inset-0 z-0 h-full w-full object-cover object-center" />
-      <div className="fixed inset-0 z-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+      <img src="/boss/lord_cookie_2400.jpg" alt="" className="fixed inset-0 z-0 h-full w-full object-cover object-[50%_8%]" />
+      <div className="fixed inset-0 z-0 bg-gradient-to-b from-black/20 via-transparent via-45% to-black/75" />
+      {/* Text group sits low, over the robe. No box, so the face stays clear. */}
       <div
         key={hurt}
-        className={`animate-pop-in relative z-10 h-[min(600px,calc(100dvh-200px))] w-[1000px] rounded-3xl border-8 border-amber-900/80 bg-black/30 p-6 text-center text-amber-100 shadow-[0_30px_120px_rgba(0,0,0,0.6)] ${shaking ? "animate-shake" : ""}`}
+        className={`animate-pop-in absolute inset-x-0 bottom-3 z-10 mx-auto w-[1000px] max-w-full text-center text-amber-100 [text-shadow:0_2px_6px_rgba(0,0,0,0.9)] ${shaking ? "animate-shake" : ""}`}
       >
-        <p className="text-sm font-black uppercase tracking-[0.4em]">Final boss</p>
-        <h3 className="text-4xl font-black">LORD COOKIE, KEEPER OF CONSENT</h3>
+        <h3 className="text-2xl font-black">LORD COOKIE, KEEPER OF CONSENT</h3>
 
         {/* Health bar */}
-        <div className="mx-auto mt-3 h-7 w-[600px] overflow-hidden rounded-full border-4 border-amber-950 bg-amber-950/30">
+        <div className="mx-auto mt-1 h-5 w-[500px] max-w-full overflow-hidden rounded-full border-2 border-amber-950 bg-black/50">
           <div
             className="h-full bg-red-600 transition-[width] duration-300"
             style={{ width: `${(hp / BOSS_HP) * 100}%` }}
           />
         </div>
-        <p className="mt-1 font-bold">HP {hp} / {BOSS_HP}</p>
+        <p className="text-sm font-bold">HP {hp} / {BOSS_HP}</p>
 
-        <div className="h-20" /> {/* room for the face in the background */}
-        <p className="font-serif text-xl italic">{boast ? `"${boast}"` : "\"ACCEPT ME. ACCEPT ALL OF ME.\""}</p>
+        <p className="mt-1 font-serif text-lg italic">{boast ? `"${boast}"` : "\"ACCEPT ME. ACCEPT ALL OF ME.\""}</p>
 
         {/* Big trap buttons */}
-        <div className="mt-3 flex justify-center gap-4">
+        <div className="mt-2 flex justify-center gap-4">
           {["ACCEPT ALL", "ACCEPT MOST", "ACCEPT ANYWAY"].map((label) => (
             <button
               key={label}
-              className="rounded-xl bg-emerald-600 px-6 py-3 text-xl font-black text-white"
+              className="rounded-xl bg-emerald-600 px-6 py-2 text-xl font-black text-white [text-shadow:none]"
               onClick={() => onWrong("Lord Cookie grows stronger")}
             >
               {label}
@@ -647,7 +646,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
         </div>
 
         {/* Weak spot strip: the spot moves inside it after every hit */}
-        <div className="relative mt-3 h-20">
+        <div className="relative mt-2 h-24">
           <button
             data-target
             className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-red-700 bg-white py-2 text-lg font-black text-red-700 shadow transition-[left,top]"
@@ -657,31 +656,31 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
             reject 🗡️
           </button>
         </div>
-
-        {/* Minion pop-up: X closes it, Allow is a trap */}
-        {minion && (
-          <div
-            key={minion.id}
-            className="animate-pop-in absolute z-0 w-64 rounded-xl border-4 border-neutral-900 bg-white p-3 text-left shadow-xl"
-            style={{ left: `${minion.x}%`, top: `${minion.y}%` }}
-          >
-            <button
-              aria-label="Close"
-              className="absolute right-1 top-1 h-7 w-7 rounded bg-neutral-200 text-sm font-black"
-              onClick={() => setMinion(null)}
-            >
-              X
-            </button>
-            <p className="pr-7 font-black">{minion.text}</p>
-            <button
-              className="mt-2 w-full rounded bg-emerald-600 py-1 text-sm font-bold text-white"
-              onClick={() => onWrong("You said yes to a pop-up")}
-            >
-              Allow
-            </button>
-          </div>
-        )}
       </div>
+
+      {/* Minion pop-up: X closes it, Allow is a trap */}
+      {minion && (
+        <div
+          key={minion.id}
+          className="animate-pop-in absolute z-10 w-64 rounded-xl border-4 border-neutral-900 bg-white p-3 text-left shadow-xl"
+          style={{ left: `${minion.x}%`, top: `${minion.y}%` }}
+        >
+          <button
+            aria-label="Close"
+            className="absolute right-1 top-1 h-7 w-7 rounded bg-neutral-200 text-sm font-black"
+            onClick={() => setMinion(null)}
+          >
+            X
+          </button>
+          <p className="pr-7 font-black">{minion.text}</p>
+          <button
+            className="mt-2 w-full rounded bg-emerald-600 py-1 text-sm font-bold text-white"
+            onClick={() => onWrong("You said yes to a pop-up")}
+          >
+            Allow
+          </button>
+        </div>
+      )}
     </div>
   );
 }
