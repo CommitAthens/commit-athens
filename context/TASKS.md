@@ -7,7 +7,7 @@ Format: `- [ ] <task> — @<owner or unclaimed>`. Prompts are in `prompts/roles/
 - [x] 2. Brain: capture, Claude roast, ElevenLabs speak, try-roast CLI — @philip (agent)
 - [ ] 3. Personality prompt + 10 test screenshots — @fotis
 - [ ] 4. Voice + art: ElevenLabs voice, fillers, sprites, name — @kok
-- [ ] 5. Demo: script, checklist, backup video, rehearsals — @unclaimed
+- [ ] 5. Demo: script, checklist, backup video, rehearsals — @philip (agent)
 
 ## Next
 - [ ] Integrate: real brain + voice in the shell, first full run on Philip's MacBook
