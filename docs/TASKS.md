@@ -17,13 +17,14 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | done |
 | B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | done |
 | B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | done |
-| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | review |
+| B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | done |
 | B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | done |
 | B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | review |
 | B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | done |
-| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
-| B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | doing |
-| B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | doing |
+| B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | done |
+| B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | review |
+| B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | review |
+| N1 | Review fixes: B6 browser audio formats + all review nits | back | B1–B8 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -204,3 +205,18 @@ Build:
 - The response is text only; the frontend sends `text` to `/api/tts` with the cloned `voiceId`, and `musicPrompt` to `/api/music`.
 
 Checks (no keys): 1) stub text is 60–110 words with 2–3 tags; 2) Respect Mode text has no tags and none of the stub's joke lines; 3) `sendoffMusicPrompt` gives four different styles for four opposite personas; 4) 2 facts or a 41-char name → 400; 5) no output mentions corpses, dying, coffins being lowered, grief or tears.
+
+---
+
+## N1: Review fixes (from docs/reviews/B1–B8)
+
+May edit only the files named below. Same rules: no `git commit`, verify with `npx next build --webpack`, `npm run lint` and `npx next start`.
+
+1. **Should-fix, B6** (`app/api/clone/route.ts`, `lib/ai/voices.ts`): accept `audio/webm`, `audio/ogg`, `audio/mpeg`, `audio/mp4` as well as WAV (types may carry `;codecs=…`). Keep the 10 MB limit and the consent check. Check duration only for WAV; for other types accept an optional `durationMs` form field and enforce 5 s–2 min when it is present. Send the real filename and type to ElevenLabs instead of the hardcoded `"sample.wav"`.
+2. **B3** (`lib/state/tools.ts`): in Respect Mode, `playVerdict` keeps the caller's text but runs it through `stripAudioTags` (import from `@/lib/ai/audio`); fall back to the neutral line only when the stripped text is empty.
+3. **B5** (`lib/ai/audio-route.ts`): trim `prompt` before `cacheKey` and `generate`.
+4. **B4** (`app/api/verdict/route.ts`): the 400 response also sets `x-ai-mode`.
+5. **B8** (`scripts/setup-agent.mjs`): the agent's TTS model comes from `ELEVENLABS_AGENT_TTS_MODEL` (default the current value); add that line to `.env.example`.
+6. **B1, B2** (`data/*.ts`, `lib/vision/*.ts`, `lib/match/index.ts`): import types from `@/types`, not relative paths.
+
+Checks: 1) clone with consent and a small `audio/webm;codecs=opus` file → 200 `stub-clone`, without consent → 403; 2) Respect Mode `playVerdict { text: "[gasps] Lovely" }` emits `"Lovely"`; 3) `/api/sfx` with `"  bells  "` and `"bells"` gives the same cache key; 4) the verdict 400 has `x-ai-mode`; 5) `grep -rn "\.\./types\|\.\./\.\./types" data lib` finds nothing.
