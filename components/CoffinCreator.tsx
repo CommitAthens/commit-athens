@@ -29,9 +29,9 @@ const LININGS: Lining[] = [
 const EXTRAS: Extra[] = [
   { id: "porthole", name: "Sea-view porthole", price: 1200, stats: { drama: 1, elegance: 1 } },
   { id: "pillow", name: "Heated pillow", price: 340, stats: { comfort: 2 } },
-  { id: "legroom", name: "Extra legroom, business class", price: 900, stats: { legroom: 3 } },
-  { id: "bouzouki", name: "Built-in bouzouki speaker", price: 480, stats: { drama: 2 } },
-  { id: "dancers", name: "Pallbearers who dance (Ghana style)", price: 1500, stats: { drama: 3, comfort: 1 } },
+  { id: "legroom", name: "Extra legroom", price: 900, stats: { legroom: 3 } },
+  { id: "speaker", name: "Embedded speaker", price: 480, stats: { drama: 2 } },
+  { id: "dancers", name: "Dancing pallbearers", price: 1500, stats: { drama: 3, comfort: 1 } },
 ];
 
 const BASE: Stats = { comfort: 3, elegance: 3, drama: 2, legroom: 2 };
@@ -48,7 +48,7 @@ const SHAPE_STATS: Record<string, Partial<Stats>> = {
   fish: { drama: 2, comfort: 1 },
   caique: { legroom: 3, drama: 1 },
   plane: { drama: 3, legroom: 2 },
-  bouzouki: { drama: 4 },
+
   olive: { comfort: 2, elegance: 1 },
 };
 
