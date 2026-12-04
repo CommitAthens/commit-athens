@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>GaslAIght settings</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2rem auto; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input[type=text], input[type=password] { width: 100%; padding: .4rem; }
+    #status { margin-top: 1rem; color: #555; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>GaslAIght settings</h1>
+
+  <label for="apiKey">Claude API key (stored locally, never committed)</label>
+  <input id="apiKey" type="password" placeholder="sk-ant-..." />
+
+  <label for="myName">Your display name in the export</label>
+  <input id="myName" type="text" />
+
+  <label for="exportZip">Instagram data export (.zip, JSON format)</label>
+  <input id="exportZip" type="file" accept=".zip" />
+
+  <p><button id="save">Save</button></p>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
