@@ -1,7 +1,7 @@
 {
-  "name": "Άλλοθι",
-  "short_name": "Άλλοθι",
-  "lang": "el",
+  "name": "Alibi",
+  "short_name": "Alibi",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

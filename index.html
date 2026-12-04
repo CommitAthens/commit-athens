@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Άλλοθι · το AI που σε καλύπτει</title>
-<meta name="description" content="Σε παίρνει το αμόρε; Απαντάει το AI.">
+<title>Alibi · the AI that covers for you</title>
+<meta name="description" content="Your bae is calling? The AI picks up.">
 <meta name="theme-color" content="#16070b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -74,59 +74,59 @@
 </head>
 <body>
 <main>
-  <header><strong>😈 Άλλοθι</strong><span>κρυφή λειτουργία</span></header>
+  <header><strong>😈 Alibi</strong><span>secret mode</span></header>
 
   <section class="caller" id="caller">
     <div class="avatar" aria-hidden="true">💋</div>
-    <h1>Το αμόρε καλεί</h1>
-    <p id="status" role="status">Κάνεις σκανταλιές; Άσ' το πάνω μας.</p>
+    <h1>Bae is calling</h1>
+    <p id="status" role="status">Up to no good? Leave it to us.</p>
   </section>
 
   <div id="setup">
     <fieldset>
-      <legend>Πού είσαι "και καλά";</legend>
+      <legend>Where are you "supposedly"?</legend>
       <div class="chips">
-        <label><input type="radio" name="scenario" value="στο γυμναστήριο" checked><span>🏋️ Γυμναστήριο</span></label>
-        <label><input type="radio" name="scenario" value="στη βιβλιοθήκη και διαβάζεις"><span>📚 Διάβασμα</span></label>
-        <label><input type="radio" name="scenario" value="στη μάνα σου για φαγητό"><span>🍝 Στη μάνα μου</span></label>
-        <label><input type="radio" name="scenario" value="κολλημένος στην κίνηση"><span>🚗 Κίνηση</span></label>
+        <label><input type="radio" name="scenario" value="at the gym" checked><span>🏋️ Gym</span></label>
+        <label><input type="radio" name="scenario" value="studying at the library"><span>📚 Studying</span></label>
+        <label><input type="radio" name="scenario" value="having dinner at your mum's"><span>🍝 At mum's</span></label>
+        <label><input type="radio" name="scenario" value="stuck in traffic"><span>🚗 Traffic</span></label>
       </div>
       <div class="add" data-group="scenario">
-        <input type="text" maxlength="60" aria-label="Δικό σου μέρος" placeholder="π.χ. σε καφέ με τα παιδιά">
-        <button type="button">Πρόσθεσε</button>
+        <input type="text" maxlength="60" aria-label="Your own place" placeholder="e.g. at a café with the boys">
+        <button type="button">Add</button>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Πώς να ακουστείς;</legend>
+      <legend>How should you sound?</legend>
       <div class="chips">
-        <label><input type="radio" name="style" value="γλυκό" checked><span>🍯 Γλυκά</span></label>
-        <label><input type="radio" name="style" value="νυσταγμένο"><span>😴 Νυσταγμένα</span></label>
-        <label><input type="radio" name="style" value="βιαστικό"><span>⏱️ Βιαστικά</span></label>
+        <label><input type="radio" name="style" value="sweet" checked><span>🍯 Sweet</span></label>
+        <label><input type="radio" name="style" value="sleepy"><span>😴 Sleepy</span></label>
+        <label><input type="radio" name="style" value="in a hurry"><span>⏱️ Rushed</span></label>
       </div>
       <div class="add" data-group="style">
-        <input type="text" maxlength="60" aria-label="Δικό σου ύφος" placeholder="π.χ. θυμωμένα">
-        <button type="button">Πρόσθεσε</button>
+        <input type="text" maxlength="60" aria-label="Your own tone" placeholder="e.g. annoyed">
+        <button type="button">Add</button>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Τι να ακούγεται από πίσω;</legend>
+      <legend>What should be heard in the background?</legend>
       <div class="chips">
-        <label><input type="radio" name="background" value="none" checked><span>🤫 Ησυχία</span></label>
-        <label><input type="radio" name="background" value="club"><span>🪩 Κλαμπ</span></label>
+        <label><input type="radio" name="background" value="none" checked><span>🤫 Silence</span></label>
+        <label><input type="radio" name="background" value="club"><span>🪩 Club</span></label>
       </div>
     </fieldset>
   </div>
 
-  <button id="answer" type="button">Κάλυψέ με 😏</button>
-  <button id="hangup" type="button" hidden>Κλείσε το</button>
+  <button id="answer" type="button">Cover for me 😏</button>
+  <button id="hangup" type="button" hidden>Hang up</button>
 
   <section id="transcript" hidden>
-    <h2>Τι είπαμε, μη σε πιάσουν</h2>
+    <h2>What we said, so you don't get caught</h2>
     <div id="log" aria-live="polite"></div>
   </section>
 
   <details id="settings">
-    <summary>Ρυθμίσεις</summary>
+    <summary>Settings</summary>
     <label for="agentId">ElevenLabs Agent ID</label>
     <input id="agentId" placeholder="agent_..." autocomplete="off">
   </details>
@@ -155,7 +155,7 @@
     const radio = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: text });
     const span = Object.assign(document.createElement('span'), { textContent: text });
     const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'remove', textContent: '×' });
-    remove.setAttribute('aria-label', 'Σβήσε: ' + text);
+    remove.setAttribute('aria-label', 'Remove: ' + text);
     remove.onclick = () => {
       save(group, load(group).filter((item) => item !== text));
       if (radio.checked) chips.querySelector('input').checked = true;
@@ -271,13 +271,13 @@
     if (!agentId) {
       $('settings').open = true;
       $('agentId').focus();
-      return setStatus('Βάλε πρώτα το Agent ID στις ρυθμίσεις.');
+      return setStatus('Add the Agent ID in Settings first.');
     }
     localStorage.setItem('agentId', agentId);
     $('answer').disabled = true;
     $('log').replaceChildren();
     $('transcript').hidden = true;
-    setStatus('Σύνδεση…');
+    setStatus('Connecting…');
     stopClub();
     if (picked('background') === 'club') startClub(); // inside the tap, so phones allow sound
 
@@ -289,16 +289,16 @@
         agentId,
         connectionType: 'webrtc',
         dynamicVariables: { scenario: picked('scenario'), style: picked('style') },
-        onConnect: () => { if (picked('background') === 'club' && clubAudio.paused) startClub(); setLive(true); setStatus('Σε κλήση. Μούγκα εσύ.'); },
-        onDisconnect: () => { stopClub(); conversation = null; setLive(false); setStatus('Τη γλίτωσες. Προς το παρόν.'); },
-        onModeChange: ({ mode }) => setStatus(mode === 'speaking' ? 'Το AI λέει παραμύθια…' : 'Ακούει το αμόρε…'),
+        onConnect: () => { if (picked('background') === 'club' && clubAudio.paused) startClub(); setLive(true); setStatus('On the call. Not a peep from you.'); },
+        onDisconnect: () => { stopClub(); conversation = null; setLive(false); setStatus('You got away with it. For now.'); },
+        onModeChange: ({ mode }) => setStatus(mode === 'speaking' ? 'The AI is spinning tales…' : 'Listening to bae…'),
         onMessage: ({ message, source }) => addLine(message, source === 'ai'),
-        onError: (message) => setStatus('Σφάλμα: ' + message),
+        onError: (message) => setStatus('Error: ' + message),
       });
     } catch (error) {
       stopClub();
       setLive(false);
-      setStatus('Σφάλμα: ' + (error.message || error));
+      setStatus('Error: ' + (error.message || error));
     }
   };
 
