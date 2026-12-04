@@ -36,6 +36,7 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | D2 | `/demo` stage autopilot page: one button per demo step | integ | B9a | done |
 | C1 | Stub copy polish: offline verdicts, eulogies, speeches sound natural and funny | copy | B4, B10, B11 | done |
 | P1 | PWA: manifest, icons, offline app shell and demo cache | integ | I1–I3 | done |
+| V3 | Backup demo video: scripted recording of `/demo` with the real audio | integ | D2, B9 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | done |
@@ -361,3 +362,15 @@ Do not change function signatures, the route files, or validation. Checks: 1) al
 - `components/ServiceWorker.tsx`: registers `/sw.js` in production only. Mount it in `app/layout.tsx` with a single line (do not change anything else there).
 - `docs/DEPLOY.md`: deploying to Vercel (build command, that `prebuild` copies the MediaPipe wasm, env vars from `.env.example`, `AI_MODE` choice for the pitch), the size of `public/models`, and how to run the pitch fully offline on a laptop (`npm run build && AI_MODE=cached npm start`).
 Rules: only those paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint`, and `npx next start` + curl (`/manifest.webmanifest`, `/sw.js`, icons). Say what a human should check in Chrome DevTools > Application.
+
+---
+
+## V3: Backup demo video (paths `scripts/record-video.mjs`, `package.json` scripts and devDependencies, `docs/VIDEO.md`; you may add `data-*` hooks to `components/demo/*` only if needed)
+
+The plan promises a backup video in case the camera or Wi-Fi fails on stage. Make it one command: `npm run demo:video`.
+- Drive the `/demo` page (D2) with Playwright (add `playwright` as a devDependency; use the installed Google Chrome via `channel: "chrome"` so no browser download is needed, falling back to `npx playwright install chromium` only if that fails). Phone viewport 390×844, device scale 2.
+- Press each step's button in order, wait until that step's audio has finished (expose a reliable signal, e.g. a `data-state="done"` attribute set by the demo component, or listen for the audio element's `ended`), pause ~1 s, then the next step. Flip Respect Mode once during Dispatch, as in the demo script in `docs/PLAN.md`.
+- Playwright's video has **no sound**. So also record what audio played and when: intercept the `/api/*` audio responses (or instrument `playBlob`) and save each clip with its start offset relative to the video start. Then mux: use `ffmpeg-static` (devDependency; there is no system ffmpeg) to place each clip at its offset over the video and write `out/polychronis-demo.mp4` (H.264 + AAC). `out/` is gitignored.
+- Works against any running server: `BASE_URL` env (default `http://localhost:3000`). In `stub` mode the browser speaks via speechSynthesis, which cannot be captured: detect that (the step badges say stub) and print a clear warning that the video will be silent for those steps and should be re-recorded after B9 with `AI_MODE=cached`.
+- `docs/VIDEO.md`: how to record (start the server in cached mode, run the command), how long it takes, where the file lands, and how to re-record one step.
+Checks: 1) against `AI_MODE=stub npx next start` it produces a playable mp4 (ffprobe from ffmpeg-static shows a video stream, duration > 30 s) and prints the silent-steps warning; 2) the audio-offset muxing is verified with a fake: serve a known tone (e.g. generate a 1 s WAV) through a temporary local route or by routing `/api/tts` with Playwright's `page.route`, and show the mp4 has an audio stream with the tone at the expected offset; 3) build and lint pass. No `git commit`.

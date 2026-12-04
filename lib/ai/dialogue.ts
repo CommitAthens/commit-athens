@@ -25,7 +25,7 @@ export function stubSpeech(keywords: string[], style: SpeechStyle, respectMode =
     .map((word) => word.replace(/\[[^\]]*\]|[\[\]]/g, "").trim().replace(/[.!?]+$/, ""))
     .filter(Boolean);
   const firstStory = topics.length
-    ? `[smiles] Ask them about ${topics[0]}. You'll get two versions of the same story.`
+    ? `[smiles] Ask them about the ${topics[0]}. You'll get two versions of the same story.`
     : "[smiles] My favorite stories about these two always have two versions, and both of them are worth hearing.";
   const otherStories: Line[] = topics.slice(1).map((topic, index) => ({
     speaker: "bestman",

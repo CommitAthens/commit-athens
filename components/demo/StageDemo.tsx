@@ -107,7 +107,7 @@ export function StageDemo() {
                 {!!result?.modes.length && (
                   <span className="flex flex-col items-end gap-1">
                     {result.modes.map((mode) => (
-                      <span key={mode} className="rounded-full bg-paper px-2 py-0.5 text-xs font-semibold">{mode}</span>
+                      <span key={mode} className="rounded-full bg-[#2A1E36] px-2 py-0.5 text-xs font-semibold text-[#FFF9F2]">{mode}</span>
                     ))}
                   </span>
                 )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type AiMode } from "@/lib/client/api";
+import { stripAudioTags } from "@/lib/ai/tags";
 import type { Persona } from "@/types";
 import { prepareMusic, speak } from "./playback";
 import { VoiceSample } from "./VoiceSample";
@@ -124,7 +125,7 @@ function SendOffPlayer({ text, musicPrompt, respect, voiceId }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="whitespace-pre-line text-ink-soft" aria-live="polite">{text}</p>
+      <p className="whitespace-pre-line text-ink-soft" aria-live="polite">{stripAudioTags(text)}</p>
       <button type="button" className="chunky self-start rounded-full bg-dispatch px-4 py-2" onClick={playing ? stop : () => void play()}>
         {playing ? "Stop playback" : "Play eulogy with music"}
       </button>
