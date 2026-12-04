@@ -192,24 +192,46 @@ async function graffiti(d) {
     // Start at the left edge of this drawing and scrub across it, mop up,
     // so the wipe happens exactly where the mop is.
     const b = g.bbox();
-    await good.moveTo(clamp(b.x, 60, stage.w - 60), { speed: 440 });
-    const tx = clamp(b.x + b.w + 36, 60, stage.w - 60);
+    // Where the paint actually is. A mop on the floor erases the floor, and
+    // this tag is up on the screen, so PATCH has to go up to it.
+    const brushY = b.y + b.h - 14;
+    const startX = clamp(b.x + 26, 60, stage.w - 60);
+    const tx = clamp(b.x + b.w + 30, 60, stage.w - 60);
+    await good.moveTo(startX, { speed: 420 });
     good.faceTo(tx);
     good.heldAngle = 0;
     good.setAnim('mop');
+    // Measure where the brush head really hangs, then choose the height that
+    // puts it on the paint. No magic number.
+    await stage.wait(0.06);
+    const brushOff = good.handPos().y + 46 - good.y;
+    const standY = clamp(brushY - brushOff, (stage.top || 0) + 90, stage.ground);
+    const reach = standY < stage.ground - 6;
+    if (reach) await good.jumpTo(startX, standY, { height: 130, duration: 0.5 });
     sfx.play('whoosh');
     // The paint only goes where the mop has been: the eraser is the brush
     // head, sampled every frame, not a timer over the whole drawing.
+    // The mop also has weight: it moves on the rig's own locomotion, so it
+    // accelerates, cruises and brakes into the stop instead of sliding at a
+    // constant speed like it is on rails.
+    const sweep = reach
+      ? good.jumpTo(tx, standY, { height: 20, duration: clamp(Math.abs(tx - startX) / 330, 0.6, 1.8) })
+      : good.moveTo(tx, { speed: 215, anim: 'mop' });
     const scrub = (async () => {
-      const dur = 1.3;
-      const t0 = stage.time;
-      while (stage.time - t0 < dur && !g.dead) {
+      const deadline = stage.time + 9;
+      while (!g.dead && stage.time < deadline) {
         const hand = good.handPos();
-        g.wipe(hand.x + good.facing * 8, hand.y + 42, 54);
+        g.wipe(hand.x + good.facing * 6, hand.y + 46, 58);
+        if (!good._motion) break;
         await stage.wait(1 / 60);
       }
+      if (!g.dead) {
+        const hand = good.handPos();
+        g.wipe(hand.x + good.facing * 6, hand.y + 46, 58);
+      }
     })();
-    await Promise.all([scrub, stage.tween(good, { x: tx }, 1.3, ease.linear)]);
+    await Promise.all([scrub, sweep]);
+    if (reach) await good.jumpTo(tx, stage.ground, { height: 30, duration: 0.32 });
     if (!g.dead) await g.wipeAll(0.28);
     stage.burst(good.x, b.y + b.h / 2, { count: 8, color: ['#ffffff', '#9fe8ff'], speed: 160, gravity: 200 });
     good.heldAngle = null;
