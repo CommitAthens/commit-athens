@@ -1,7 +1,7 @@
 @import "tailwindcss" source(".");
 @import "tw-animate-css";
 
-/* bargain.io: a trading terminal laid over a market stall. Charcoal panels, bone text, one brass accent,
+/* Liar Liar Price on Fire: a trading terminal laid over a market stall. Charcoal panels, bone text, one brass accent,
    green for a price that fell (good for the buyer) and red for one that rose. No glow, no gradients on panels. */
 @theme inline {
   --color-ink: #121416;

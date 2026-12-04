@@ -1,6 +1,6 @@
-# bargain.io: how the backend works
+# Liar Liar Price on Fire: how the backend works
 
-A briefing for building a presentation. bargain.io is a browser game where you haggle out loud with a 3D market vendor. Live at https://bargain-io.rork.app.
+A briefing for building a presentation. Liar Liar Price on Fire is a browser game where you haggle out loud with a 3D market vendor. Live at https://bargain-io.rork.app.
 
 ---
 
@@ -208,7 +208,7 @@ Adding a market or item means adding entries there. The game loop doesn't change
 
 ## Suggested slide outline
 
-1. **Title:** bargain.io, haggle out loud with a 3D market vendor
+1. **Title:** Liar Liar Price on Fire, haggle out loud with a 3D market vendor
 2. **The problem / idea:** practise negotiating in a game that listens to *how* you talk
 3. **Demo:** the umbrella, €30 → €24 with one sentence
 4. **Architecture:** the diagram in section 2

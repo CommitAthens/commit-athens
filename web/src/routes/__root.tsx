@@ -24,10 +24,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:card", content: "summary" },
         { name: "theme-color", content: "#121416" },
         ...seo(ctx, {
-          title: "bargain.io: haggle out loud at a market stall",
+          title: "Liar Liar Price on Fire: haggle out loud at a market stall",
           description: "Stand across the stall from a 3D vendor, bargain with your voice and watch the price move on a trading chart. Four markets, twelve items, no sign-in.",
         }).meta,
-        { property: "og:site_name", content: "bargain.io" },
+        { property: "og:site_name", content: "Liar Liar Price on Fire" },
         ...(url === undefined ? [] : [{ property: "og:url", content: url }]),
       ],
       links: [

@@ -12,7 +12,7 @@ import { seo } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   head: (ctx) =>
     seo(ctx, {
-      title: "bargain.io: haggle out loud at a market stall",
+      title: "Liar Liar Price on Fire: haggle out loud at a market stall",
       description: "Stand across a stall from a 3D vendor, haggle by voice, and watch the price move on a live chart. Four markets, twelve items, no sign-in.",
     }),
   component: Index,

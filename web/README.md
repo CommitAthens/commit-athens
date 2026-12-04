@@ -1,4 +1,4 @@
-# bargain.io
+# Liar Liar Price on Fire
 
 A browser game where you haggle out loud with a 3D market vendor. You pick a market and an item, then push to talk (or type) to make offers and argue the price. The price moves on a trading-terminal chart, and you finish with Accept or Walk away. The receipt reveals the vendor's floor and lets you replay any turn.
 

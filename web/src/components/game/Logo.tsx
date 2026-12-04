@@ -1,7 +1,7 @@
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`text-[22px] font-semibold tracking-tight ${className}`}>
-      bargain<span className="text-brass">.io</span>
+    <span className={`whitespace-nowrap text-[17px] font-semibold tracking-tight sm:text-[22px] ${className}`}>
+      Liar Liar <span className="text-brass">Price on Fire</span>
     </span>
   );
 }
