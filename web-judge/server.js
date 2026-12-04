@@ -31,6 +31,7 @@ function newRoom(mainName) {
     score: { main: 0, partner: 0 },
     bribes: 0,
     busy: false,
+    coachLast: new Map(),
     clients: new Set(),
   };
   rooms.set(code, room);
@@ -53,10 +54,15 @@ function broadcast(room, data, privateTo) {
   }
 }
 
+function setBusy(room, busy) {
+  room.busy = busy;
+  broadcast(room, { type: "busy", busy });
+}
+
 // ---- the judge pipeline: real analysis -> "calibration" -> verdict ----
 async function runJudge(room, kind) {
   if (room.busy) return;
-  room.busy = true;
+  setBusy(room, true);
   try {
     const { main, partner } = room.names;
     const chat = room.messages.filter((m) => m.from === "main" || m.from === "partner");
@@ -89,7 +95,7 @@ async function runJudge(room, kind) {
     room.score.main++;
     push(room, { from: "judge", text: v.text, source: v.source, kind });
   } finally {
-    room.busy = false;
+    setBusy(room, false);
   }
 }
 const fmt = (x) => (x >= 0 ? "+" : "") + x.toFixed(2);
@@ -188,14 +194,17 @@ async function coachReply(room, coach) {
   const words = last.match(/\p{L}{4,}/gu) || [];
   const x = words.sort((a, b) => b.length - a.length)[0] || "fries";
   const values = { p: partner, q: last.trim().slice(0, 40), x };
-  const text = pick(coach.lines).replace(/\{([pqx])\}/g, (_, key) => values[key]);
+  const previous = room.coachLast.get(coach.id);
+  const line = pick(coach.lines.filter((line) => line !== previous));
+  room.coachLast.set(coach.id, line);
+  const text = line.replace(/\{([pqx])\}/g, (_, key) => values[key]);
   return { text, source: "offline", detect: classifyOne(text) };
 }
 
 async function playDemo(room, id) {
   const s = SCENARIOS.find((x) => x.id === id) || pick(SCENARIOS);
   if (room.busy) return;
-  room.busy = true;
+  setBusy(room, true);
   room.names = { main: s.main, partner: s.partner };
   room.messages = [];
   room.score = { main: 0, partner: 0 };
@@ -220,7 +229,7 @@ async function playDemo(room, id) {
     }
     await sleep(600);
   } finally {
-    room.busy = false;
+    setBusy(room, false);
   }
   await runJudge(room, "rule");
 }
@@ -252,7 +261,7 @@ const server = http.createServer(async (req, res) => {
       const client = { res, role };
       room.clients.add(client);
       const history = room.messages.filter((m) => !m.privateTo || m.privateTo === role);
-      res.write(`data: ${JSON.stringify({ type: "init", role, history, score: room.score, names: room.names, ai: aiOn() ? LLM_MODEL : null, model: stats })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "init", role, history, busy: room.busy, score: room.score, names: room.names, ai: aiOn() ? LLM_MODEL : null, model: stats })}\n\n`);
       const hb = setInterval(() => res.write(": hb\n\n"), 20000);
       req.on("close", () => { clearInterval(hb); room.clients.delete(client); });
       return;
@@ -264,6 +273,7 @@ const server = http.createServer(async (req, res) => {
 
       if (url.pathname === "/api/coach") {
         if (role !== "main") return json(res, { error: "Main user only" }, 403);
+        if (room.busy) return json(res, { error: "The court is busy. Try again shortly." }, 409);
         const coach = COACHES.find((c) => c.id === b.coach);
         if (!coach) return json(res, { error: "Coach not found" }, 404);
         return json(res, await coachReply(room, coach));
