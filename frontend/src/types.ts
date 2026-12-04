@@ -12,15 +12,20 @@ export type Theme = {
   font: string
 }
 
+export type Currency = {
+  name: string
+  one: string
+  many: string
+  /** Write the unit right after the number, like "20km". */
+  joined?: boolean
+}
+
 export type Kind = {
   id: string
   name: string
-  /** Search phrase for a meme GIF (used when a Giphy key is set). */
-  meme: string
-  /** Meme image shown when there is no GIF. */
-  image: string
+  photo: string
   tagline: string
-  currency: { name: string; one: string; many: string }
+  currency: Currency
   addressHint: string
   theme: Theme
 }
@@ -29,19 +34,29 @@ export type Product = {
   id: string
   kindId: string
   name: string
-  meme: string
-  image: string
+  photo: string
   description: string
   price: number
 }
 
 export type CartItem = { product: Product; qty: number }
 
+export type DeliveryOption = {
+  id: string
+  name: string
+  description: string
+  fee: number
+  eta: string
+  fast: boolean
+}
+
 export type Order = {
   id: string
   kindId: string
   items: CartItem[]
+  subtotal: number
+  deliveryFee: number
   total: number
   address: string
-  delivery: { meme: string; image: string; message: string; eta: string }
+  delivery: { name: string; fast: boolean; photo: string; message: string; eta: string }
 }

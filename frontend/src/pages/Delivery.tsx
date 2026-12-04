@@ -1,20 +1,28 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useShop } from '../shop'
 import Price from '../Price'
-import Meme from '../Meme'
 
 export default function Delivery() {
   const { order } = useShop()
 
   if (!order) return <Navigate to="/" replace />
 
+  const { delivery } = order
+
   return (
     <div className="delivery">
-      <Meme query={order.delivery.meme} image={order.delivery.image} top="Order placed" bottom="On my way" className="meme-hero" />
-      <h1>{order.delivery.message}</h1>
+      <h1>{delivery.message}</h1>
       <p className="muted">
-        Heading to <strong>{order.address}</strong>, {order.delivery.eta}.
+        Heading to <strong>{order.address}</strong>, {delivery.eta}.
       </p>
+
+      <div className={`track ${delivery.fast ? 'fast' : ''}`}>
+        <span>Shop</span>
+        <div className="road">
+          <img className="courier" src={delivery.photo} alt="Your courier" />
+        </div>
+        <span>You</span>
+      </div>
 
       <section className="card">
         <h2>Order #{order.id}</h2>
@@ -27,6 +35,13 @@ export default function Delivery() {
               <Price amount={product.price * qty} />
             </li>
           ))}
+          <li>
+            <span>
+              Delivery ({delivery.name})
+              {delivery.fast && <span className="tag">Fast</span>}
+            </span>
+            <Price amount={order.deliveryFee} />
+          </li>
           <li className="receipt-total">
             <span>Paid</span>
             <Price amount={order.total} />

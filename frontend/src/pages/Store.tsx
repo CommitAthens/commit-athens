@@ -3,7 +3,7 @@ import { api } from '../api'
 import { useShop } from '../shop'
 import type { Product } from '../types'
 import Price from '../Price'
-import Meme from '../Meme'
+import Photo from '../Photo'
 import QtyStepper from '../QtyStepper'
 
 export default function Store() {
@@ -20,13 +20,14 @@ export default function Store() {
     <>
       <h1>The {kind.name} Store</h1>
       <p className="muted">
-        {kind.tagline}. All prices in {kind.currency.many}.
+        {kind.tagline}. All prices in {kind.currency.name.toLowerCase()}.
       </p>
       {!products && <p className="muted">Loading…</p>}
       <div className="products">
         {products?.map((product) => (
           <article key={product.id} className="card product">
-            <Meme query={product.meme} image={product.image} bottom={product.name} />
+            <Photo src={product.photo} alt={product.name} />
+            <strong>{product.name}</strong>
             <span className="muted small">{product.description}</span>
             <Price amount={product.price} />
             <QtyStepper product={product} />

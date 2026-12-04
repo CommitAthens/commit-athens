@@ -1,15 +1,14 @@
-import type { Kind, Product } from '../types'
+import type { DeliveryOption, Kind, Product } from '../types'
 import type { Api } from './index'
 
-// Meme templates hosted by Imgflip.
-const img = (file: string) => `https://i.imgflip.com/${file}`
+// Photos live in frontend/public/photos. Credits are in CREDITS.md there.
+const photo = (name: string) => `/photos/${name}.jpg`
 
 const kinds: Kind[] = [
   {
     id: 'monkey',
     name: 'Monkey',
-    meme: 'funny monkey',
-    image: img('2gnnjh.jpg'),
+    photo: photo('kind-monkey'),
     tagline: 'Swing in, stock up',
     currency: { name: 'Bananas', one: 'banana', many: 'bananas' },
     addressHint: 'Third branch, the big fig tree',
@@ -30,8 +29,7 @@ const kinds: Kind[] = [
   {
     id: 'cat',
     name: 'Cat',
-    meme: 'funny cat',
-    image: img('345v97.jpg'),
+    photo: photo('kind-cat'),
     tagline: 'Only the finest, obviously',
     currency: { name: 'Fish', one: 'fish', many: 'fish' },
     addressHint: 'The sunny windowsill',
@@ -52,8 +50,7 @@ const kinds: Kind[] = [
   {
     id: 'dog',
     name: 'Dog',
-    meme: 'funny dog',
-    image: img('43a45p.png'),
+    photo: photo('kind-dog'),
     tagline: 'Everything is the best thing ever',
     currency: { name: 'Bones', one: 'bone', many: 'bones' },
     addressHint: 'Under the kitchen table',
@@ -74,10 +71,9 @@ const kinds: Kind[] = [
   {
     id: 'car',
     name: 'Car',
-    meme: 'funny car',
-    image: img('22bdq6.jpg'),
+    photo: photo('kind-car'),
     tagline: 'Parts and pampering',
-    currency: { name: 'Octane', one: 'octane', many: 'octane' },
+    currency: { name: 'Mileage', one: 'km', many: 'km', joined: true },
     addressHint: 'Garage 4, left bay',
     theme: {
       bg: '#eceff2',
@@ -95,51 +91,76 @@ const kinds: Kind[] = [
   },
 ]
 
-const deliveries: Record<string, { meme: string; image: string; message: string; eta: string }> = {
-  monkey: { meme: 'monkey swinging', image: img('58eyvu.png'), message: 'A monkey will swing by with your items', eta: 'about 3 vines away' },
-  cat: { meme: 'cat walking away', image: img('2fm6x.jpg'), message: 'A cat will bring your items, when it feels like it', eta: 'sometime after its nap' },
-  dog: { meme: 'dog running fetch', image: img('wxica.jpg'), message: 'A very good dog will fetch your items', eta: 'as fast as four legs can go' },
-  car: { meme: 'pickup truck driving', image: img('grr.jpg'), message: 'A pickup truck will haul your items over', eta: '2 traffic lights away' },
+type Courier = { photo: string; options: (DeliveryOption & { message: string })[] }
+
+const couriers: Record<string, Courier> = {
+  monkey: {
+    photo: photo('del-monkey'),
+    options: [
+      { id: 'standard', name: 'Branch by branch', description: 'A monkey takes the scenic route', fee: 2, eta: 'about 3 vines away', fast: false, message: 'A monkey will swing by with your items' },
+      { id: 'fast', name: 'Vine express', description: 'No snack breaks, promise', fee: 6, eta: 'one big swing away', fast: true, message: 'A monkey is swinging over at full speed' },
+    ],
+  },
+  cat: {
+    photo: photo('del-cat'),
+    options: [
+      { id: 'standard', name: 'Whenever', description: 'A cat brings it when it feels like it', fee: 1, eta: 'sometime after its nap', fast: false, message: 'A cat will bring your items, eventually' },
+      { id: 'fast', name: '3am zoomies', description: 'Unreasonably fast, slightly chaotic', fee: 5, eta: 'already knocking things over nearby', fast: true, message: 'A cat is zooming over with your items' },
+    ],
+  },
+  dog: {
+    photo: photo('del-dog'),
+    options: [
+      { id: 'standard', name: 'Walkies', description: 'A good dog, stopping to sniff things', fee: 1, eta: 'a few lamp posts away', fast: false, message: 'A very good dog will bring your items' },
+      { id: 'fast', name: 'Fetch mode', description: 'Someone said the word "ball"', fee: 4, eta: 'as fast as four legs can go', fast: true, message: 'A very good dog is sprinting over with your items' },
+    ],
+  },
+  car: {
+    photo: photo('del-car'),
+    options: [
+      { id: 'standard', name: 'Sunday drive', description: 'A pickup truck, obeying every speed limit', fee: 3, eta: '2 traffic lights away', fast: false, message: 'A pickup truck will haul your items over' },
+      { id: 'fast', name: 'Pedal to the metal', description: 'Takes the motorway, skips the queue', fee: 9, eta: 'just around the corner', fast: true, message: 'A pickup truck is racing over with your items' },
+    ],
+  },
 }
 
-const p = (kindId: string, name: string, meme: string, image: string, price: number, description: string): Product => ({
+const p = (kindId: string, name: string, photoName: string, price: number, description: string): Product => ({
   id: `${kindId}-${name.toLowerCase().replace(/\W+/g, '-')}`,
   kindId,
   name,
-  meme,
-  image: img(image),
+  photo: photo(photoName),
   price,
   description,
 })
 
 const products: Product[] = [
-  p('monkey', 'Climbing Rope', 'monkey climbing rope', '1bij.jpg', 12, 'Extra grippy, tail approved'),
-  p('monkey', 'Coconut', 'monkey coconut', '1o00in.jpg', 4, 'For drinking or for throwing'),
-  p('monkey', 'Leaf Umbrella', 'monkey in the rain', '2odckz.jpg', 7, 'Rainy season essential'),
-  p('monkey', 'Cymbals', 'monkey cymbals toy', '1w7ygt.jpg', 20, 'Annoy the whole troop'),
-  p('monkey', 'Flea Comb', 'monkeys grooming', '28j0te.jpg', 5, 'Best shared with a friend'),
-  p('monkey', 'Mango Crate', 'monkey eating mango', 'gtj5t.jpg', 15, 'Twelve ripe ones'),
+  p('monkey', 'Climbing Rope', 'monkey-rope', 12, 'Extra grippy, tail approved'),
+  p('monkey', 'Coconut', 'monkey-coconut', 4, 'For drinking or for throwing'),
+  p('monkey', 'Leaf Umbrella', 'monkey-leaf', 7, 'Rainy season essential'),
+  p('monkey', 'Cymbals', 'monkey-cymbals', 20, 'Annoy the whole troop'),
+  p('monkey', 'Flea Comb', 'monkey-comb', 5, 'Best shared with a friend'),
+  p('monkey', 'Mango Crate', 'monkey-mango', 15, 'Twelve ripe ones'),
 
-  p('cat', 'Cardboard Box', 'cat in box', '64sz4u.png', 2, 'If it fits, you sits'),
-  p('cat', 'Ball of Yarn', 'cat yarn', '1itoun.jpg', 3, 'Hours of unravelling'),
-  p('cat', 'Catnip Pouch', 'cat catnip', '21uy0f.jpg', 9, 'The good stuff'),
-  p('cat', 'Scratching Post', 'cat scratching post', '2reqtg.png', 14, 'Spare the sofa'),
-  p('cat', 'Laser Dot', 'cat laser pointer', '2kbn1e.jpg', 11, 'You will never catch it'),
-  p('cat', 'Glass to Knock Over', 'cat knocking glass off table', '1e7ql7.jpg', 6, 'Comes pre-placed on an edge'),
+  p('cat', 'Cardboard Box', 'cat-box', 2, 'If it fits, you sits'),
+  p('cat', 'Ball of Yarn', 'cat-yarn', 3, 'Hours of unravelling'),
+  p('cat', 'Catnip Pouch', 'cat-catnip', 9, 'The good stuff'),
+  p('cat', 'Scratching Post', 'cat-post', 14, 'Spare the sofa'),
+  p('cat', 'Laser Dot', 'cat-laser', 11, 'You will never catch it'),
+  p('cat', 'Glass to Knock Over', 'cat-glass', 6, 'Comes pre-placed on an edge'),
 
-  p('dog', 'Tennis Ball', 'dog tennis ball', '1ur9b0.jpg', 3, 'Slightly pre-slobbered'),
-  p('dog', 'Squeaky Toy', 'dog squeaky toy', '1yxkcp.jpg', 6, 'Squeaks forever'),
-  p('dog', 'Stick', 'dog carrying big stick', '19vcz0.jpg', 1, 'A really good one'),
-  p('dog', 'Frisbee', 'dog catching frisbee', '1h7in3.jpg', 8, 'Flies far, comes back with you'),
-  p('dog', 'Comfy Bed', 'dog sleeping in bed', '1nck6k.jpg', 25, 'You will sleep on the floor anyway'),
-  p('dog', 'Slipper', 'dog stealing slipper', '23ls.jpg', 5, 'Just the left one'),
+  p('dog', 'Tennis Ball', 'dog-ball', 3, 'Slightly pre-slobbered'),
+  p('dog', 'Squeaky Toy', 'dog-toy', 6, 'Squeaks forever'),
+  p('dog', 'Stick', 'dog-stick', 1, 'A really good one'),
+  p('dog', 'Frisbee', 'dog-frisbee', 8, 'Flies far, comes back with you'),
+  p('dog', 'Comfy Bed', 'dog-bed', 25, 'You will sleep on the floor anyway'),
+  p('dog', 'Slipper', 'dog-slipper', 5, 'Just the left one'),
 
-  p('car', 'Fresh Tyre', 'tire rolling', '30b1gx.jpg', 30, 'Round and ready'),
-  p('car', 'Motor Oil', 'pouring motor oil', '1bgw.jpg', 12, 'Silky smooth 5W-30'),
-  p('car', 'Car Wash', 'car wash fail', 'gk5el.jpg', 9, 'Bubbles included'),
-  p('car', 'Spare Battery', 'car battery jump start', '3qqcim.png', 22, 'For cold mornings'),
-  p('car', 'Wrench Set', 'mechanic wrench', '27qxmb.jpg', 16, 'For your mechanic'),
-  p('car', 'Fuzzy Dice', 'fuzzy dice car', '2ybua0.png', 4, 'Hang them with pride'),
+  p('car', 'Fresh Tyre', 'car-tyre', 30, 'Round and ready'),
+  p('car', 'Motor Oil', 'car-oil', 12, 'Silky smooth 5W-30'),
+  p('car', 'Car Wash', 'car-wash', 9, 'Bubbles included'),
+  p('car', 'Spare Battery', 'car-battery', 22, 'For cold mornings'),
+  p('car', 'Wrench Set', 'car-wrench', 16, 'For your mechanic'),
+  p('car', 'Fuzzy Dice', 'car-dice', 4, 'Hang them with pride'),
 ]
 
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -155,15 +176,25 @@ export const mockApi: Api = {
     return products.filter((product) => product.kindId === kindId)
   },
 
-  async placeOrder({ kindId, items, address }) {
+  async getDeliveryOptions(kindId) {
+    await wait()
+    return couriers[kindId].options
+  },
+
+  async placeOrder({ kindId, items, address, deliveryId }) {
     await wait(600)
+    const courier = couriers[kindId]
+    const option = courier.options.find((o) => o.id === deliveryId) ?? courier.options[0]
+    const subtotal = items.reduce((sum, item) => sum + item.product.price * item.qty, 0)
     return {
       id: Math.random().toString(36).slice(2, 8).toUpperCase(),
       kindId,
       items,
       address,
-      total: items.reduce((sum, item) => sum + item.product.price * item.qty, 0),
-      delivery: deliveries[kindId],
+      subtotal,
+      deliveryFee: option.fee,
+      total: subtotal + option.fee,
+      delivery: { name: option.name, fast: option.fast, photo: courier.photo, message: option.message, eta: option.eta },
     }
   },
 }

@@ -1,6 +1,5 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { useShop } from './shop'
-import { hasGiphyKey } from './giphy'
 import PickKind from './pages/PickKind'
 import Store from './pages/Store'
 import Cart from './pages/Cart'
@@ -50,7 +49,7 @@ export default function App() {
 function Footer() {
   return (
     <footer className="footer muted small">
-      {hasGiphyKey ? 'GIFs powered by GIPHY' : 'Memes from Imgflip'}
+      Photos from Wikimedia Commons · <a href="/photos/CREDITS.md">credits</a>
     </footer>
   )
 }

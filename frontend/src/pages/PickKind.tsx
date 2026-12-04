@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useShop } from '../shop'
 import type { Kind } from '../types'
-import Meme from '../Meme'
+import Photo from '../Photo'
 
 export default function PickKind() {
   const { chooseKind } = useShop()
@@ -29,10 +29,11 @@ export default function PickKind() {
               navigate('/')
             }}
           >
-            <Meme query={kind.meme} image={kind.image} top="I'm a" bottom={kind.name} />
+            <Photo src={kind.photo} alt={kind.name} />
+            <strong>I'm a {kind.name.toLowerCase()}</strong>
             <span className="muted">{kind.tagline}</span>
             <span className="muted small">
-              Pays in {kind.currency.many}
+              Pays in {kind.currency.name.toLowerCase()}
             </span>
           </button>
         ))}
