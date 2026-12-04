@@ -3,6 +3,8 @@
 :root {
   --annoyance-speed: 1;
   --clumsy-tilt: 0.5; /* NudgeBot's big hops scaled down for the small blob */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --bubble-ring: 0 0 0 1px rgba(255, 255, 255, 0.14); /* keeps the dark bubble visible on dark apps */
 }
 
 html, body {
@@ -24,22 +26,24 @@ body {
 }
 
 #bubble {
-  max-width: 340px;
+  max-width: 360px;
   margin-bottom: 10px;
   padding: 10px 14px;
   border-radius: 16px 16px 4px 16px;
   background: #111;
   color: #f4f4f4;
-  font-size: 17px;
+  font-size: 19px; /* projector-readable: the Retina screen is scaled down when mirrored */
   line-height: 1.35;
   font-weight: 500;
   white-space: pre-line;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-  transition: opacity 200ms ease, transform 200ms ease;
+  box-shadow: var(--bubble-ring), 0 6px 20px rgba(0, 0, 0, 0.35);
+  /* Grows out of the blob below it; exits faster than it enters. */
+  transform-origin: bottom right;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
 }
-#bubble.hidden { opacity: 0; transform: translateY(6px); }
+#bubble.hidden { opacity: 0; transform: translateY(6px) scale(0.96); transition-duration: 150ms; }
 /* Spontaneous song: a small, harmless flourish on the speech bubble. */
-.singing #bubble { font-size: 15px; line-height: 1.3; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35); }
+.singing #bubble { font-size: 16px; line-height: 1.3; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35); }
 .singing #bubble::before { content: "♪ "; color: #c084fc; }
 
 #character { width: 140px; height: 140px; position: relative; }
@@ -134,5 +138,6 @@ body {
   color: #111;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms var(--ease-out);
 }
 #help button:active { transform: scale(0.97); }
