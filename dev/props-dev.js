@@ -1,146 +1,122 @@
-// Dev page for props.js: static gallery on top, looping demo on the floor.
-// ?only=stash|trash|fire|shredder|tomb to run one demo (handy for snapshots).
-import { stage, Z } from '../src/renderer/stage.js';
+// Dev page for props.js: loops through every prop so snapshots can judge it.
+import { stage, Z, ease } from '../src/renderer/stage.js';
 import {
   GhostFile, Stash, Destroyer, Tombstone,
-  Sign, Mop, Broom, SprayCan, Shield, Coffee, Megaphone, Wrench,
+  Sign, Mop, SprayCan, Shield, Coffee, Broom, Megaphone, Wrench,
 } from '../src/renderer/props.js';
+
+stage.init(document.getElementById('c'));
+const G = stage.ground;
+const log = (...a) => console.log(...a);
 
 const NAMES = [
   'final_final_v3.docx', 'taxes_2019_REAL.pdf', 'definitely_not_passwords.txt', 'IMG_4032.png',
   'untitled(7).zip', 'budget.xlsx', 'todo.md', 'script.py',
 ];
-const only = new URLSearchParams(location.search).get('only');
 
-stage.init(document.getElementById('c'));
-const G = () => stage.ground;
-
-// ---- static gallery: held items drawn with a fake hand dot ----------------
+// ---- held items row ----
 const items = [
-  ['Sign', new Sign({ text: 'GIVE BACK THE FILES PLEASE', color: '#3b9dff' })],
-  ['Sign', new Sign({ text: 'lol', color: '#ff3b3b' })],
-  ['Mop', new Mop()], ['Broom', new Broom()], ['SprayCan', new SprayCan({ color: '#ff3b3b' })],
-  ['Shield', new Shield()], ['Coffee', new Coffee()], ['Megaphone', new Megaphone()], ['Wrench', new Wrench()],
+  ['Sign', new Sign({ text: 'LEAVE MY FILES ALONE' })],
+  ['Mop', new Mop()],
+  ['SprayCan', new SprayCan({ color: '#ff3b3b' })],
+  ['Shield', new Shield()],
+  ['Coffee', new Coffee()],
+  ['Broom', new Broom()],
+  ['Megaphone', new Megaphone()],
+  ['Wrench', new Wrench()],
 ];
 stage.add({
-  z: Z.HUD,
+  z: Z.PROP,
   update() {},
   draw(ctx) {
-    const n = items.length;
     items.forEach(([label, it], i) => {
-      const x = 70 + i * ((stage.w - 140) / (n - 1));
-      const y = 150;
-      const facing = i % 2 ? -1 : 1;
-      it.draw(ctx, x, y, Math.sin(stage.time * 2 + i) * 0.15, facing);
-      ctx.fillStyle = '#ff00aa';
-      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '600 11px system-ui';
+      const x = 80 + i * 160, y = 130;
+      const wob = Math.sin(stage.time * 2 + i) * 0.1;
+      it.draw(ctx, x, y, wob, i % 2 ? -1 : 1);
+      ctx.fillStyle = '#e33';
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill();
+      ctx.font = '600 12px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#888';
-      ctx.fillText(label + (facing < 0 ? ' (L)' : ''), x, y + 52);
+      ctx.fillStyle = x < stage.w / 2 ? '#222' : '#eee';
+      ctx.fillText(label + (i % 2 ? ' (facing -1)' : ''), x, 220);
     });
   },
 });
 
-// a row of ghost files, one panicking
-NAMES.forEach((name, i) => {
-  const g = new GhostFile({ name, x: 90 + i * ((stage.w - 180) / 7), y: 290 });
-  g.panic = i === 2;
-  stage.add(g);
-});
+// ---- ghost file row ----
+const row = NAMES.map((n, i) => stage.add(new GhostFile({ name: n, x: 90 + i * 155, y: 300 }), Z.PROP));
+row[0].name = 'a_ridiculously_long_filename_for_testing.docx';
 
-// ---- fake stick: a hand dot that walks around ------------------------------
-const hand = { x: 200, y: 0, visible: true };
-const fakeStick = { handPos: () => ({ x: hand.x, y: hand.y }) };
-stage.add({
-  z: Z.STICK,
-  update() {},
-  draw(ctx) {
-    if (!hand.visible) return;
-    ctx.strokeStyle = '#ff3b3b';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(hand.x, hand.y); ctx.lineTo(hand.x - 14, hand.y + 30); ctx.stroke();
-    ctx.fillStyle = '#ff3b3b';
-    ctx.beginPath(); ctx.arc(hand.x, hand.y, 5, 0, Math.PI * 2); ctx.fill();
-  },
-});
-
-// ---- demos -----------------------------------------------------------------
-const stash = stage.add(new Stash({ x: 200, y: 0, label: 'Sandbox', files: NAMES.map((name) => ({ name })) }));
-
-function layout() {
-  stash.y = G();
-  hand.y = G() - 70;
-}
-layout();
-
-async function carryTo(ghost, x) {
-  hand.x = ghost.x;
-  ghost.attachTo(fakeStick);
-  await stage.tween(hand, { x }, 0.9);
+async function rowLoop() {
+  for (;;) {
+    await stage.wait(0.4);
+    row[4].panic = true;
+    const p = [row[1].burn(), row[2].shred(), row[3].crumple()];
+    await Promise.all(p);
+    await stage.wait(0.5);
+    await Promise.all([row[1].restore(), row[2].restore(), row[3].restore()]);
+    row[4].panic = false;
+    await stage.wait(1.2);
+  }
 }
 
-async function demoDestroyer(kind, x) {
-  const d = stage.add(new Destroyer({ kind, x, y: G() }));
-  await d.appear();
-  const g = stash.take();
-  if (!g) return;
-  await stage.wait(0.4);
-  g.panic = true;
-  await carryTo(g, x - 60);
-  await d.consume(g);
-  await stage.wait(0.5);
-  const back = d.cough();
-  if (back) {
+// ---- floor ----
+const stash = stage.add(new Stash({ x: 170, y: G, label: '~/Sandbox', files: NAMES.map((name) => ({ name })) }));
+const ds = [
+  stage.add(new Destroyer({ kind: 'fire', x: 470, y: G })),
+  stage.add(new Destroyer({ kind: 'trash', x: 690, y: G })),
+  stage.add(new Destroyer({ kind: 'shredder', x: 910, y: G })),
+];
+
+// fake stick: a red dot that carries the ghost
+function fakeStick(x) {
+  const s = { x, y: G - 70, handPos: () => ({ x: s.x, y: s.y }), z: Z.STICK,
+    update() {}, draw(ctx) { ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, 7); ctx.fill(); } };
+  return stage.add(s);
+}
+
+async function heist(d, delay) {
+  await stage.wait(delay);
+  const hand = fakeStick(stash.x + 60);
+  for (;;) {
+    const g = stash.take();
+    log('take', g && g.name, 'count', stash.count);
+    if (!g) { await stage.wait(1); continue; }
+    await stage.wait(0.45);
+    g.attachTo(hand);
+    g.panic = true;
+    await stage.tween(hand, { x: d.x - 60 }, 0.8, ease.inOut);
+    await d.consume(g);
+    log(d.kind, 'consumed', g.name, g.state, g.visible);
+    await stage.wait(0.4);
+    const back = d.cough();
     await stage.wait(0.3);
     await back.restore();
-    await stage.wait(0.3);
+    log('restored', back.name, back.state);
+    hand.x = stash.x + 60;
     await stash.put(back);
   }
-  await d.vanish();
 }
 
-async function demoTomb(x) {
-  const t = stage.add(new Tombstone({ x, y: G(), text: 'taxes_2019_REAL.pdf' }));
-  await stage.wait(2);
-  await t.vanish();
-}
-
-async function demoStash() {
+async function misc() {
+  for (const d of ds) { d._ap = 0; }
+  await stage.wait(0.1);
+  await Promise.all(ds.map((d) => d.appear()));
+  const tomb = stage.add(new Tombstone({ x: 1120, y: G, text: 'taxes_2019_REAL.pdf' }));
+  await stage.wait(1.5);
   await stash.fortify(true);
-  await stage.wait(1.2);
-  const g = stash.take('IMG_4032.png');
-  await stage.wait(0.6);
-  await stash.put(g);
+  await stage.wait(4.5);
+  await tomb.vanish();
   await stash.fortify(false);
+  await ds[0].vanish();
+  await stage.wait(0.6);
+  await ds[0].appear();
 }
 
-const DEMOS = {
-  stash: demoStash,
-  trash: () => demoDestroyer('trash', 520),
-  fire: () => demoDestroyer('fire', 720),
-  shredder: () => demoDestroyer('shredder', 920),
-  tomb: () => demoTomb(1100),
-};
-
-async function loop() {
-  const order = only && DEMOS[only] ? [only] : Object.keys(DEMOS);
-  for (;;) {
-    for (const k of order) {
-      try { await DEMOS[k](); } catch (e) { console.error(k, e); }
-      await stage.wait(0.4);
-    }
-  }
-}
-
-// static extras so a single snapshot shows the floor props too
-if (only === 'all') {
-  stage.add(new Destroyer({ kind: 'trash', x: 520, y: G() }));
-  stage.add(new Destroyer({ kind: 'fire', x: 720, y: G() }));
-  stage.add(new Destroyer({ kind: 'shredder', x: 920, y: G() }));
-  stage.add(new Tombstone({ x: 1100, y: G(), text: 'definitely_not_passwords.txt' }));
-  stash.fortify(true);
-} else {
-  loop();
-}
+const swallow = (e) => console.error('demo error', e && e.stack || e);
+rowLoop().catch(swallow);
+misc().catch(swallow);
+heist(ds[0], 0.6).catch(swallow);
+heist(ds[1], 1.4).catch(swallow);
+heist(ds[2], 2.2).catch(swallow);
+window.addEventListener('error', (e) => console.error('err', e.message));

@@ -314,8 +314,8 @@ export class GhostFile {
   }
 
   detach() {
+    if (this.holder) this.z = Z.PROP;
     this.holder = null;
-    this.z = Z.PROP;
     this.rotation = 0;
   }
 
@@ -667,10 +667,10 @@ export class Stash {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3a2408';
-    ctx.fillText(shortName(this.label, 16), 0, -42);
+    ctx.fillText(shortName(this.label, 16), 0, -50);
     ctx.font = `600 10px ${HAND}`;
     ctx.fillStyle = 'rgba(58,36,8,0.7)';
-    ctx.fillText('(do not steal)', 0, -24);
+    ctx.fillText('(do not steal)', 0, -34);
     ctx.restore();
 
     if (this.files.length > 6) {
@@ -709,17 +709,17 @@ export class Stash {
     ctx.fillStyle = '#f4efe4';
     ctx.strokeStyle = '#3d3326';
     ctx.lineWidth = 2;
-    rr(ctx, -98, -26 * f, 196, 6, 2);
+    rr(ctx, -98, -20 * f, 196, 5, 2);
     ctx.fill();
     ctx.stroke();
-    rr(ctx, -98, -12 * f, 196, 6, 2);
+    rr(ctx, -98, -9 * f, 196, 5, 2);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
     for (let i = 0; i < N; i++) {
       const k = clamp(f * 1.5 - i * 0.04, 0, 1.2);
       const px = -94 + i * (188 / (N - 1));
-      const h = 38 * k;
+      const h = 30 * k;
       ctx.beginPath();
       ctx.moveTo(px - 6, 0);
       ctx.lineTo(px - 6, -h + 6);
@@ -1090,7 +1090,7 @@ export class Destroyer {
     // head
     ctx.strokeStyle = '#15171c';
     ctx.lineWidth = 2.5;
-    rr(ctx, -42, -88, 84, 34, 7);
+    rr(ctx, -48, -88, 96, 34, 7);
     const g = ctx.createLinearGradient(0, -88, 0, -54);
     g.addColorStop(0, '#4a505c');
     g.addColorStop(1, '#2a2e36');
@@ -1114,17 +1114,17 @@ export class Destroyer {
     ctx.fill();
     // name plate
     ctx.fillStyle = '#e8ecf2';
-    ctx.font = `800 8.5px ${FONT}`;
+    ctx.font = `800 8px ${FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SHRED-O-MATIC', -34, -71);
+    ctx.fillText('SHRED-O-MATIC', -42, -72);
     ctx.fillStyle = '#ff5a5a';
-    ctx.fillText('3000', -34, -62);
+    ctx.fillText('3000', -42, -63);
     // blinking light
     const on = this._busy ? Math.sin(this._t * 25) > 0 : Math.sin(this._t * 4) > -0.2;
     const lc = this._busy ? '#ff3b3b' : '#3dff7a';
     ctx.beginPath();
-    ctx.arc(31, -71, 5, 0, 7);
+    ctx.arc(37, -71, 5, 0, 7);
     ctx.fillStyle = on ? lc : '#333';
     if (on) {
       ctx.shadowColor = lc;
@@ -1154,7 +1154,7 @@ export class Tombstone {
   }
 
   bbox() {
-    return { x: this.x - 26, y: this.y - 64 * this._rise, w: 52, h: 64 * this._rise };
+    return { x: this.x - 34, y: this.y - 84 * this._rise, w: 68, h: 84 * this._rise };
   }
 
   appear() {
@@ -1182,51 +1182,54 @@ export class Tombstone {
     // dirt mound (outside clip)
     ctx.fillStyle = '#5b4325';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 34, 6, 0, Math.PI, 0);
+    ctx.ellipse(0, 0, 42, 7, 0, Math.PI, 0);
     ctx.fill();
     ctx.save();
     ctx.beginPath();
     ctx.rect(-60, -200, 120, 200);
     ctx.clip();
-    ctx.translate(0, (1 - this._rise) * 70);
+    ctx.translate(0, (1 - this._rise) * 90);
     ctx.rotate(this.rotation);
     ctx.scale(this.scale, this.scale);
     ctx.beginPath();
-    ctx.moveTo(-24, 0);
-    ctx.lineTo(-24, -42);
-    ctx.arc(0, -42, 24, Math.PI, 0);
-    ctx.lineTo(24, 0);
+    ctx.moveTo(-32, 0);
+    ctx.lineTo(-32, -50);
+    ctx.arc(0, -50, 32, Math.PI, 0);
+    ctx.lineTo(32, 0);
     ctx.closePath();
-    const g = ctx.createLinearGradient(-24, 0, 24, 0);
+    const g = ctx.createLinearGradient(-32, 0, 32, 0);
     g.addColorStop(0, '#8d949c');
-    g.addColorStop(1, '#b9c0c7');
+    g.addColorStop(1, '#c3c9cf');
     ctx.fillStyle = g;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 6;
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.strokeStyle = '#2b2f36';
     ctx.lineWidth = 2.5;
     ctx.stroke();
     // crack
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(14, -58);
-    ctx.lineTo(9, -50);
-    ctx.lineTo(13, -44);
+    ctx.moveTo(20, -72);
+    ctx.lineTo(14, -63);
+    ctx.lineTo(19, -56);
     ctx.stroke();
-    ctx.fillStyle = '#2b2f36';
+    ctx.fillStyle = '#23262c';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `900 14px ${FONT}`;
-    ctx.fillText('RIP', 0, -46);
-    const nm = shortName(this.text, 11);
-    ctx.font = `700 ${nm.length > 8 ? 7.5 : 9}px ${FONT}`;
-    ctx.fillText(nm, 0, -30);
-    ctx.font = `600 6.5px ${FONT}`;
-    ctx.fillText('gone too soon', 0, -19);
+    ctx.font = `900 18px ${FONT}`;
+    ctx.fillText('RIP', 0, -58);
+    const nm = shortName(this.text, 12);
+    ctx.font = `700 ${nm.length > 9 ? 9 : 11}px ${FONT}`;
+    ctx.fillText(nm, 0, -39);
+    ctx.font = `italic 600 8px ${FONT}`;
+    ctx.fillText('gone too soon', 0, -26);
     // grass + flower
     ctx.fillStyle = '#3c9a3c';
     ctx.beginPath();
-    for (let i = 0; i < 9; i++) {
-      const gx = -26 + i * 6.5;
+    for (let i = 0; i < 11; i++) {
+      const gx = -33 + i * 6.6;
       ctx.moveTo(gx - 3, 0);
       ctx.lineTo(gx, -7 - (i % 3) * 2);
       ctx.lineTo(gx + 3, 0);
@@ -1235,11 +1238,11 @@ export class Tombstone {
     ctx.restore();
     ctx.fillStyle = '#ff6fae';
     ctx.beginPath();
-    ctx.arc(-30, -8, 3.2, 0, 7);
+    ctx.arc(-38, -8, 3.2, 0, 7);
     ctx.fill();
     ctx.fillStyle = '#ffe14d';
     ctx.beginPath();
-    ctx.arc(-30, -8, 1.3, 0, 7);
+    ctx.arc(-38, -8, 1.3, 0, 7);
     ctx.fill();
   }
 }
@@ -1446,6 +1449,11 @@ export class Coffee {
           if (k === 0) c.moveTo(sx, sy);
           else c.lineTo(sx, sy);
         }
+        c.strokeStyle = 'rgba(0,0,0,0.3)';
+        c.lineWidth = 4;
+        c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,0.85)';
+        c.lineWidth = 2;
         c.stroke();
       }
       c.strokeStyle = OUTLINE;
