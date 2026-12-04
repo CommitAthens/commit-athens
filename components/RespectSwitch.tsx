@@ -13,13 +13,13 @@ export function RespectSwitch({ checked, onChange }: Props) {
       aria-label="Respect Mode"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex items-center gap-2 rounded-full px-2 py-1 text-sm text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+      className="flex items-center gap-2 rounded-full px-2 py-1 text-sm text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-dispatch-deep"
     >
       <span aria-hidden="true">Respect</span>
       <span
         aria-hidden="true"
         className={`relative inline-block h-6 w-11 rounded-full transition-colors ${
-          checked ? "bg-[#D9CCF2]" : "bg-slate-200"
+          checked ? "bg-dispatch" : "bg-paper-deep"
         }`}
       >
         <span

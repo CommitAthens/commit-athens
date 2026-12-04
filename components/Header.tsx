@@ -14,7 +14,7 @@ export function Header() {
   const on = state.respectMode;
 
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-4 bg-paper/85 px-4 py-3 backdrop-blur-md">
+    <header className="sticky top-0 z-30 -mx-4 mb-4 bg-paper px-4 py-3">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="group flex items-center gap-2 rounded-full">
           <span className="chunky grid h-10 w-10 place-items-center rounded-full bg-gold font-display text-xl text-ink transition-transform group-hover:rotate-[-8deg]">

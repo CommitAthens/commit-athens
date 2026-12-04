@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAppState } from "./app-state";
+import { StarIcon } from "./icons";
 
 export type Achievement = { id: string; title: string; detail: string };
 
@@ -54,9 +55,7 @@ function Toast() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3" role="status" aria-live="polite">
       <div key={toast.id} className="chunky flex items-center gap-3 rounded-full bg-gold py-2 pl-2 pr-5" style={{ animation: "toast 3.8s var(--ease-lift) both" }}>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-ink font-display text-lg text-gold" aria-hidden="true">
-          ★
-        </span>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-ink font-display text-lg text-gold" aria-hidden="true"><StarIcon /></span>
         <span className="flex flex-col leading-tight">
           <span className="hud text-ink">Achievement unlocked</span>
           <span className="font-display text-lg text-ink">{toast.title}</span>

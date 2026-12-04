@@ -50,15 +50,15 @@ export function PolychronisPanel({
             data-role={m.role}
             className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
               m.role === "polychronis"
-                ? "self-start rounded-bl-sm bg-[#F7D6E0]/60 text-slate-800"
-                : "self-end rounded-br-sm bg-[#BFE3FF]/70 text-slate-800"
+                ? "self-start rounded-bl-sm bg-match/60 text-ink"
+                : "self-end rounded-br-sm bg-hatch/70 text-ink"
             }`}
           >
             {m.role === "polychronis" ? stripAudioTags(m.text) : m.text}
           </li>
         ))}
         {thinking && (
-          <li data-testid="thinking" className="self-start px-3 py-2 text-sm text-slate-500">
+          <li data-testid="thinking" className="self-start px-3 py-2 text-sm text-ink-faint">
             Polychronis is composing…
           </li>
         )}
@@ -75,11 +75,11 @@ export function PolychronisPanel({
             aria-pressed={listening}
             aria-label={listening ? "Stop talking" : "Talk to Polychronis"}
             className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-full shadow ${
-              listening ? "bg-[#D9CCF2]" : "bg-[#FFF9F2]"
+              listening ? "bg-dispatch" : "bg-paper"
             }`}
           >
-            {listening && <span className="absolute inset-0 animate-ping rounded-full bg-[#D9CCF2]/60" />}
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="relative h-5 w-5 fill-slate-700">
+            {listening && <span className="absolute inset-0 animate-ping rounded-full bg-dispatch/60" />}
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="relative h-5 w-5 fill-ink">
               <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />
             </svg>
           </button>
@@ -92,9 +92,9 @@ export function PolychronisPanel({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask Polychronis…"
-          className="min-w-0 flex-1 rounded-full bg-[#FFF9F2] px-4 py-2.5 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+          className="min-w-0 flex-1 rounded-full bg-paper px-4 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-dispatch-deep"
         />
-        <button type="submit" className="rounded-full bg-[#F7D6E0] px-4 py-2.5 text-sm text-slate-800 shadow">
+        <button type="submit" className="rounded-full bg-match px-4 py-2.5 text-sm text-ink shadow">
           Send
         </button>
       </form>

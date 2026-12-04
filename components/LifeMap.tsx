@@ -20,9 +20,9 @@ type Node = {
 };
 
 const NODES: Node[] = [
-  { id: "hatch", name: "Hatch", world: "World 1", rite: "Baptism", joke: "Two grandpas enter. One gets the name.", calm: "Welcome a new life.", x: 22, y: 14, fill: "bg-hatch", deep: "var(--color-hatch-deep)", numeral: "I" },
-  { id: "match", name: "Match", world: "World 2", rite: "Wedding", joke: "Boss fight: the aunts.", calm: "Celebrate a marriage.", x: 74, y: 46, fill: "bg-match", deep: "var(--color-match-deep)", numeral: "II" },
-  { id: "dispatch", name: "Dispatch", world: "World 3", rite: "Send-off", joke: "Your final vacation. Ocean views.", calm: "A farewell on your own terms.", x: 28, y: 80, fill: "bg-dispatch", deep: "var(--color-dispatch-deep)", numeral: "III" },
+  { id: "hatch", name: "Hatch", world: "World 1", rite: "Baptism", joke: "Two grandpas enter. One gets the name.", calm: "Welcome a new life.", x: 22, y: 2, fill: "bg-hatch", deep: "var(--color-hatch-deep)", numeral: "I" },
+  { id: "match", name: "Match", world: "World 2", rite: "Wedding", joke: "Boss fight: the aunts.", calm: "Celebrate a marriage.", x: 74, y: 37, fill: "bg-match", deep: "var(--color-match-deep)", numeral: "II" },
+  { id: "dispatch", name: "Dispatch", world: "World 3", rite: "Send-off", joke: "Your final vacation. Ocean views.", calm: "A farewell on your own terms.", x: 28, y: 71, fill: "bg-dispatch", deep: "var(--color-dispatch-deep)", numeral: "III" },
 ];
 
 /** The home screen's signature: a life as a three-level world map, with Polychronis as the player token. */
@@ -32,11 +32,11 @@ export function LifeMap() {
   const here = NODES[at];
 
   return (
-    <nav aria-label="Ceremonies" className="relative mx-auto aspect-[4/5] w-full [container-type:inline-size]">
+    <nav aria-label="Ceremonies" className="relative mx-auto aspect-[4/5.6] w-full [container-type:inline-size]">
       {/* the road between the three worlds */}
-      <svg viewBox="0 0 100 125" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
         <path
-          d="M22 17 C 40 20, 90 30, 74 57 S 10 70, 28 100"
+          d="M22 11 C 40 14, 92 26, 74 46 S 8 60, 28 80"
           fill="none"
           stroke="var(--color-ink)"
           strokeWidth="3.2"
@@ -46,7 +46,7 @@ export function LifeMap() {
         />
         <path
           className="anim-march"
-          d="M22 17 C 40 20, 90 30, 74 57 S 10 70, 28 100"
+          d="M22 11 C 40 14, 92 26, 74 46 S 8 60, 28 80"
           fill="none"
           stroke="var(--color-paper)"
           strokeWidth="1.6"
@@ -63,7 +63,7 @@ export function LifeMap() {
         style={{
           left: 0,
           top: 0,
-          transform: `translate(calc(${here.x}cqw - 50%), calc(${here.y * 1.25}cqw - 135%))`,
+          transform: `translate(calc(${here.x}cqw - 50%), calc(${here.y * 1.4}cqw - 105%))`,
           transition: "transform 700ms var(--ease-pop)",
         }}
       >
