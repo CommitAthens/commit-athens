@@ -70,11 +70,11 @@ demo/                                 Demo owner
 ## Roles
 | # | Role | Prompt to paste into your agent |
 |---|---|---|
-| 1 | Shell (Electron window, loop, hotkeys, actions) | `prompts/build/1-shell.md` |
-| 2 | Brain (capture, Claude, ElevenLabs, try-roast CLI) | `prompts/build/2-brain.md` |
-| 3 | Personality prompt (Philip) | `prompts/build/3-personality.md` |
-| 4 | Voice + art (ElevenLabs voice, fillers, sprites) | `prompts/build/4-voice-art.md` |
-| 5 | Demo (script, rehearsal, backup video) | `prompts/build/5-demo.md` |
+| 1 | Shell (Electron window, loop, hotkeys, actions) | `prompts/roles/1-shell.md` |
+| 2 | Brain (capture, Claude, ElevenLabs, try-roast CLI) | `prompts/roles/2-brain.md` |
+| 3 | Personality prompt (Philip) | `prompts/roles/3-personality.md` |
+| 4 | Voice + art (ElevenLabs voice, fillers, sprites) | `prompts/roles/4-voice-art.md` |
+| 5 | Demo (script, rehearsal, backup video) | `prompts/roles/5-demo.md` |
 
 ## Demo shape
 Presenter does normal tasks live on the big screen (email, Instagram, pushing code). The audience shouts tasks. The nuisance roasts each one and sometimes sabotages the cursor. Runs on **Philip's MacBook**: grant Screen Recording + Accessibility early, rehearse there.

@@ -1,6 +1,6 @@
 # Tasks
 
-Format: `- [ ] <task> — @<owner or unclaimed>`. Prompts are in `prompts/build/`.
+Format: `- [ ] <task> — @<owner or unclaimed>`. Prompts are in `prompts/roles/`.
 
 ## Now
 - [ ] 1. Shell: Electron window, loop, hotkeys, actions (push package.json within 15 min) — @unclaimed
