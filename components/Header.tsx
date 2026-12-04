@@ -15,13 +15,11 @@ export function Header() {
 
   return (
     <header className="sticky top-3 z-30 mb-6 flex items-center justify-between gap-4 pt-3">
-      <Link
-        href="/"
-        className="chunky flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4"
-      >
+      {/* a plain link: the home page is the static showcase, so leave the app with a full load */}
+      <a href="/" className="chunky flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--accent)] font-display text-lg font-extrabold text-white">Π</span>
         <span className="wordmark text-xl leading-none text-ink">Polychronis</span>
-      </Link>
+      </a>
 
       <nav aria-label="Ceremonies" className="chunky flex items-center gap-1 rounded-full p-1.5">
         {NAV.map((n) => {

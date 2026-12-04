@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polychronis · Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/showcase/css/styles.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>/* Respect Mode is off the screen by the frontend owner's call */ .respect{display:none!important} .btn.full{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor;text-decoration:none}</style>
+</head>
+<body>
+
+<!-- ============ the world (fixed, behind everything) ============ -->
+<div class="world" aria-hidden="true">
+  <canvas id="sky"></canvas>
+  <div id="scenery"></div>
+  <svg id="lights"></svg>
+  <canvas id="fx"></canvas>
+</div>
+
+<header class="hud" aria-live="polite">
+  <div class="hud-chapter"><span id="hudNum">Prologue</span><b id="hudName">Polychronis</b></div>
+  <div class="hud-bar"><i id="hudFill"></i></div>
+</header>
+
+<button class="respect" id="respect" role="switch" aria-checked="false" aria-label="Respect Mode"><i></i>Respect Mode</button>
+
+<!-- ============ life timeline ============ -->
+<nav class="timeline" aria-label="Life timeline">
+  <div class="rail" aria-hidden="true"><i id="railFill"></i></div>
+  <div id="ticks" aria-hidden="true"></div>
+  <div class="walker" id="walker" aria-hidden="true">
+    <div class="quip" id="quip"></div>
+    <div class="age" id="agetxt">newborn</div>
+  </div>
+
+  <a class="station" data-for="hatch" href="#hatch" aria-label="Jump to Hatch, the baptism">
+    <svg viewBox="0 0 100 100" class="bobA"><circle cx="50" cy="56" r="30" fill="#ffd9bf"/><path d="M20 48a30 26 0 0 1 60 0z" fill="#8fd0ff"/><circle cx="50" cy="20" r="7" fill="#ff9ec4"/><circle cx="39" cy="58" r="4.5" fill="#2b3a55"/><circle cx="61" cy="58" r="4.5" fill="#2b3a55"/><circle cx="37.5" cy="56.5" r="1.4" fill="#fff"/><circle cx="59.5" cy="56.5" r="1.4" fill="#fff"/><path d="M42 70q8 8 16 0" stroke="#2b3a55" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="68" r="5" fill="#ffb3c7" opacity=".7"/><circle cx="70" cy="68" r="5" fill="#ffb3c7" opacity=".7"/></svg>
+    <span>Baptism</span></a>
+  <a class="station" data-for="match" href="#match" aria-label="Jump to Match, the wedding">
+    <svg viewBox="0 0 100 100" class="tap"><path d="M26 90c0-30 10-44 24-44s24 14 24 44z" fill="#fff"/><path d="M50 8c-22 0-30 22-30 44 10-6 20-8 30-8s20 2 30 8c0-22-8-44-30-44z" fill="#f7d6e0" opacity=".9"/><circle cx="50" cy="36" r="17" fill="#ffd9bf"/><path d="M33 34c4-14 30-14 34 0-8-4-26-4-34 0z" fill="#5a3b2e"/><circle cx="44" cy="38" r="2.6" fill="#2b3a55"/><circle cx="57" cy="38" r="2.6" fill="#2b3a55"/><path d="M45 45q5 4 10 0" stroke="#d6336c" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="72" cy="66" r="9" fill="#ff6f9c"/><circle cx="66" cy="62" r="6" fill="#ff9ec4"/><path d="M72 74v14" stroke="#4caf50" stroke-width="3"/></svg>
+    <span>Waiting…</span></a>
+  <a class="station" data-for="dispatch" href="#dispatch" aria-label="Jump to Dispatch, the send-off">
+    <svg viewBox="0 0 100 100" class="wob"><path d="M34 8h32l22 24-14 62H26L12 32z" fill="#b9a6e8"/><path d="M34 8h32l22 24H12z" fill="#d9ccf2"/><rect x="36" y="46" width="28" height="9" rx="4" fill="#fff" opacity=".8"/><circle cx="50" cy="26" r="4" fill="#ff9ec4"/><circle cx="41" cy="22" r="3" fill="#ffd166"/><circle cx="59" cy="22" r="3" fill="#8fd0ff"/><rect x="62" y="66" width="30" height="20" rx="5" fill="#fff9f2"/><text x="77" y="80" font-size="9" text-anchor="middle" fill="#2b3a55" font-family="sans-serif" font-weight="800">TBD</text></svg>
+    <span>Booked</span></a>
+</nav>
+
+<main>
+  <!-- ============ PROLOGUE ============ -->
+  <section id="prologue" class="chapter">
+    <div class="bigword" data-drift="1" aria-hidden="true">ΠΟΛΥΧΡΟΝΗΣ</div>
+    <div class="content two">
+      <div class="chapter-head">
+        <div class="eyebrow rv">A voice concierge for every ceremony</div>
+        <h1 class="rv">Polychronis</h1>
+        <div class="greek rv"><span id="greekName">Πολυχρόνης</span> · <em>“many years”</em></div>
+        <p class="lead rv" data-calm="One warm host for the baptism, the wedding and, one day, the send-off.">Talk to him. Smile at him. He plans your baptism, your wedding and your send-off out loud, with a cast of AI voices.</p>
+        <div class="chips rv"><span>🎙 You talk</span><span>🙂 He reads your face</span><span>📅 He books it</span></div>
+        <a class="btn big rv" href="#hatch">Begin a life ↓</a>
+      </div>
+
+      <article class="card scan tilt rv" id="scan">
+        <span class="tag">Voice Design · Face-to-Voice</span>
+        <h3>What does your face sound like?</h3>
+        <div class="scan-stage">
+          <svg viewBox="0 0 200 220" aria-hidden="true">
+            <path d="M40 220c6-30 30-42 60-42s54 12 60 42z" fill="#8fb4ff"/>
+            <rect x="86" y="168" width="28" height="22" fill="#f1c7a3"/>
+            <ellipse cx="100" cy="118" rx="60" ry="76" fill="#f6d2b4"/>
+            <path d="M40 104c-2-46 24-66 60-66s64 20 60 66c-8-22-26-30-44-28-12 1-22-10-30-6-14 6-34 10-46 34z" fill="#4a3426"/>
+            <path d="M68 96q10-6 20 0M112 96q10-6 20 0" stroke="#4a3426" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="78" cy="110" rx="7" ry="5" fill="#2b2b40"/><ellipse cx="122" cy="110" rx="7" ry="5" fill="#2b2b40"/>
+            <path d="M100 112q-7 18 0 26" stroke="#d9a283" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M82 158q18 16 36 0" stroke="#b5453b" stroke-width="4" fill="#fff" stroke-linecap="round"/>
+            <circle cx="66" cy="136" r="8" fill="#ff9ec4" opacity=".35"/><circle cx="134" cy="136" r="8" fill="#ff9ec4" opacity=".35"/>
+            <g class="mesh" id="mesh"></g>
+          </svg>
+          <div class="scanline"></div>
+          <div class="scan-label" id="scanLabel">Camera ready</div>
+        </div>
+        <div class="persona" id="persona"></div>
+        <div class="wave" id="scanWave"></div>
+        <div class="row"><button class="btn" id="scanBtn">◉ Scan my face</button><span class="note">Face data never leaves the browser</span></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-label="ElevenLabs products used"><div class="ribbon-track" id="ribbon">
+    <span>ElevenAgents</span><span>Agent client tools</span><span>Eleven v4 TTS + audio tags</span><span>Voice Design</span><span>Instant Voice Cloning</span><span>Text to Dialogue</span><span>Sound Effects</span><span>Eleven Music</span>
+    <span>ElevenAgents</span><span>Agent client tools</span><span>Eleven v4 TTS + audio tags</span><span>Voice Design</span><span>Instant Voice Cloning</span><span>Text to Dialogue</span><span>Sound Effects</span><span>Eleven Music</span>
+  </div></div>
+
+  <!-- ============ HATCH ============ -->
+  <section id="hatch" class="chapter">
+    <div class="bigword" data-drift="-1" aria-hidden="true">HATCH</div>
+    <div class="deco" data-speed=".22" style="top:14%;right:6%">🎈</div>
+    <div class="deco" data-speed="-.18" style="top:62%;right:3%">🕊️</div>
+    <div class="content">
+      <div class="chapter-head">
+        <div class="eyebrow rv">Chapter I · Hatch · Baptism</div>
+        <h2 class="rv" data-calm="A name, chosen with love.">Whose grandpa is it, really?</h2>
+        <p class="lead rv" data-calm="Add a photo of the baby and both grandfathers. Polychronis finds the family resemblance, gently.">Scan the baby and both grandpas. Real landmark math picks the winner, and the winner's name goes on the baby. One photo ends a family war.</p>
+      </div>
+      <div class="demos">
+        <article class="card grandpa tilt rv" id="grandpa">
+          <span class="tag">Grandpa Resemblance Engine</span>
+          <h3>Whose nose is it?</h3>
+          <div class="family">
+            <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 45 L18 45"/><path d="M50 45 L82 45"/></svg>
+            <figure class="gp" data-i="0">
+              <div class="crown">👑</div>
+              <svg class="face" viewBox="0 0 120 140" aria-hidden="true">
+                <path d="M14 140c4-26 22-38 46-38s42 12 46 38z" fill="#7a8fb8"/>
+                <circle cx="60" cy="66" r="38" fill="#f2c9a8"/>
+                <path d="M22 54c2-24 20-34 38-34s36 10 38 34c-10-8-24-12-38-12s-28 4-38 12z" fill="#5d6b7a"/>
+                <path d="M16 54h88" stroke="#4a5664" stroke-width="5" stroke-linecap="round"/>
+                <path d="M38 60l12 2M70 62l12-2" stroke="#e9e9e9" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="46" cy="70" r="3.5" fill="#2b2b40"/><circle cx="74" cy="70" r="3.5" fill="#2b2b40"/>
+                <ellipse cx="60" cy="82" rx="12" ry="10" fill="#e8a98a"/>
+                <path d="M36 94c8-8 16-6 24-2 8-4 16-6 24 2-8 6-16 4-24 0-8 4-16 6-24 0z" fill="#f2f2f2"/>
+                <path d="M52 102q8 5 16 0" stroke="#9b5a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <g class="lm"><circle cx="46" cy="70" r="3"/><circle cx="74" cy="70" r="3"/><circle cx="60" cy="82" r="3"/><circle cx="48" cy="100" r="3"/><circle cx="72" cy="100" r="3"/></g>
+              </svg>
+              <figcaption>Pappoús Nikos<b class="score" data-to="62">0%</b></figcaption>
+            </figure>
+            <figure class="baby">
+              <svg class="face" viewBox="0 0 120 140" aria-hidden="true">
+                <path d="M20 140c4-22 20-32 40-32s36 10 40 32z" fill="#bfe3ff"/>
+                <circle cx="60" cy="68" r="40" fill="#ffd9bf"/>
+                <path d="M56 30q-2-14 12-13q-7 4-4 13" stroke="#c49a6c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <circle cx="44" cy="66" r="6.5" fill="#2b3a55"/><circle cx="76" cy="66" r="6.5" fill="#2b3a55"/>
+                <circle cx="42" cy="64" r="2" fill="#fff"/><circle cx="74" cy="64" r="2" fill="#fff"/>
+                <ellipse cx="60" cy="80" rx="10" ry="8" fill="#f2b394"/>
+                <ellipse cx="60" cy="94" rx="4" ry="3.5" fill="#c0574a"/>
+                <circle cx="34" cy="82" r="6" fill="#ff9ec4" opacity=".5"/><circle cx="86" cy="82" r="6" fill="#ff9ec4" opacity=".5"/>
+                <g class="lm"><circle cx="44" cy="66" r="3"/><circle cx="76" cy="66" r="3"/><circle cx="60" cy="80" r="3"/><circle cx="54" cy="94" r="3"/><circle cx="66" cy="94" r="3"/></g>
+              </svg>
+              <figcaption>The baby</figcaption>
+            </figure>
+            <figure class="gp" data-i="1">
+              <svg class="face" viewBox="0 0 120 140" aria-hidden="true">
+                <path d="M14 140c4-26 22-38 46-38s42 12 46 38z" fill="#9aa37a"/>
+                <circle cx="60" cy="66" r="38" fill="#f0c4a0"/>
+                <path d="M24 70c0-12 4-22 8-26M96 70c0-12-4-22-8-26" stroke="#d9d9d9" stroke-width="8" stroke-linecap="round"/>
+                <ellipse cx="50" cy="40" rx="11" ry="5" fill="#fff" opacity=".35"/>
+                <circle cx="46" cy="70" r="2.8" fill="#2b2b40"/><circle cx="74" cy="70" r="2.8" fill="#2b2b40"/>
+                <g fill="rgba(255,255,255,.3)" stroke="#3a3a55" stroke-width="2.5"><circle cx="46" cy="70" r="10"/><circle cx="74" cy="70" r="10"/><path d="M56 70h8"/></g>
+                <path d="M60 74q-5 10 0 12" stroke="#c98b6c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M50 96q10 4 20 0" stroke="#9b5a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <g class="lm"><circle cx="46" cy="70" r="3"/><circle cx="74" cy="70" r="3"/><circle cx="60" cy="84" r="3"/><circle cx="50" cy="96" r="3"/><circle cx="70" cy="96" r="3"/></g>
+              </svg>
+              <figcaption>Pappoús Stavros<b class="score" data-to="38">0%</b></figcaption>
+            </figure>
+          </div>
+          <div class="reel-wrap"><span class="note">Name<br>Roulette</span><div class="reel"><div class="reel-track" id="reel"></div></div></div>
+          <p class="note" id="gpVerdict" style="margin-top:8px">Ready to compare three faces.</p>
+          <div class="row"><button class="btn" id="gpBtn">Compare faces</button><a class="btn full" href="/hatch">Use real photos</a></div>
+        </article>
+
+        <article class="card baby30 tilt rv">
+          <span class="tag">Eleven v4 · Voice Design</span>
+          <h3>The baby, at 30</h3>
+          <svg class="avatar" viewBox="0 0 110 110" aria-hidden="true">
+            <path d="M18 110c4-20 18-30 37-30s33 10 37 30z" fill="#2f3b68"/>
+            <circle cx="55" cy="50" r="27" fill="#ffd9bf"/>
+            <path d="M28 46c0-18 12-26 27-26s27 8 27 26c-6-8-14-12-27-12s-21 4-27 12z" fill="#5a3b2e"/>
+            <circle cx="45" cy="50" r="3" fill="#2b3a55"/><circle cx="65" cy="50" r="3" fill="#2b3a55"/>
+            <ellipse cx="55" cy="60" rx="8" ry="6.5" fill="#e8a98a"/>
+            <path d="M34 66c6 14 36 14 42 0-6 4-12 6-21 6s-15-2-21-6z" fill="#5a3b2e"/>
+          </svg>
+          <p class="q" data-calm="“Pappoú Nikos, thank you for my name.”">“<em>[warmly]</em> Pappoú Nikos, thank you for the name. <em>[laughs]</em> And for the nose.”</p>
+          <p class="note">A brand-new voice, designed from the baby's face plus thirty years.</p>
+          <div class="wave" id="b30Wave"></div>
+          <div class="row"><button class="btn" data-wave="#b30Wave" data-pitch=".8" data-say="[warmly] Pappoú Nikos, thank you for the name. [laughs] And for the nose." data-say-calm="Pappoú Nikos, thank you for my name.">▶ Play the thank-you</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MATCH ============ -->
+  <section id="match" class="chapter">
+    <div class="bigword" data-drift="1" aria-hidden="true">MATCH</div>
+    <div class="deco" data-speed="-.25" style="top:10%;right:5%">💍</div>
+    <div class="deco" data-speed=".2" style="top:70%;right:2%">🥂</div>
+    <div class="content">
+      <div class="chapter-head">
+        <div class="eyebrow rv">Chapter II · Match · Wedding</div>
+        <h2 class="rv" data-calm="A calm room, and a good seat for everyone.">Find the aunt before she finds you.</h2>
+        <p class="lead rv" data-calm="Polychronis plans the seating and the speeches so the day stays about the two of you.">Point the camera at the room. Polychronis boxes the aunts and counts down to the question. Then the best man speaks, and the relatives heckle.</p>
+      </div>
+      <div class="demos">
+        <article class="card aunt rv" id="aunt">
+          <span class="tag">Aunt Detector · Voice Design</span>
+          <h3>Room scan</h3>
+          <div class="room" id="room"><div class="radar"></div><div class="roomhud">● SCANNING ROOM</div></div>
+          <div class="aunt-stats">
+            <div><small>Aunts found</small><b id="auntCount">0</b></div>
+            <div><small>Until “your turn?”</small><b id="auntClock">03:00</b></div>
+          </div>
+          <div class="row"><button class="btn" id="auntBtn">Scan the room</button><a class="btn full" href="/match">Use your camera</a><span class="note">Gaze intensity × age band, thresholded</span></div>
+        </article>
+
+        <article class="card heckle tilt rv">
+          <span class="tag">Text to Dialogue</span>
+          <h3>The best man speech, heckled</h3>
+          <div class="chat" id="chat"><p class="note">Three voices, one clip, zero mercy.</p></div>
+          <div class="row"><button class="btn" id="heckleBtn">▶ Play the speech</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DISPATCH ============ -->
+  <section id="dispatch" class="chapter">
+    <div class="bigword" data-drift="-1" aria-hidden="true">DISPATCH</div>
+    <div class="content">
+      <div class="chapter-head">
+        <div class="eyebrow rv">Chapter III · Dispatch · Your final vacation</div>
+        <h2 class="rv" data-calm="Your own plan, gently made.">Check-out is flexible.</h2>
+        <p class="lead rv" data-calm="Choose what feels right, in your own time. Everything here is yours to decide.">Planned by you, for you, like booking a five-star trip. Your face picks the coffin, a sommelier picks the soil, and your own voice says goodbye.</p>
+      </div>
+      <div class="demos">
+        <article class="card coffin rv">
+          <span class="tag">Coffin Match · Swipe Deck</span>
+          <h3>Swipe right on forever</h3>
+          <div class="deck" id="deck"></div>
+          <div class="sw-actions"><button id="swNo" aria-label="Next">✕</button><button id="swYes" aria-label="Love it">♥</button></div>
+          <div class="match-pop" id="matchPop">
+            <div class="rings">💍</div>
+            <h3>It's a match!</h3>
+            <p><b id="popName"></b></p>
+            <p id="popLine">Together forever. Literally.</p>
+            <div><button class="btn" id="popClose">Keep swiping</button></div>
+          </div>
+        </article>
+
+        <article class="card soil tilt rv">
+          <span class="tag">Soil Sommelier · v4 TTS</span>
+          <h3>Choose your terroir</h3>
+          <div class="jars" id="jars"></div>
+          <div class="tasting" id="tasting"></div>
+          <div class="wave" id="soilWave"></div>
+          <div class="row"><a class="btn full" href="/dispatch">Design your own coffin</a><button class="btn" id="soilBtn">▶ Hear the tasting notes</button></div>
+        </article>
+
+        <article class="card eulogy tilt rv">
+          <span class="tag">Voice Cloning · Eleven Music</span>
+          <h3>Your eulogy, in your voice</h3>
+          <div class="eul-grid">
+            <div class="rec" id="recRing"><b>0s</b></div>
+            <div><p id="recStatus">Record a 30-second sample. Opt-in, only your own voice.</p></div>
+          </div>
+          <div class="wave" id="eulWave"></div>
+          <div class="vinyl" id="vinyl"></div>
+          <p class="track-title">“Many Years” · bouzouki lo-fi · 0:20 · Eleven Music</p>
+          <div class="row"><button class="btn ghost" id="recBtn">● Record sample</button><button class="btn" id="eulBtn" disabled>▶ Play eulogy</button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EPILOGUE ============ -->
+  <section id="finale" class="chapter">
+    <div class="bigword" data-drift="1" aria-hidden="true">ΠΟΛΛΑ ΤΑ ΕΤΗ</div>
+    <div class="content">
+      <div class="chapter-head">
+        <div class="eyebrow rv">Epilogue · Checkout</div>
+        <h2 class="rv" data-calm="Your plan is saved.">Your Forever Package is booked.</h2>
+      </div>
+
+      <div class="pass rv" id="pass">
+        <div class="pass-main">
+          <div class="airline"><span>Polychronis Air</span><small>Boarding pass · Forever class</small></div>
+          <div class="route"><b>HERE</b><span class="path"></span><b>SEA VIEW</b></div>
+          <div class="fields">
+            <div class="field"><small>Passenger</small><b>You, pre-planned</b></div>
+            <div class="field"><small>Seat</small><b>1A · Mahogany</b></div>
+            <div class="field"><small>Soil</small><b>Cretan red clay</b></div>
+            <div class="field"><small>Gate</small><b>Olive grove</b></div>
+            <div class="field"><small>Soundtrack</small><b>“Many Years”</b></div>
+            <div class="field"><small>Departure</small><b data-calm="Whenever the time comes">TBD (hopefully never)</b></div>
+          </div>
+        </div>
+        <div class="pass-stub">
+          <div class="airline"><small>Lifetime Pass</small></div>
+          <div class="field"><small>Ceremonies</small><b>3 of 3 ✓</b></div>
+          <div class="barcode"></div>
+          <div class="field"><small>Flight</small><b>PX 001</b></div>
+        </div>
+        <div class="pass-stamp">PLANNED BY YOU</div>
+      </div>
+
+      <div class="finale-cta rv">
+        <button class="btn big" id="lanternBtn">✦ Release lanterns</button><a class="btn big full" href="/dispatch">Plan it for real</a>
+        <span class="note">Or click anywhere in the night sky.</span>
+      </div>
+      <p class="many rv"><span class="serif">Πολλά τα έτη.</span> Many years.</p>
+      <div class="biz rv">
+        <span><b>Booking commission</b> on venues, priests, caterers, funeral homes</span>
+        <span><b>Lifetime Pass</b>: one subscription, baptism to Dispatch</span>
+        <span><b>White label</b> for venues and funeral homes</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Polychronis, the concierge ============ -->
+<aside class="dock" id="dock">
+  <div class="dock-bubble" id="dockBubble"><b>Polychronis</b><span id="dockText"></span></div>
+  <button class="dock-avatar" id="dockAvatar" aria-label="Hear Polychronis">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M12 100c2-20 16-30 38-30s36 10 38 30z" fill="#2c3a6b"/>
+      <path d="M38 72l12 14 12-14z" fill="#fff"/>
+      <path d="M50 80l-9-5v10zM50 80l9-5v10z" fill="#e8b84a"/><circle cx="50" cy="80" r="2.6" fill="#c9952a"/>
+      <circle cx="25" cy="48" r="5" fill="#f1c7a3"/><circle cx="75" cy="48" r="5" fill="#f1c7a3"/>
+      <circle cx="50" cy="46" r="25" fill="#f1c7a3"/>
+      <path d="M25 42c0-16 12-22 25-22s25 6 25 22c-4-8-12-11-20-11-3 4-12 6-30 11z" fill="#3a3a48"/>
+      <path d="M58 25q8 1 12 7" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M37 44q4-4 8 0M55 44q4-4 8 0" stroke="#2b2b40" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M35 38l9-2M56 36l9 2" stroke="#3a3a48" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse class="mouth" cx="50" cy="63" rx="5" ry="3" fill="#8a3b3b"/>
+      <path d="M50 57c-6-4-14-4-19 2-2 2-5 1-6-1 2 6 9 7 14 4 4-2 8-3 11-1 3-2 7-1 11 1 5 3 12 2 14-4-1 2-4 3-6 1-5-6-13-6-19-2z" fill="#4a3a32"/>
+      <ellipse cx="50" cy="52" rx="4.5" ry="3.5" fill="#e3a888"/>
+      <circle cx="36" cy="52" r="3.5" fill="#ff9ec4" opacity=".35"/><circle cx="64" cy="52" r="3.5" fill="#ff9ec4" opacity=".35"/>
+    </svg>
+    <span class="mic">🎙</span>
+  </button>
+</aside>
+
+<script src="/showcase/js/util.js"></script>
+<script src="/showcase/js/story.js"></script>
+<script src="/showcase/js/scenery.js"></script>
+<script src="/showcase/js/sky.js"></script>
+<script src="/showcase/js/fx.js"></script>
+<script src="/showcase/js/person.js"></script>
+<script src="/showcase/js/voice.js"></script>
+<script src="/showcase/js/demos.js"></script>
+<script src="/showcase/js/main.js"></script>
+</body>
+</html>
