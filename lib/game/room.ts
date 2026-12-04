@@ -13,6 +13,9 @@
 const INPUT_PREFIX = "cookie-room-input";
 const EVENTS_PREFIX = "cookie-room-events";
 
+// One shared channel (no room code). Hosts use it so only one host is active.
+export const HOST_CONTROL_CHANNEL = "cookie-host-control";
+
 export function inputChannelName(room: string) {
   return `${INPUT_PREFIX}-${room}`;
 }

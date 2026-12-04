@@ -36,6 +36,8 @@ Test sign-ups and test rows show up in prod too. Use clear test names, then dele
 
 ## The game: Escape the Cookie Banner
 
+Every host page load makes a new room code. Only one host is active: a newer host closes the older one, and its phones show "This room is closed".
+
 **It is a surprise.** The lobby looks like a calm live blog ("The Daily Scroll, live reading
 session"). After START READING the article shows for 3.5 s, then the site turns evil and the
 first banner slams in. Do not say "game" or "cookie" before the reveal.

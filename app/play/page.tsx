@@ -75,6 +75,7 @@ export default function PlayPage() {
   const [troll, setTroll] = useState<"chat" | "call" | null>(null);
   const [roomFull, setRoomFull] = useState(false);
   const [noRoom, setNoRoom] = useState(false); // no room code in the URL
+  const [roomClosed, setRoomClosed] = useState(false); // host opened a newer room
   const [tapLabel, setTapLabel] = useState<"idle" | "wait" | "sent">("idle");
 
   // Current input. Refs, because the send loop reads them without re-rendering.
@@ -197,6 +198,14 @@ export default function PlayPage() {
             setRoomFull(false);
             connect();
           }, 10000);
+        })
+        .on("broadcast", { event: "roomClosed" }, () => {
+          // Room closed: stop sending, remove the channels, no retry.
+          stopped.current = true;
+          setRoomClosed(true);
+          setConnected(false);
+          clearTimeout(retryTimer);
+          disconnect();
         })
         .on("broadcast", { event: "awards" }, ({ payload }) => {
           const { awards, personal } = payload as AwardsEvent;
@@ -589,6 +598,14 @@ export default function PlayPage() {
           <p className="text-7xl">📷</p>
           <p className="mt-4 text-3xl font-black">Scan the QR code on the big screen</p>
           <p className="mt-2 text-lg text-neutral-400">It opens this page with your room code.</p>
+        </div>
+      )}
+
+      {/* ----- Room closed (a newer host screen is open) ----- */}
+      {roomClosed && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a0a] p-8 text-center">
+          <p className="text-3xl font-black">This room is closed.</p>
+          <p className="mt-2 text-lg text-neutral-400">Scan the new QR code on the big screen.</p>
         </div>
       )}
 

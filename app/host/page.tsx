@@ -1,7 +1,8 @@
 "use client";
 
 // Host screen (laptop on the projector).
-// - Makes a room code (kept in sessionStorage). The QR code opens /play?room=CODE.
+// - Makes a NEW room code on every page load. The QR code opens /play?room=CODE.
+// - Only one host is active. A newer host closes the older one (control channel).
 // - Listens to all phones on the input channel (phones send with REST, they do not join it).
 // - If a channel breaks, it is rebuilt after 2 s and a red "reconnecting" badge shows.
 // - Moves ONE cursor by the average of the joysticks that are pushed.
@@ -32,6 +33,7 @@ import {
   CLICK_COOLDOWN_MS,
   CLICK_VOTE_SHARE,
   CURSOR_SPEED,
+  HOST_CONTROL_CHANNEL,
   GAME_SECONDS,
   INFO_EVERY_MS,
   INTRO_MS,
@@ -73,16 +75,6 @@ function formatHumanTime(totalSeconds: number) {
   return `${Math.round(totalSeconds)} s`;
 }
 
-// The host keeps its room code, so a reload keeps the same room (and the phones).
-function getRoomCode() {
-  let code = sessionStorage.getItem("host-room");
-  if (!code) {
-    code = makeRoomCode();
-    sessionStorage.setItem("host-room", code);
-  }
-  return code;
-}
-
 // Short, neutral texts for the phones. No cookie jokes before the phones know the story.
 function phoneText(result: ClickResult, levelChanged: boolean) {
   if (result === "wrong") return "Wrong button!";
@@ -107,6 +99,7 @@ export default function HostPage() {
   const [awardList, setAwardList] = useState<Award[]>([]);
   const [muted, setMuted] = useState(false);
   const [pauseLeft, setPauseLeft] = useState(0); // seconds of the phone pause left (5..1)
+  const [inactive, setInactive] = useState(false); // a newer host screen took over
 
   // ----- Values the game loop reads (refs do not re-render) -----
   const playersRef = useRef(new Map<string, Player>());
@@ -118,6 +111,7 @@ export default function HostPage() {
   const messageCount = useRef(0);
   const eventsChannel = useRef<RealtimeChannel | null>(null);
   const screenRef = useRef<HTMLElement>(null);
+  const inactiveRef = useRef(false);
 
   const phaseRef = useRef<Phase>("lobby");
   const levelRef = useRef(0);
@@ -270,6 +264,7 @@ export default function HostPage() {
   // ----- Keyboard -----
   useEffect(() => {
     function onKey(e: KeyboardEvent, down: boolean) {
+      if (inactiveRef.current) return;
       const k = e.key;
       if (k === "ArrowLeft") keys.current.x = down ? -1 : 0;
       if (k === "ArrowRight") keys.current.x = down ? 1 : 0;
@@ -297,7 +292,7 @@ export default function HostPage() {
 
   // ----- Network + game loop -----
   useEffect(() => {
-    const room = getRoomCode();
+    const room = makeRoomCode(); // new code on every load
     setRoomCode(room);
     setJoinUrl(`${window.location.origin}/play?room=${room}`);
     cursor.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
@@ -384,6 +379,37 @@ export default function HostPage() {
 
     connectInput();
     connectEvents();
+
+    // Only one active host: tell the others we started, and close if a newer one starts.
+    const myStart = Date.now();
+    const controlCh = supabase.channel(HOST_CONTROL_CHANNEL);
+    controlCh
+      .on("broadcast", { event: "hostActive" }, ({ payload }) => {
+        if (closed || inactiveRef.current) return;
+        if ((payload as { startedAt: number }).startedAt > myStart) goInactive();
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          controlCh.send({ type: "broadcast", event: "hostActive", payload: { code: room, startedAt: myStart } });
+        }
+      });
+
+    // Close this screen: tell the phones, stop the loop, remove the game channels.
+    async function goInactive() {
+      inactiveRef.current = true;
+      setInactive(true);
+      cancelAnimationFrame(frameId);
+      if (revealTimer.current) clearTimeout(revealTimer.current);
+      try {
+        await eventsChannel.current?.send({ type: "broadcast", event: "roomClosed", payload: {} });
+      } catch {
+        // Phones will time out on their own. Fine.
+      }
+      closed = true; // no more rebuilds
+      eventsChannel.current = null;
+      if (inputCh) supabase.removeChannel(inputCh);
+      if (eventsCh) supabase.removeChannel(eventsCh);
+    }
 
     function sendInfo() {
       const count = playersRef.current.size;
@@ -640,6 +666,7 @@ export default function HostPage() {
       clearInterval(statsTimer);
       if (inputCh) supabase.removeChannel(inputCh);
       if (eventsCh) supabase.removeChannel(eventsCh);
+      supabase.removeChannel(controlCh);
     };
   }, [endGame]);
 
@@ -879,6 +906,13 @@ export default function HostPage() {
           everyone ({players.length})
         </span>
       </div>
+
+      {/* A newer host screen is open: this one is closed */}
+      {inactive && (
+        <div className="absolute inset-0 z-[100] flex items-center justify-center bg-black p-8 text-center text-white">
+          <p className="text-4xl font-black">This screen is closed. A newer host screen is open.</p>
+        </div>
+      )}
 
       {/* Debug stats (press D) */}
       {showDebug && (
