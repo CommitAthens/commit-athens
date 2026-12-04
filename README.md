@@ -1,5 +1,7 @@
 # Santa Blind
 
+**Play it:** https://santa-blind.vercel.app
+
 A party game in the browser. A host opens a room and shares the code. Each player secretly wishes for a gift (Phase 1). Every wish becomes an emoji gift in a shared pool, and each player guesses who wished for what by sending each gift to a player (Phase 2). One point per right guess. See [docs/PRD.md](docs/PRD.md) for the full product requirements.
 
 ## Status
