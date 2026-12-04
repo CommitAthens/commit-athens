@@ -68,6 +68,29 @@ export type Session = {
 };
 
 /** What a player's browser is allowed to see about a room. */
+/** Sent once the game is over (phase "done"): everything, for everyone. */
+export type Results = {
+  /** Join order. `wish` is null for a player who wished nothing. Points go to givers. */
+  players: {
+    id: string;
+    name: string;
+    wish: { text: string; emoji: string | null } | null;
+    points: number;
+    /** Top scorer (ties share it). Nobody wins when nobody scored. */
+    winner: boolean;
+  }[];
+  gifts: {
+    from: string;
+    to: string;
+    text: string;
+    emoji: string;
+    confident: boolean;
+    autoPicked: boolean;
+    /** Matches what the recipient wished for: one point to the giver. */
+    correct: boolean;
+  }[];
+};
+
 export type RoomView = {
   code: string;
   phase: Phase;
@@ -85,4 +108,6 @@ export type RoomView = {
   myWish: Wish | null;
   /** Only the gifts the caller gives (recipientId → gift); nobody else's are sent. */
   myGifts: Record<string, Gift>;
+  /** Only once the game is over; null before, so nobody sees wishes or gifts early. */
+  results: Results | null;
 };

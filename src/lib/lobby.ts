@@ -1,6 +1,7 @@
 import { MAX_PLAYERS, MIN_PLAYERS, NAME_MAX, ONLINE_WINDOW_MS, ROOM_TTL_SECONDS } from "./config";
 import { phaseDeadline, remainingMs, tick } from "./phases";
 import { defaultSettings } from "./roomDefaults";
+import { buildResults } from "./results";
 import type { Store } from "./store";
 import { cleanName, graphemeLength, nameKey, normalizeCode, randomCode } from "./text";
 import type { Player, Room, RoomView, Session } from "./types";
@@ -258,6 +259,7 @@ export function toView(
     paused: room.pausedAt !== null,
     myWish: room.wishes[youId] ?? null,
     myGifts: room.gives[youId]?.gifts ?? {},
+    results: isFinished(room) ? buildResults(room) : null,
   };
 }
 

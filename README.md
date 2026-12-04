@@ -7,7 +7,8 @@ A party game in the browser. A host opens a room and shares the code. Each playe
 - **Done (M1, lobby):** a landing page with just Join or Host; join by code, invite link or QR code (shown in the lobby), live player list with online dots, host starts the game (3+ players), room locks at start, host can remove players or close the room, sessions that survive phone locks, refreshes and reopened tabs.
 - **Done (Phase 1, wish):** host picks a timer in the lobby (off, 1, 2, 3 or 5 minutes; 2 by default); each player privately writes a wish of up to 20 characters; drafts save as you type; Done shows ✅ to everyone; edit until the phase ends; the phase ends when everyone is done, when time runs out, or when the host ends it; drafts count and empty wishes become "🤐 (no wish)"; the timer freezes while the host is away.
 - **Done (Phase 2, give):** each player types a gift (up to 20 characters) for every other player and sees the emoji it becomes as they type, with "Interesting choice of a gift, no guarantees" for weak matches; the server works out the emoji itself; drafts save as you type; a progress count; Done/Edit like wishes; the phase ends when everyone is done, when time runs out, or when the host ends it; missing gifts are picked at random (🎲 auto-picked).
-- **Next:** what happens after Phase 2 (the reveal, PRD D1). Players currently see a holding screen with the gifts they gave.
+- **Done (results):** everyone sees the same final page: points per giver (one per gift that matches the recipient's wish: same emoji or same wording, rules in `src/lib/results.ts`) and a table of every gift, rows = who received it with their wish, columns = who gave it. "Start a new game" frees the player for a new room.
+- **Next:** a paced, one-player-at-a-time reveal; play again with the same group.
 
 ## Run it locally
 
@@ -47,6 +48,7 @@ Creating or joining a room sets an `httpOnly` cookie (`sb_session`) that maps to
 
 - `src/lib/lobby.ts`: room rules (create, join, view, start, leave, remove)
 - `src/lib/phases.ts`: clock-driven phase rules (timer, pause while the host is away, auto-fill)
+- `src/lib/results.ts`: end-of-game results and the scoring rule (when a gift counts as correct)
 - `src/lib/game.ts`: in-game actions (timer settings, save wish, save gifts, end phase)
 - `src/lib/gift-emoji/`: the gift → emoji matcher (`matchGift`), with curated synonyms in `synonyms.json`; `npm run gen:gift-emoji` regenerates its data from `scripts/gift_emoji.py`
 - `src/lib/store/`: storage interface with Redis and in-memory versions

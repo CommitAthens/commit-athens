@@ -1,4 +1,4 @@
-# Santa Blind: Product Requirements (Draft v0.4)
+# Santa Blind: Product Requirements (Draft v0.5)
 
 > Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Gifts in Phase 2 are typed and turned into an emoji by the gift matcher (D11, section 7), which replaces the emoji catalog picker.
 
@@ -6,8 +6,8 @@
 
 | # | Topic | Decision (2026-12-04) |
 |---|---|---|
-| D1 | Reveal / what happens after Phase 2 | **Deferred.** Out of scope for this PRD. |
-| D2 | Scoring / matching wishes to gifts | **No exact matching.** No automatic scoring. |
+| D1 | Reveal / what happens after Phase 2 | **A results page** (section 4.4), the same for everyone: points, then a table of every gift. |
+| D2 | Scoring / matching wishes to gifts | **One point to the giver per correct guess.** Loose matching, never exact: same emoji (when the matcher is sure of both) or same wording (section 4.4). |
 | D3 | Wishes visible during Phase 2? | **Hidden.** Players don't know each other's wishes. |
 | D4 | Phase 2 size in big groups | **Deferred.** |
 | D5 | Missed submissions on timeout | **Auto-fill:** the game automatically picks a gift for anyone you didn't pick one for, shown visibly (FR17). |
@@ -24,6 +24,7 @@
 | D11 | Catalog contract | **Replaced by typed gifts.** Givers type a gift; the gift matcher turns it into one emoji (section 7). |
 | D17 | Low-confidence matches | **Allowed.** The emoji is a best guess, shown with "Interesting choice of a gift, no guarantees". The giver can still submit or retype. |
 | D18 | What a recipient sees | **Emoji + the typed word** (e.g. "🚲 bike"), once a reveal exists (D1). |
+| D20 | After a game ends | **Players are free.** The start page stops routing them back to a finished game; they can host or join a new room from the same browser, with a link back to the results. |
 | D19 | Offensive emojis | **Small blocklist** in the matcher (weapons, 💩, 🖕, …). The typed text itself is still unfiltered (D10). |
 
 ---
@@ -59,7 +60,7 @@ Santa Blind is a short party game in the browser. A host opens a room and shares
 ## 4. Game flow
 
 ```
-LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHASE 2: GIVE ──timer/all done──▶ (next step: deferred, D1)
+LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHASE 2: GIVE ──timer/all done──▶ RESULTS
 ```
 
 ### 4.1 Lobby
@@ -80,8 +81,12 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - The same emoji can be given to several people, and a player can receive the same emoji from several givers (D12).
 - The phase ends when everyone is done or, if the timer is on, when it runs out (`GIVE_SECONDS`).
 
-### 4.4 After Phase 2 (deferred, D1)
-What happens after Phase 2 is out of scope for this PRD. This draft only guarantees that, when Phase 2 ends, the server holds a complete set of wishes and gifts (auto-filled where needed) for whatever comes next.
+### 4.4 Results (D1, D2)
+When Phase 2 ends, every player sees the same results page. Wishes and gifts are sent to browsers only now, never earlier.
+- **Points:** a giver scores one point for each gift that matches what the recipient wished for. The scoreboard lists everyone, best first; the top scorer(s) get a 🏆. Nobody wins if nobody scored.
+- **A gift matches a wish** when it turns into the same emoji and the matcher is sure of both ("a red bicycle" and "bike" are both 🚲), or when the wording is the same (ignoring case, accents and spacing). Matcher guesses ("no guarantees") never match on emoji alone. Gifts the game picked (🎲) and the "no wish" placeholder never score.
+- **The gift table:** one row per recipient, showing their wish; one column per giver; each cell is the gift's emoji and typed text (D18). Correct guesses are highlighted with ✅, auto-picked gifts marked 🎲. A points row under the givers totals each column. On a phone the table scrolls sideways with the names column fixed.
+- **Afterwards:** "Start a new game" takes the player to the start page (D20). The results stay reachable from there until the room expires.
 
 ## 5. Functional requirements
 
@@ -183,12 +188,13 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 - [x] Catalog contract (D11): replaced by typed gifts
 - [ ] Switching devices mid-game (FR7c)
-- [ ] Later: what happens after Phase 2 (D1), group size (D4), moderation (D10)
+- [x] Results page with points (D1, D2)
+- [ ] Later: group size (D4), moderation (D10)
 
 ## 11. Proposed milestones
 
 1. **M0, gift matcher (done):** typed gift → emoji module and tests.
 2. **M1, lobby (done):** create a room and join with code and name, invite link, live player list with online status, session restore, host start/remove/close.
-3. **M2, phases (done):** wish phase (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away) and give phase (a typed gift per other player with a live emoji preview, emoji worked out on the server, drafts that count, progress count, Done/Edit, auto-advance, auto-pick on timeout, host can end it). After Phase 2 players see a holding screen with the gifts they gave, until the reveal (D1).
+3. **M2, phases (done):** wish phase (optional timer with 1/2/3/5-minute choices and 2:00 default, drafts that count, auto-advance, auto-fill, pause while the host is away) and give phase (a typed gift per other player with a live emoji preview, emoji worked out on the server, drafts that count, progress count, Done/Edit, auto-advance, auto-pick on timeout, host can end it). After Phase 2 everyone sees the results page: points per giver and the table of every gift (D1, D2).
 4. **M3, polish:** accessibility, mobile QA (including emoji rendering on older phones), synonym tuning from playtests.
-5. **Later:** what comes after Phase 2 (D1).
+5. **Later:** a paced, one-player-at-a-time reveal (H13), play again with the same group.
