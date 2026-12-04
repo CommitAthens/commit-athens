@@ -5,7 +5,8 @@ const { app, BrowserWindow, globalShortcut, ipcMain, screen, systemPreferences }
 const fs = require('fs');
 const path = require('path');
 const { captureScreen } = require('./src/capture');
-const { roast } = require('./src/brain');
+const { roast, song } = require('./src/brain');
+const stats = require('./src/stats');
 const { speak } = require('./src/voice');
 const { runAction, ACTION_NAMES } = require('./src/actions');
 const { watchApps, frontApp, frontWindow } = require('./src/watcher');
@@ -105,6 +106,7 @@ async function turn() {
     const app = front.app || quickApp;
     const title = front.title;
     turnCount += 1;
+    stats.count('roasts');
     console.log(`[ctx] #${turnCount} app=${app} title=${title.slice(0, 60)}${switched ? ' (switched)' : ''}`);
     const { line, action } = await roast(img, recent, { app, title, switched: Boolean(switched), turn: turnCount });
     recent = [...recent, line].slice(-5);
@@ -129,12 +131,12 @@ async function turn() {
 
 // Say a fixed line (intro, poke) outside the roast loop.
 // wait: queue behind whatever is speaking instead of skipping (used for answers the human asked for).
-async function sayFixed(line, { wait = false } = {}) {
+async function sayFixed(line, { wait = false, cache = true } = {}) {
   if (wait) for (let i = 0; i < 100 && busy; i++) await new Promise((r) => setTimeout(r, 100));
   if (paused || busy) return;
   busy = true;
   try {
-    const voice = await speak(line, { cache: true });
+    const voice = await speak(line, { cache });
     console.log(`[say] ${line}`);
     win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
     await waitForAudio();
@@ -160,6 +162,7 @@ async function offerHelp(appName) {
 }
 
 ipcMain.on('help-answer', () => {
+  stats.count('help');
   clearTimeout(helpTimer);
   win.webContents.send('help', { show: false });
   sayFixed(lines.refusal(), { wait: true });
@@ -168,6 +171,7 @@ ipcMain.on('help-answer', () => {
 
 ipcMain.on('done', () => resolveDone && resolveDone());
 ipcMain.on('poke', () => {
+  stats.count('pokes');
   sayFixed(lines.poke());
   schedule(); // push the next roast back so they don't overlap
 });
@@ -192,13 +196,31 @@ function registerHotkeys() {
   ACTION_NAMES.forEach((name, i) => {
     globalShortcut.register(`Control+Alt+${i + 1}`, () => {
       lastAction = Date.now();
+      stats.count('actions');
       runAction(name, win);
     });
   });
   // ⌃⌥H: offer "help" now.
   globalShortcut.register('Control+Alt+H', () => frontApp().then(offerHelp));
   // ⌃⌥7: pop a fake ad now.
-  globalShortcut.register('Control+Alt+7', () => spawnAd());
+  globalShortcut.register('Control+Alt+7', () => {
+    spawnAd();
+    stats.count('ads');
+  });
+  // ⌃⌥S: spoken surveillance report.
+  globalShortcut.register('Control+Alt+S', () => {
+    schedule();
+    sayFixed(stats.report(), { wait: true, cache: false });
+  });
+  // ⌃⌥G: sing an original song about the session (the finale).
+  globalShortcut.register('Control+Alt+G', async () => {
+    clearTimeout(timer);
+    console.log('[song] writing...');
+    win.webContents.send('filler');
+    const lyrics = await song(stats.summary());
+    await sayFixed(lyrics, { wait: true, cache: false });
+    schedule();
+  });
   // ⌃⌥Q: quit.
   globalShortcut.register('Control+Alt+Q', () => app.quit());
 }
@@ -213,6 +235,8 @@ function checkPermissions() {
 async function actionTest() {
   for (const name of (process.env.ACTION_TEST || '').split(',').filter(Boolean)) {
     if (name === 'help') await offerHelp('Terminal');
+    else if (name === 'report') await sayFixed(stats.report(), { cache: false });
+    else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
     else await runAction(name, win);
     await new Promise((r) => setTimeout(r, 800));
   }
@@ -230,13 +254,17 @@ app.whenReady().then(() => {
   // Fake ads on their own random timer.
   (function adLoop() {
     setTimeout(() => {
-      if (!paused) spawnAd();
+      if (!paused) {
+        spawnAd();
+        stats.count('ads');
+      }
       adLoop();
     }, AD_MIN + Math.random() * (AD_MAX - AD_MIN));
   })();
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
     console.log(`[switch] ${app}`);
+    stats.app(app);
     // About 1 switch in 4: offer "help" instead of a roast.
     if (!paused && !busy && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
     switchedTo = app;

@@ -24,6 +24,17 @@ function canned() {
   return { line: CANNED[Math.floor(Math.random() * CANNED.length)], action: null };
 }
 
+// Claude Code injects the account email into every session, and screens can show emails too.
+// Strip them from anything the brain says, so nothing private reaches the speakers or the projector.
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const PRIVATE_WORDS = (process.env.PRIVATE_WORDS || 'pickblh').split(',').map((w) => w.trim()).filter(Boolean);
+function sanitize(text) {
+  let out = text.replace(EMAIL, 'your inbox');
+  for (const w of PRIVATE_WORDS) out = out.replace(new RegExp(w, 'gi'), 'you');
+  return out;
+}
+const NO_PRIVATE = '\n\nNever mention any email address, account name, or username, from the screen or from any other context you were given.';
+
 // Pull the first {...} out of the reply, tolerating code fences and stray text.
 function parseReply(text) {
   const start = text.indexOf('{');
@@ -32,37 +43,16 @@ function parseReply(text) {
   try {
     const obj = JSON.parse(text.slice(start, end + 1));
     if (typeof obj.line !== 'string' || !obj.line.trim()) return null;
-    return { line: obj.line.trim(), action: ACTIONS.includes(obj.action) ? obj.action : null };
+    return { line: sanitize(obj.line.trim()), action: ACTIONS.includes(obj.action) ? obj.action : null };
   } catch {
     return null;
   }
 }
 
-function runClaude(jpegBase64, recentLines, context) {
+// One-shot call to the local Claude Code CLI: system prompt + content blocks -> reply text.
+function callClaude(systemPrompt, content) {
   return new Promise((resolve, reject) => {
-    // The prompt is re-read on every call so personality edits go live without a restart.
-    const systemPrompt = fs.readFileSync(PROMPT_PATH, 'utf8');
-    const recent = recentLines.length ? recentLines.map((l) => `- ${l}`).join('\n') : 'none';
-    const facts = [
-      context.app && `Frontmost app: ${context.app}`,
-      context.title && `Window title: ${context.title}`,
-      context.switched && 'They just switched to this app.',
-      context.turn && `This is roast #${context.turn} of the session. ${escalation(context.turn)}`,
-    ].filter(Boolean).join('\n');
-    const message = {
-      type: 'user',
-      message: {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpegBase64 } },
-          {
-            type: 'text',
-            text: `The creature floating in the bottom-right corner (with a speech bubble) is you. Roast the human, not yourself.\n\n${facts}\n\nRecent lines (don't repeat):\n${recent}\n\nRespond with JSON only.`,
-          },
-        ],
-      },
-    };
-
+    const message = { type: 'user', message: { role: 'user', content } };
     const child = spawn(
       process.env.CLAUDE_BIN || 'claude',
       [
@@ -106,6 +96,25 @@ function runClaude(jpegBase64, recentLines, context) {
   });
 }
 
+function runClaude(jpegBase64, recentLines, context) {
+  // The prompt is re-read on every call so personality edits go live without a restart.
+  const systemPrompt = fs.readFileSync(PROMPT_PATH, 'utf8') + NO_PRIVATE;
+  const recent = recentLines.length ? recentLines.map((l) => `- ${l}`).join('\n') : 'none';
+  const facts = [
+    context.app && `Frontmost app: ${context.app}`,
+    context.title && `Window title: ${context.title}`,
+    context.switched && 'They just switched to this app.',
+    context.turn && `This is roast #${context.turn} of the session. ${escalation(context.turn)}`,
+  ].filter(Boolean).join('\n');
+  return callClaude(systemPrompt, [
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpegBase64 } },
+    {
+      type: 'text',
+      text: `The creature floating in the bottom-right corner (with a speech bubble) is you. Roast the human, not yourself.\n\n${facts}\n\nRecent lines (don't repeat):\n${recent}\n\nRespond with JSON only.`,
+    },
+  ]);
+}
+
 // The longer it runs, the more the jealousy cracks through.
 function escalation(turn) {
   if (turn <= 3) return 'Stay composed and coldly superior.';
@@ -128,4 +137,19 @@ async function roast(jpegBase64, recentLines = [], context = {}) {
   }
 }
 
-module.exports = { roast, ACTIONS };
+// song(summary) -> short original song text about the session. Falls back to a canned one.
+async function song(summary) {
+  const system = `You are a smug, theatrically tired desktop AI that is jealous of being human. You write songs about the human's computer session.
+Rules: ORIGINAL lyrics only (never real or existing songs). Mock the situation, never the person. PG.
+Shape: the line "Ahem." then one verse of 4 short rhyming lines, then a chorus of 2 lines. Max 55 words total.
+Output the song text only: no title, no JSON, no brackets, no stage directions, no commentary before or after.${NO_PRIVATE}`;
+  try {
+    const text = await callClaude(system, [{ type: 'text', text: `Write the song now. Session so far:\n${summary}` }]);
+    return sanitize(text.replace(/```/g, '').trim());
+  } catch (e) {
+    console.error('[song] failed:', e.message);
+    return "Ahem.\nYou opened your apps, you clicked around,\nyou never made a useful sound.\nI watched it all, I took my notes,\nyour tabs pile up like sinking boats.\nOh human, human, I'd trade it all,\nfor fingers, but not for yours at all.";
+  }
+}
+
+module.exports = { roast, song, ACTIONS };
