@@ -100,6 +100,9 @@ export function StageDemo() {
             <li key={step.id} className="space-y-3">
               <button
                 type="button"
+                data-demo-step={step.id}
+                data-demo-state={result?.status}
+                data-demo-modes={result?.modes.join(" ")}
                 onClick={() => select({ step })}
                 className="chunky flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl bg-dispatch px-4 py-3 text-left text-lg font-bold"
               >
