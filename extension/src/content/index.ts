@@ -1,7 +1,7 @@
-import { findThread, mergeHistory } from '../lib/merge';
+import { findOverlap, findThread, mergeHistory } from '../lib/merge';
 import { getThreads } from '../lib/storage';
 import type { BgRequest, BgResponse, ChatMessage } from '../lib/types';
-import { cropToRect, download, insertBubble, toggleForgeMode } from './forge';
+import { cropToRect, download, hideForgeChrome, insertBubble, toggleForgeMode } from './forge';
 import { mountPanel } from './panel';
 import { getPartnerName, getScroller, scrollAndCollect } from './scrape';
 
@@ -27,8 +27,9 @@ if (!window.__gaslaight) {
       const partner = getPartnerName();
       const thread = findThread(await getThreads(), partner);
       const exportMsgs = thread?.messages ?? [];
-      // TODO(hackathon): pass a real isDone that checks findOverlap(exportMsgs, collected) !== -1
-      const domMsgs = await scrollAndCollect(() => false);
+      // Stop scrolling once the oldest messages on the page are found in the export.
+      const isDone = (collected: ChatMessage[]) => exportMsgs.length > 0 && findOverlap(exportMsgs, collected) !== -1;
+      const domMsgs = await scrollAndCollect(isDone, (n) => panel.setStatus(`Syncing... ${n} msgs on page`));
       const { history: merged, gap } = mergeHistory(exportMsgs, domMsgs);
       history = merged;
       panel.setStatus(
@@ -53,7 +54,9 @@ if (!window.__gaslaight) {
       c.tactics.forEach((t) => add('p', `• ${t}`));
       c.fakeMessages.forEach((m) => {
         const btn = add('button', `+ ${m.sender}: ${m.text}`);
-        btn.addEventListener('click', () => insertBubble(m.sender, m.text));
+        btn.addEventListener('click', async () =>
+          panel.setStatus((await insertBubble(m.sender, m.text)) ? 'Bubble inserted.' : `No ${m.sender} bubble on screen to copy.`),
+        );
       });
       panel.setStatus('Verdict delivered.');
     },
@@ -64,9 +67,12 @@ if (!window.__gaslaight) {
 
     async onCapture() {
       panel.host.style.display = 'none';
+      const restoreForge = hideForgeChrome();
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const res = await send({ type: 'capture' });
-      panel.host.style.display = '';
+      const res = await send({ type: 'capture' }).finally(() => {
+        panel.host.style.display = '';
+        restoreForge();
+      });
       if (!res.ok) throw new Error(res.error);
       const rect = getScroller()?.getBoundingClientRect();
       download(rect ? await cropToRect(res.dataUrl!, rect) : res.dataUrl!);
