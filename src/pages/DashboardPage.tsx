@@ -9,6 +9,7 @@ import {
 import { useVoiceReactions } from "../features/voice/useVoiceReactions";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
+import { LIBRARY } from "../shared/library";
 import { MODEL_URL, type Session } from "../shared/types";
 
 const POLL_MS = 1000;
@@ -21,7 +22,14 @@ export function DashboardPage() {
   const [qr, setQr] = useState("");
   const [error, setError] = useState("");
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
-  const [resumeModel] = useState(() => sessionStorage.getItem(READY_KEY));
+  const [resumeModel, setResumeModel] = useState(() =>
+    sessionStorage.getItem(READY_KEY),
+  );
+  /** Library pick: skip scanning and go straight to the 3D view. */
+  const choose = (modelUrl: string) => {
+    sessionStorage.setItem(READY_KEY, modelUrl);
+    setResumeModel(modelUrl);
+  };
 
   // Create a session, then poll until the model is ready. Polling survives network
   // blips, and a 404 (dev server restarted, store emptied) starts a fresh session.
@@ -102,27 +110,57 @@ export function DashboardPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-8">
       {session.status === "waiting" ? (
-        <div className="flex flex-col items-center gap-6 text-center">
-          <h1 className="text-4xl font-bold">Scan an object</h1>
-          <p className="text-lg text-slate-300">
-            Scan the QR code with your phone, then film the object.
-          </p>
-          {qr && (
-            <img
-              src={qr}
-              alt="QR code to open the capture page"
-              className="rounded-2xl bg-white p-3"
-              data-testid="qr"
-              data-session-id={session.id}
-            />
-          )}
-          {isLocalhost() && !publicUrl && (
-            <p className="max-w-md rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-300">
-              You opened this on localhost, so phones can't use this QR. Run{" "}
-              <code>npm run tunnel</code> in a terminal, then refresh this page.
+        <div className="flex flex-wrap items-start justify-center gap-12">
+          <div className="flex flex-col items-center gap-6 text-center">
+            <h1 className="text-4xl font-bold">Scan an object</h1>
+            <p className="text-lg text-slate-300">
+              Scan the QR code with your phone, then film the object.
             </p>
-          )}
-          <p className="animate-pulse text-slate-400">Waiting for phone…</p>
+            {qr && (
+              <img
+                src={qr}
+                alt="QR code to open the capture page"
+                className="rounded-2xl bg-white p-3"
+                data-testid="qr"
+                data-session-id={session.id}
+              />
+            )}
+            {isLocalhost() && !publicUrl && (
+              <p className="max-w-md rounded-lg bg-amber-500/15 px-3 py-2 text-sm text-amber-300">
+                You opened this on localhost, so phones can't use this QR. Run{" "}
+                <code>npm run tunnel</code> in a terminal, then refresh this
+                page.
+              </p>
+            )}
+            <p className="animate-pulse text-slate-400">Waiting for phone…</p>
+          </div>
+          <section
+            className="flex max-w-md flex-col gap-4"
+            aria-labelledby="library-title"
+          >
+            <h2 id="library-title" className="text-2xl font-bold">
+              …or pick an object
+            </h2>
+            <div className="grid grid-cols-3 gap-3" data-testid="library">
+              {LIBRARY.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => choose(item.modelUrl)}
+                  className="group flex flex-col overflow-hidden rounded-xl bg-white/5 text-left ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-emerald-400 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+                >
+                  <img
+                    src={item.thumbUrl}
+                    alt=""
+                    className="aspect-square w-full object-cover transition group-hover:scale-105"
+                  />
+                  <span className="px-2 py-1.5 text-sm font-medium">
+                    {item.name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-6 text-center">
