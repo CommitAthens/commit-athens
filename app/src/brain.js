@@ -37,7 +37,7 @@ function canned() {
 // Claude Code injects the account email into every session, and screens can show emails too.
 // Strip them from anything the brain says, so nothing private reaches the speakers or the projector.
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-const PRIVATE_WORDS = (process.env.PRIVATE_WORDS || 'pickblh').split(',').map((w) => w.trim()).filter(Boolean);
+const PRIVATE_WORDS = (process.env.PRIVATE_WORDS || '').split(',').map((w) => w.trim()).filter(Boolean);
 function sanitize(text) {
   let out = text.replace(EMAIL, 'your inbox');
   for (const w of PRIVATE_WORDS) out = out.replace(new RegExp(w, 'gi'), 'you');
