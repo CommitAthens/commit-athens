@@ -1,6 +1,6 @@
 // Minimal fillable-PDF writer (A4, standard fonts, text fields). No dependencies.
 // Text is stored as Latin-1, so every character must be below U+0100.
-function buildApplicationPdf(university, questions) {
+function buildApplicationPdf(university, questions, answers = {}) {
   const WIDTH = 595, HEIGHT = 842, MARGIN = 48, INNER = WIDTH - 2 * MARGIN;
   const BOTTOM = 62; // content stays above the footer
   const NAVY = "0.059 0.106 0.200", GOLD = "0.788 0.643 0.298", CRIMSON = "0.549 0.078 0.145";
@@ -46,7 +46,7 @@ function buildApplicationPdf(university, questions) {
       y = HEIGHT - band - 38;
       text("Application for Admission", MARGIN, y, 19, "F4");
       y -= 17;
-      text("Please complete every field. Answers may be typed directly into this form.", MARGIN, y, 9, "F1", GREY);
+      text("We completed every field for you. Corrections are possible but not encouraged.", MARGIN, y, 9, "F1", GREY);
       y -= 14;
     } else {
       crest(MARGIN, HEIGHT - 9, 38);
@@ -68,7 +68,7 @@ function buildApplicationPdf(university, questions) {
   }
   function field(label, x, top, w, h) {
     draw(`0.965 0.972 0.986 rg 0.780 0.800 0.860 RG 0.75 w ${x} ${top - h} ${w} ${h} re B`);
-    page.fields.push({ label, rect: [x, top - h, x + w, top], multiline: h > 25 });
+    page.fields.push({ label, value: answers[label] || "", rect: [x, top - h, x + w, top], multiline: h > 25 });
   }
   // Short answers, two to a row.
   function shortQuestions(labels) {
@@ -87,6 +87,18 @@ function buildApplicationPdf(university, questions) {
     text(label, MARGIN + 18, y - 12, 10.5, "F3");
     field(label, MARGIN + 18, y - 19, INNER - 18, 46);
     y -= 76;
+  }
+
+  // Splits an answer into lines for a box, allowing 5.6pt per character of 11pt Helvetica.
+  function wrap(value, width) {
+    const max = Math.floor((width - 8) / 5.6);
+    const lines = [""];
+    for (const word of value.split(" ")) {
+      const line = lines[lines.length - 1];
+      if (line && line.length + 1 + word.length > max) lines.push(word);
+      else lines[lines.length - 1] = line ? `${line} ${word}` : word;
+    }
+    return lines;
   }
 
   newPage();
@@ -122,10 +134,20 @@ function buildApplicationPdf(university, questions) {
     const stream = add(`<< /Length ${p.content.length} >>\nstream\n${p.content}endstream`);
     const pageId = add(null);
     const annots = p.fields.map((f) => {
+      // A drawn appearance shows the answer even in viewers that do not redraw forms.
+      const [left, bottom, right, top] = f.rect;
+      const w = right - left, h = top - bottom;
+      const baseline = f.multiline ? h - 14 : h / 2 - 4;
+      const shown = wrap(f.value, w).map((line, i) =>
+        `BT /F1 11 Tf 0 g 4 ${baseline - i * 14} Td (${escape(line)}) Tj ET`).join("\n");
+      const content = `/Tx BMC\nq 0 0 ${w} ${h} re W n\n${shown}\nQ\nEMC\n`;
+      const appearance = add(
+        `<< /Type /XObject /Subtype /Form /BBox [0 0 ${w} ${h}] /Resources << /Font << ${fontRefs} >> >> ` +
+        `/Length ${content.length} >>\nstream\n${content}endstream`);
       const id = add(
         `<< /Type /Annot /Subtype /Widget /FT /Tx /T (q${++fieldNumber}) /TU (${escape(f.label)}) ` +
         `/Rect [${f.rect.join(" ")}] /F 4 /Ff ${f.multiline ? 4096 : 0} ` +
-        `/DA (/F1 11 Tf 0 g) /P ${pageId} 0 R >>`
+        `/V (${escape(f.value)}) /AP << /N ${appearance} 0 R >> /DA (/F1 11 Tf 0 g) /P ${pageId} 0 R >>`
       );
       fieldRefs.push(`${id} 0 R`);
       return `${id} 0 R`;

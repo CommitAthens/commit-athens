@@ -1,17 +1,14 @@
-// Serves the app on this computer and lets ChatGPA answer with a real Claude,
-// through the Claude Code CLI you are already logged in to. No dependencies.
+// Serves the app on this computer and passes ChatGPA's messages to a Claude Code
+// session, which reads and answers them with desk.js. No dependencies.
 //   node server.js   ->   http://localhost:8000
 const http = require("http");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
-const vm = require("vm");
-const { spawn } = require("child_process");
+const mailbox = require("./desk.js");
 
 const PORT = Number(process.env.PORT) || 8000;
-const MODEL = process.env.CHAT_MODEL || "haiku";
-const CLAUDE = process.env.CLAUDE_BIN || "claude";
-const MAX_AT_ONCE = 2;
+const MAX_WAITING = 5;
+const PATIENCE = 280000; // browsers give up on a silent request after 5 minutes
 
 const FILES = {
   "index.html": "text/html; charset=utf-8",
@@ -25,26 +22,7 @@ const FILES = {
   "image/campus.jpg": "image/jpeg",
 };
 
-const semester = vm.runInNewContext(
-  fs.readFileSync(path.join(__dirname, "data.js"), "utf8") + ";SEMESTERS[0]");
-
-const SYSTEM = `You are ChatGPA, the study assistant inside the student portal of Barvard University, a made-up parody university in a joke web app. You help students "pass" their classes.
-Be funny, warm and actually helpful. Keep replies under 80 words, in plain text without markdown. Answer in the language the student writes in.
-The classes this semester (${semester.title}):
-${semester.classes.map((c) => `- ${c.name} (${c.credits} ECTS, ${c.instructor}, ${c.schedule}, ${c.room}): ${c.description}`).join("\n")}
-Only Advanced Sock Disappearance Theory can be taken right now. It is a game with 3 levels: click the red sock with two white stripes in a pile of laundry. Other socks are decoys with other colours. On levels 2 and 3 the foot of the sock may be covered, so look for the striped red leg. You cannot see the screen, so never claim to know where the sock is.
-Real questions on other subjects are fine to answer briefly.`;
-
-// Runs Claude with every tool and local customisation switched off, so a chat
-// message can only ever produce text.
-const claudeArgs = [
-  "-p", "--model", MODEL, "--system-prompt", SYSTEM,
-  "--safe-mode", "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
-  "--no-session-persistence",
-  "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-];
-const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "chatgpa-"));
-let busy = 0;
+let waiting = 0;
 
 const reply = (res, status, text) => {
   res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
@@ -58,48 +36,27 @@ function validMessages(messages) {
     messages[messages.length - 1].role === "user";
 }
 
+// Posts the chat in the mailbox and holds the request until a reply appears.
 function answer(messages, res) {
-  if (busy >= MAX_AT_ONCE) return reply(res, 429, "ChatGPA is busy. Try again in a moment.");
-  busy++;
-  const child = spawn(CLAUDE, claudeArgs, { cwd: workDir, stdio: ["pipe", "pipe", "pipe"] });
-  const timer = setTimeout(() => child.kill(), 60000);
-  let buffer = "", sent = false, failure = "", finished = false;
-
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    busy--;
+  if (waiting >= MAX_WAITING) return reply(res, 429, "ChatGPA is busy. Try again in a moment.");
+  waiting++;
+  const id = mailbox.ask(messages);
+  const finish = (status, text) => {
+    clearInterval(poll);
     clearTimeout(timer);
-    if (sent) return res.end();
-    console.error("ChatGPA could not answer:", failure.trim() || "no output from claude");
-    if (!res.destroyed) reply(res, 502, "ChatGPA could not reach its brain. Check the server window.");
+    res.off("close", abandon);
+    waiting--;
+    mailbox.remove(id);
+    if (status) reply(res, status, text);
   };
-
-  child.stdout.setEncoding("utf8");
-  child.stdout.on("data", (chunk) => {
-    const lines = (buffer + chunk).split("\n");
-    buffer = lines.pop();
-    for (const line of lines) {
-      let data;
-      try { data = JSON.parse(line); } catch { continue; }
-      if (data.type === "result" && data.is_error) failure += data.result || data.subtype;
-      const delta = data.type === "stream_event" && data.event.delta;
-      if (delta && delta.type === "text_delta") {
-        if (!sent) res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-        sent = true;
-        res.write(delta.text);
-      }
-    }
-  });
-  child.stderr.on("data", (chunk) => { failure += chunk; });
-  child.on("error", (error) => { failure += error.message; finish(); });
-  child.on("close", finish);
-  res.on("close", () => child.kill());
-
-  child.stdin.on("error", () => {});
-  child.stdin.end("The chat so far:\n\n" +
-    messages.map((m) => `${m.role === "user" ? "Student" : "ChatGPA"}: ${m.text}`).join("\n\n") +
-    "\n\nWrite ChatGPA's next reply, and nothing else.");
+  const abandon = () => finish();
+  const poll = setInterval(() => {
+    const text = mailbox.readReply(id);
+    if (text !== null) finish(200, text);
+  }, 300);
+  const timer = setTimeout(
+    () => finish(504, "ChatGPA's brain is away from the desk. Try again later."), PATIENCE);
+  res.on("close", abandon);
 }
 
 const server = http.createServer((req, res) => {
@@ -133,4 +90,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(path.join(__dirname, name)).pipe(res);
 });
 
-server.listen(PORT, "127.0.0.1", () => console.log(`Barvard is open at http://localhost:${PORT}`));
+server.listen(PORT, "127.0.0.1", () => {
+  mailbox.clear(); // only once the port is ours, so a second copy cannot wipe the first
+  console.log(`Barvard is open at http://localhost:${PORT}`);
+});
