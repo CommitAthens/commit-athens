@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alibi · the AI that covers for you</title>
+<meta name="description" content="Your bae is calling? The AI picks up.">
+<meta name="theme-color" content="#16070b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #16070b; --surface: #28101a; --line: #4a1f2e; --ink: #fff1ee; --muted: #c9a2a8; --accent: #ff2d55; --ok: #2fd07a; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Manrope, system-ui, sans-serif; background: var(--bg); color: var(--ink); min-height: 100dvh; }
+  main { max-width: 430px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+  h1, h2 { font-family: Alegreya, Georgia, serif; font-style: italic; font-weight: 800; }
+  header { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); }
+  header strong { color: var(--ink); font-size: 18px; }
+
+  .caller { text-align: center; padding: 36px 0 24px; animation: enter .6s ease-out both; }
+  .avatar { position: relative; width: 132px; height: 132px; margin: 0 auto 20px; border-radius: 50%; display: grid; place-items: center; font-size: 64px; background: var(--surface); border: 2px solid var(--accent); }
+  .avatar::before, .avatar::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--accent); animation: ring 2.4s ease-out infinite; }
+  .avatar::after { animation-delay: 1.2s; }
+  .live .avatar::before, .live .avatar::after { border-color: var(--ok); animation-duration: 1.4s; }
+  .live .avatar { border-color: var(--ok); }
+  h1 { font-size: 44px; line-height: 1.05; }
+  #status { margin-top: 8px; color: var(--muted); min-height: 1.5em; }
+
+  fieldset { border: 0; padding: 0; margin-bottom: 20px; min-width: 0; }
+  legend { font-weight: 800; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { cursor: pointer; }
+  .chips input { position: absolute; opacity: 0; }
+  .chips span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; transition: background .15s, transform .15s; }
+  .chips label:hover span { transform: translateY(-2px); }
+  .chips input:checked + span { background: var(--accent); border-color: var(--accent); color: #1c0208; font-weight: 800; }
+  .chips input:focus-visible + span, button:focus-visible, summary:focus-visible, .add input:focus-visible, #agentId:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .chips .custom { display: flex; align-items: center; }
+  .chips .remove { width: 44px; min-height: 44px; background: none; color: var(--muted); font-size: 22px; }
+  .add { display: flex; gap: 8px; margin-top: 10px; }
+  .add input { flex: 1; min-width: 0; }
+  .add button { width: auto; min-height: 48px; padding: 0 18px; font-size: 15px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .add input, #agentId { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; }
+
+  button { font: 800 17px Manrope, system-ui, sans-serif; width: 100%; min-height: 60px; border-radius: 999px; border: 0; cursor: pointer; transition: transform .15s, filter .15s; }
+  button:hover { filter: brightness(1.1); transform: translateY(-2px); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .6; cursor: default; transform: none; }
+  #answer { background: var(--ok); color: #03210f; }
+  /* Always on screen during a call, however long the transcript gets. */
+  #hangup { position: fixed; z-index: 10; left: 50%; translate: -50% 0; width: min(390px, 100% - 40px); bottom: max(20px, env(safe-area-inset-bottom)); background: var(--accent); color: #1c0208; box-shadow: 0 0 0 6px var(--bg); }
+  main:has(#hangup:not([hidden])) { padding-bottom: 120px; }
+  #log p { scroll-margin-bottom: 110px; }
+  [hidden] { display: none !important; }
+
+  #transcript { margin-top: 24px; }
+  h2 { font-size: 24px; margin-bottom: 10px; }
+  #log { display: flex; flex-direction: column; gap: 8px; }
+  #log p { max-width: 85%; padding: 10px 14px; border-radius: 18px; background: var(--surface); animation: enter .25s ease-out both; }
+  #log p.ai { align-self: flex-end; background: var(--accent); color: #1c0208; font-weight: 600; }
+
+  details { margin-top: 24px; color: var(--muted); font-size: 14px; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  details label { display: block; margin-bottom: 6px; }
+  #agentId { width: 100%; }
+
+  @keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header><strong>😈 Alibi</strong><span>secret mode</span></header>
+
+  <section class="caller" id="caller">
+    <div class="avatar" aria-hidden="true">💋</div>
+    <h1>Bae is calling</h1>
+    <p id="status" role="status">Up to no good? Leave it to us.</p>
+  </section>
+
+  <div id="setup">
+    <fieldset>
+      <legend>Where are you "supposedly"?</legend>
+      <div class="chips">
+        <label><input type="radio" name="scenario" value="at the gym" checked><span>🏋️ Gym</span></label>
+        <label><input type="radio" name="scenario" value="studying at the library"><span>📚 Studying</span></label>
+        <label><input type="radio" name="scenario" value="having dinner at your mum's"><span>🍝 At mum's</span></label>
+        <label><input type="radio" name="scenario" value="stuck in traffic"><span>🚗 Traffic</span></label>
+      </div>
+      <div class="add" data-group="scenario">
+        <input type="text" maxlength="60" aria-label="Your own place" placeholder="e.g. at a café with the boys">
+        <button type="button">Add</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>How should you sound?</legend>
+      <div class="chips">
+        <label><input type="radio" name="style" value="sweet" checked><span>🍯 Sweet</span></label>
+        <label><input type="radio" name="style" value="sleepy"><span>😴 Sleepy</span></label>
+        <label><input type="radio" name="style" value="in a hurry"><span>⏱️ Rushed</span></label>
+      </div>
+      <div class="add" data-group="style">
+        <input type="text" maxlength="60" aria-label="Your own tone" placeholder="e.g. annoyed">
+        <button type="button">Add</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>What should be heard in the background?</legend>
+      <div class="chips">
+        <label><input type="radio" name="background" value="none" checked><span>🤫 Silence</span></label>
+        <label><input type="radio" name="background" value="club"><span>🪩 Club</span></label>
+      </div>
+    </fieldset>
+  </div>
+
+  <button id="answer" type="button">Cover for me 😏</button>
+  <button id="hangup" type="button" hidden>Hang up</button>
+
+  <section id="transcript" hidden>
+    <h2>What we said, so you don't get caught</h2>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <details id="settings">
+    <summary>Settings</summary>
+    <label for="agentId">ElevenLabs Agent ID</label>
+    <input id="agentId" placeholder="agent_..." autocomplete="off">
+  </details>
+</main>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const picked = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  let conversation = null;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  const DEFAULT_AGENT = 'agent_4401m90zysj3e819bp7hr4x1dtyg'; // public ID, not a secret key
+  $('agentId').value = localStorage.getItem('agentId') || DEFAULT_AGENT;
+  $('agentId').onchange = () => localStorage.setItem('agentId', $('agentId').value.trim());
+
+  // Own places and styles, kept on this device.
+  const load = (group) => JSON.parse(localStorage.getItem('custom-' + group) || '[]');
+  const save = (group, list) => localStorage.setItem('custom-' + group, JSON.stringify(list));
+
+  function addChip(group, text) {
+    const chips = document.querySelector(`input[name="${group}"]`).closest('.chips');
+    const wrap = document.createElement('div');
+    wrap.className = 'custom';
+    const label = document.createElement('label');
+    const radio = Object.assign(document.createElement('input'), { type: 'radio', name: group, value: text });
+    const span = Object.assign(document.createElement('span'), { textContent: text });
+    const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'remove', textContent: '×' });
+    remove.setAttribute('aria-label', 'Remove: ' + text);
+    remove.onclick = () => {
+      save(group, load(group).filter((item) => item !== text));
+      if (radio.checked) chips.querySelector('input').checked = true;
+      wrap.remove();
+    };
+    label.append(radio, span);
+    wrap.append(label, remove);
+    chips.append(wrap);
+    return radio;
+  }
+
+  for (const row of document.querySelectorAll('.add')) {
+    const group = row.dataset.group;
+    const input = row.querySelector('input');
+    load(group).forEach((text) => addChip(group, text));
+
+    const add = () => {
+      const text = input.value.trim();
+      if (!text) return input.focus();
+      const existing = [...document.querySelectorAll(`input[name="${group}"]`)].find((r) => r.value === text);
+      if (!existing) save(group, [...load(group), text]);
+      (existing || addChip(group, text)).checked = true;
+      input.value = '';
+    };
+    row.querySelector('button').onclick = add;
+    input.onkeydown = (event) => { if (event.key === 'Enter') add(); };
+  }
+
+  // Club loop rendered once into a WAV and played by a plain <audio>: phones play that
+  // reliably during a call, also with the silent switch on. No files, no licences.
+  const clubAudio = new Audio();
+  clubAudio.loop = true;
+
+  function toWav(samples, rate) {
+    const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const text = (at, value) => [...value].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); text(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    text(36, 'data'); view.setUint32(40, samples.length * 2, true);
+    const peak = samples.reduce((max, v) => Math.max(max, Math.abs(v)), 0) || 1;
+    samples.forEach((v, i) => view.setInt16(44 + i * 2, (v / peak) * 0.8 * 32767, true));
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  async function renderClub() {
+    const rate = 22050, beat = 60 / 126, beats = 16;
+    const ctx = new OfflineAudioContext(1, Math.round(beats * beat * rate), rate);
+    const wall = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 3500 }); // "from the next room"
+    wall.connect(ctx.destination);
+    const noise = ctx.createBuffer(1, rate * 0.1, rate);
+    noise.getChannelData(0).forEach((_, i, data) => { data[i] = Math.random() * 2 - 1; });
+
+    function hit(source, at, level, length) {
+      const gain = new GainNode(ctx);
+      gain.gain.setValueAtTime(level, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+      source.connect(gain).connect(wall);
+      source.start(at);
+      source.stop(at + length);
+    }
+
+    const bass = [110, 110, 130.8, 98];
+    for (let i = 0; i < beats; i++) {
+      const at = i * beat, note = bass[Math.floor(i / 4)];
+      const kick = new OscillatorNode(ctx);
+      kick.frequency.setValueAtTime(220, at);
+      kick.frequency.exponentialRampToValueAtTime(55, at + 0.12);
+      hit(kick, at, 1, 0.3);
+      hit(new OscillatorNode(ctx, { type: 'sawtooth', frequency: note }), at + beat / 2, 0.35, beat * 0.45);
+      hit(new AudioBufferSourceNode(ctx, { buffer: noise }), at + beat / 2, 0.4, 0.08);
+      for (const ratio of [1, 1.189, 1.498]) {
+        hit(new OscillatorNode(ctx, { type: 'square', frequency: note * 4 * ratio }), at + beat / 2, 0.14, beat * 0.35);
+      }
+    }
+    const rendered = await ctx.startRendering();
+    clubAudio.src = URL.createObjectURL(toWav(rendered.getChannelData(0), rate));
+  }
+  renderClub();
+
+  function startClub() {
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
+    clubAudio.currentTime = 0;
+    clubAudio.play().catch((error) => console.warn('club', error));
+  }
+
+  function stopClub() {
+    clubAudio.pause();
+  }
+
+  const setStatus = (text) => { $('status').textContent = text; };
+
+  function setLive(live) {
+    $('caller').classList.toggle('live', live);
+    $('setup').hidden = live;
+    $('answer').hidden = live;
+    $('hangup').hidden = !live;
+    $('answer').disabled = false;
+  }
+
+  function addLine(text, isAi) {
+    const p = document.createElement('p');
+    if (isAi) p.className = 'ai';
+    p.textContent = text;
+    $('transcript').hidden = false;
+    $('log').append(p);
+    p.scrollIntoView({ block: 'nearest' });
+  }
+
+  $('answer').onclick = async () => {
+    const agentId = $('agentId').value.trim();
+    if (!agentId) {
+      $('settings').open = true;
+      $('agentId').focus();
+      return setStatus('Add the Agent ID in Settings first.');
+    }
+    localStorage.setItem('agentId', agentId);
+    $('answer').disabled = true;
+    $('log').replaceChildren();
+    $('transcript').hidden = true;
+    setStatus('Connecting…');
+    stopClub();
+    if (picked('background') === 'club') startClub(); // inside the tap, so phones allow sound
+
+    try {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mic.getTracks().forEach((track) => track.stop());
+      const { Conversation } = await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm');
+      conversation = await Conversation.startSession({
+        agentId,
+        connectionType: 'webrtc',
+        dynamicVariables: { scenario: picked('scenario'), style: picked('style') },
+        onConnect: () => { if (picked('background') === 'club' && clubAudio.paused) startClub(); setLive(true); setStatus('On the call. Not a peep from you.'); },
+        onDisconnect: () => { stopClub(); conversation = null; setLive(false); setStatus('You got away with it. For now.'); },
+        onModeChange: ({ mode }) => setStatus(mode === 'speaking' ? 'The AI is spinning tales…' : 'Listening to bae…'),
+        onMessage: ({ message, source }) => addLine(message, source === 'ai'),
+        onError: (message) => setStatus('Error: ' + message),
+      });
+    } catch (error) {
+      stopClub();
+      setLive(false);
+      setStatus('Error: ' + (error.message || error));
+    }
+  };
+
+  $('hangup').onclick = () => conversation?.endSession();
+</script>
+</body>
+</html>
