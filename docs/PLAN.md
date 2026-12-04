@@ -18,11 +18,11 @@ The three ceremonies keep their old names as sections of the app: **Hatch** (bap
 | --- | --- | --- |
 | Brand "Hatch, Match & Dispatch" | Brand "Polychronis", sections Hatch, Match, Dispatch | A person, not a newspaper column. The Concierge has a name and a face. |
 | Concierge with no identity | Polychronis is the host, with one consistent voice | Judges remember a character. Every screen is "his". |
-| Real AI or nothing | **Three modes for every AI call: live, cached, stub** | The demo runs with no Wi-Fi and no API key. Tests run in CI. |
+| Real AI or nothing | **Three modes for every AI call: live, cached, stub** | The demo runs with no Wi-Fi and no API key. |
 | "Fake-it-honestly" left implicit | Each vision score is a pure function | The reviewer can read and check the math. |
 | 6 agents, 2 people, folder split | 3 roles: coordinator, implementer, reviewer | One code writer means no merge conflicts. Quality comes from review. |
 | No "done" checks | Every task in `docs/TASKS.md` has acceptance checks | Agents know when to stop. |
-| Respect Mode as a toggle only | Respect Mode is a global state that every text and voice source reads | One switch really changes everything, which we can test. |
+| Respect Mode as a toggle only | Respect Mode is a global state that every text and voice source reads | One switch really changes everything, and we can show it live. |
 
 ## The concept
 
