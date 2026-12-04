@@ -4,18 +4,24 @@ import { SELECTORS } from './selectors';
 export const MAX_SCROLLS = 30;
 export const LOAD_TIMEOUT_MS = 1500;
 
+/** Display name of the chat partner (first line of the header profile link). */
 export function getPartnerName(): string {
-  return document.querySelector<HTMLElement>(SELECTORS.headerName)?.innerText.trim() ?? '';
+  const link = document.querySelector<HTMLElement>(SELECTORS.headerProfileLink);
+  return link?.innerText.split('\n')[0].trim() ?? '';
 }
 
+/** The scrollable message list: the nearest scrollable ancestor of a message bubble. */
 export function getScroller(): HTMLElement | null {
-  return document.querySelector<HTMLElement>(SELECTORS.messageScroller);
+  let el = document.querySelector<HTMLElement>(SELECTORS.message)?.parentElement ?? null;
+  while (el && !['scroll', 'auto'].includes(getComputedStyle(el).overflowY)) el = el.parentElement;
+  return el;
 }
 
 /**
- * Read the rows currently in the DOM, oldest first.
- * TODO(hackathon): sender = right-aligned bubble ? 'me' : 'partner'
- *   (compare the bubble's getBoundingClientRect().left to the scroller's centre).
+ * Read the bubbles currently in the DOM, oldest first.
+ * TODO(hackathon): for each SELECTORS.message, text = its SELECTORS.bubbleText innerText;
+ *   sender = bubble's horizontal centre > scroller's horizontal centre ? 'me' : 'partner'
+ *   (verified to work on the live page).
  */
 export function readVisibleMessages(): ChatMessage[] {
   return [];
