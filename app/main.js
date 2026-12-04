@@ -109,6 +109,8 @@ function scheduleSing() {
 }
 
 async function surpriseSong({ session = false, manual = false } = {}) {
+  // A manual song (⌃⌥G, the finale cue) waits for the current line to finish instead of being dropped.
+  if (manual) for (let i = 0; i < 100 && busy; i++) await new Promise((r) => setTimeout(r, 100));
   if (!SING_ON || paused || singing || busy) return;
   singing = true;
   clearTimeout(timer); // a song owns the mic; roasts resume afterwards
@@ -297,6 +299,7 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+U', () => {
     console.log(`[annoyance] ${annoyance.cycle()}`);
     startPopupLoops();
+    scheduleSing();
     sayFixed(annoyance.announce(), { wait: true });
   });
   // ⌃⌥8: pop a fake error dialog now.
@@ -324,6 +327,7 @@ async function actionTest() {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
     else if (name === 'song') await surpriseSong({ session: true, manual: true });
+    else if (name === 'sing') await surpriseSong({ manual: true });
     else if (name === 'annoy') {
       for (let i = 0; i < 3; i++) {
         console.log(`[annoyance] ${annoyance.cycle()} ad delay ~${Math.round(annoyance.delay('ad') / 1000)} s`);

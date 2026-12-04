@@ -98,12 +98,12 @@ async function glide(win, from, to, ms, token) {
 
 function nudgeFrontWindow(dx = 12, dy = 6) {
   if (process.platform !== 'darwin') return; // macOS only; harmless no-op elsewhere
-  const move = (sx, sy) => `tell application "System Events" to tell front window of (first application process whose frontmost is true)
+  const move = (x, y) => `tell application "System Events" to tell front window of (first application process whose frontmost is true)
     set p to position
-    set position to {(item 1 of p) ${sx} ${Math.abs(sx)}, (item 2 of p) ${sy} ${Math.abs(sy)}}
+    set position to {(item 1 of p) + (${x}), (item 2 of p) + (${y})}
   end tell`;
-  execFile('osascript', ['-e', move('+', '+')], () => {});
-  setTimeout(() => execFile('osascript', ['-e', move('-', '-')], () => {}), 1400);
+  execFile('osascript', ['-e', move(dx, dy)], () => {});
+  setTimeout(() => execFile('osascript', ['-e', move(-dx, -dy)], () => {}), 1400);
 }
 
 async function singFloat(win, durationMs = 9000) {
