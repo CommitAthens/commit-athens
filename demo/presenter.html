@@ -144,6 +144,17 @@
   }
   footer span { white-space: nowrap; }
 
+  /* Audience window (?audience): only the slide, full screen, nothing else. */
+  body.audience { display: block; background: #000; overflow: hidden; cursor: none; }
+  body.audience header, body.audience footer, body.audience .script, body.audience .next, body.audience .mock-tag { display: none; }
+  body.audience main { display: flex; align-items: center; justify-content: center; padding: 0; height: 100vh; }
+  body.audience .stage { width: min(100vw, calc(100vh * 16 / 9)); }
+  body.audience .slide { border: 0; border-radius: 0; }
+  .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(20,20,20,.9); color: #ccc; font-size: 14px; padding: 8px 14px; border-radius: 8px; transition: opacity .4s; display: none; }
+  body.audience .hint { display: block; }
+  .hint.gone { opacity: 0; }
+  #audBtn.on { border-color: var(--green); color: var(--green); }
+
   @media (max-width: 900px) {
     body { display: block; }
     main { grid-template-columns: 1fr; padding: 16px; }
@@ -165,6 +176,7 @@
   <span class="window" id="window"></span>
   <span class="pace" id="pace"></span>
   <span class="timer ok" id="timer">0:00</span>
+  <button id="audBtn" title="A">Audience window</button>
   <button id="startBtn" title="Space">Start</button>
   <button id="resetBtn" title="0">Reset</button>
   <button id="prevBtn" title="←">←</button>
@@ -179,6 +191,7 @@
   <section class="script" id="script"></section>
 </main>
 
+<div class="hint" id="hint">Drag this window to the projector, then press F (or click) for full screen. Slides follow the presenter page.</div>
 <footer>
   <span><kbd>⌃R</kbd> roast now</span>
   <span><kbd>⌃M</kbd> pause/resume + close popups</span>
@@ -191,7 +204,7 @@
   <span><kbd>⌃G</kbd> song</span>
   <span><kbd>⌃Q</kbd> quit</span>
   <span class="spacer"></span>
-  <span>Page keys: ← → slides · Space timer · 0 reset</span>
+  <span>Page keys: ← → slides · Space timer · 0 reset · A audience window</span>
 </footer>
 
 <script>
@@ -326,9 +339,38 @@ function tick() {
   else { pace.textContent = 'on time'; pace.style.color = 'var(--muted)'; }
 }
 
+// Audience window: opened from here, receives the slide index via postMessage
+// (works from file:// too, because we hold a direct reference to the window).
+const AUDIENCE = new URLSearchParams(location.search).has('audience');
+let audience = null;
+
+function syncAudience() {
+  if (audience && !audience.closed) audience.postMessage({ ligbot: 'slide', index }, '*');
+  document.getElementById('audBtn').classList.toggle('on', Boolean(audience && !audience.closed));
+}
+
+function openAudience() {
+  if (audience && !audience.closed) return audience.focus();
+  audience = window.open(location.pathname + '?audience', 'ligbot-audience', 'width=1280,height=720');
+  // The new window asks for the current slide once it has loaded.
+}
+
+window.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.ligbot === 'slide' && AUDIENCE) { index = m.index; render(); }
+  if (m.ligbot === 'ready' && !AUDIENCE) syncAudience();
+  if (m.ligbot === 'nav' && !AUDIENCE) go(m.d);
+});
+
 function go(d) {
+  if (AUDIENCE) {
+    // Keys pressed on the projector window drive the presenter page, which stays the source of truth.
+    if (window.opener) window.opener.postMessage({ ligbot: 'nav', d }, '*');
+    return;
+  }
   index = Math.max(0, Math.min(SLIDES.length - 1, index + d));
   render();
+  syncAudience();
 }
 
 function toggle() {
@@ -348,13 +390,30 @@ document.getElementById('prevBtn').onclick = () => go(-1);
 document.getElementById('nextBtn').onclick = () => go(1);
 document.getElementById('startBtn').onclick = toggle;
 document.getElementById('resetBtn').onclick = reset;
+document.getElementById('audBtn').onclick = openAudience;
+setInterval(syncAudience, 1000); // keeps the button state right if the audience window gets closed
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
-  else if (e.key === ' ') { e.preventDefault(); toggle(); }
-  else if (e.key === '0') reset();
+  else if (e.key === ' ' && !AUDIENCE) { e.preventDefault(); toggle(); }
+  else if (e.key === '0' && !AUDIENCE) reset();
+  else if ((e.key === 'a' || e.key === 'A') && !AUDIENCE) openAudience();
+  else if ((e.key === 'f' || e.key === 'F') && AUDIENCE) toggleFullscreen();
 });
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+
+if (AUDIENCE) {
+  document.body.classList.add('audience');
+  document.title = 'Ligbot Slides';
+  document.addEventListener('click', toggleFullscreen);
+  setTimeout(() => document.getElementById('hint').classList.add('gone'), 6000);
+  if (window.opener) window.opener.postMessage({ ligbot: 'ready' }, '*');
+}
 // Swipe on a phone.
 let touchX = null;
 document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
