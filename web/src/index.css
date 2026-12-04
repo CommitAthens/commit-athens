@@ -1,0 +1,100 @@
+@import "tailwindcss" source(".");
+@import "tw-animate-css";
+
+/* bargain.io: a trading terminal laid over a market stall. Charcoal panels, bone text, one brass accent,
+   green for a price that fell (good for the buyer) and red for one that rose. No glow, no gradients on panels. */
+@theme inline {
+  --color-ink: #121416;
+  --color-panel: #1b1e22;
+  --color-raised: #23272c;
+  --color-line: #2d3238;
+  --color-bone: #ece9e2;
+  --color-mute: #8b9199;
+  --color-brass: #e0a84b;
+  --color-brass-deep: #b98532;
+  --color-down: #3fb68b;
+  --color-up: #e5604d;
+
+  --color-background: #121416;
+  --color-foreground: #ece9e2;
+  --color-card: #1b1e22;
+  --color-card-foreground: #ece9e2;
+  --color-popover: #1b1e22;
+  --color-popover-foreground: #ece9e2;
+  --color-primary: #e0a84b;
+  --color-primary-foreground: #121416;
+  --color-secondary: #23272c;
+  --color-secondary-foreground: #ece9e2;
+  --color-muted: #23272c;
+  --color-muted-foreground: #8b9199;
+  --color-accent: #23272c;
+  --color-accent-foreground: #ece9e2;
+  --color-destructive: #e5604d;
+  --color-destructive-foreground: #121416;
+  --color-border: #2d3238;
+  --color-input: #2d3238;
+  --color-ring: #e0a84b;
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-lg: 6px;
+  --radius-md: 6px;
+  --radius-sm: 4px;
+
+  --animate-ticker: ticker 48s linear infinite;
+  --animate-rise: rise 0.28s ease-out both;
+  --animate-pulse-dot: pulse-dot 1.1s ease-in-out infinite;
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-line); }
+  html, body { height: 100%; }
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 2px; }
+  ::selection { background: #e0a84b55; }
+}
+
+@utility tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mute);
+}
+@utility thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+/* Reduced motion: set by the in-game setting (data-calm on <html>) or the system preference. */
+[data-calm="true"] *, [data-calm="true"] *::before, [data-calm="true"] *::after {
+  animation-duration: 0.001s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+}
