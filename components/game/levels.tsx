@@ -557,9 +557,10 @@ function shuffled<T>(list: T[]): T[] {
 
 function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
   const [hp, setHp] = useState(BOSS_HP);
-  // Where the weak spot (the reject button) is, in % of its own strip.
-  // The strip is below the trap buttons, so the spot never lands on a trap.
-  const [spot, setSpot] = useState({ x: 50, y: 50 });
+  // The weak spot (reject button) drifts inside its own strip, below the trap buttons.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const spotRef = useRef<HTMLButtonElement>(null);
+  const hpRef = useRef(BOSS_HP);
   const [minion, setMinion] = useState<{ id: number; x: number; y: number; text: string } | null>(null);
   const [hurt, setHurt] = useState(0);
   const [shaking, setShaking] = useState(false);
@@ -583,6 +584,37 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
     return () => clearInterval(timer);
   }, []);
 
+  // Drift loop: move at a speed set by HP, bounce off the strip edges.
+  useEffect(() => {
+    let frame = 0;
+    let last = performance.now();
+    let x = 100;
+    let y = 10;
+    let angle = 0.5; // direction in radians
+    const tick = (now: number) => {
+      const strip = stripRef.current;
+      const btn = spotRef.current;
+      if (strip && btn) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        const speed = 40 * (5 - hpRef.current) + 40; // 3 HP: 120, 2 HP: 160, 1 HP: 200 px/s
+        let vx = Math.cos(angle) * speed;
+        let vy = Math.sin(angle) * speed;
+        const maxX = Math.max(0, strip.clientWidth - btn.offsetWidth);
+        const maxY = Math.max(0, strip.clientHeight - btn.offsetHeight);
+        x += vx * dt;
+        y += vy * dt;
+        if (x < 0 || x > maxX) { x = Math.min(maxX, Math.max(0, x)); vx = -vx; }
+        if (y < 0 || y > maxY) { y = Math.min(maxY, Math.max(0, y)); vy = -vy; }
+        angle = Math.atan2(vy, vx);
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      last = now;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   function hit() {
     hits.current += 1;
     const hpLeft = hp - 1;
@@ -590,11 +622,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
       onCorrect("LORD COOKIE IS DEFEATED");
       return;
     }
-    // The spot jumps to the other side after a hit. Each hit it jumps a bit farther.
-    const far = hits.current * 8; // 8, then 16: extra distance in %
-    const x = spot.x < 50 ? 60 + far / 2 + Math.random() * 20 : 40 - far / 2 - Math.random() * 20;
-    setSpot({ x: Math.min(88, Math.max(12, x)), y: 30 + Math.random() * 40 });
-
+    hpRef.current = hpLeft; // the drift gets faster
     const line = lines.current[hits.current - 1];
     setHp(hpLeft);
     setHurt((h) => h + 1);
@@ -604,9 +632,8 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
     onHit(`${line}. Lord Cookie has ${hpLeft} HP left`);
   }
 
-  // The weak spot stays big (150 px). It moves a bit faster after each hit.
+  // The weak spot stays big (150 px).
   const spotWidth = 150;
-  const moveMs = Math.max(120, 300 - hits.current * 90);
 
   return (
     <div className="absolute inset-0">
@@ -645,12 +672,13 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
           ))}
         </div>
 
-        {/* Weak spot strip: the spot moves inside it after every hit */}
-        <div className="relative mt-2 h-24">
+        {/* Weak spot strip: the spot drifts around inside it all the time */}
+        <div ref={stripRef} className="relative mt-2 h-24">
           <button
+            ref={spotRef}
             data-target
-            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-red-700 bg-white py-2 text-lg font-black text-red-700 shadow transition-[left,top]"
-            style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: spotWidth, transitionDuration: `${moveMs}ms` }}
+            className="absolute left-0 top-0 z-10 rounded-lg border-2 border-red-700 bg-white py-2 text-lg font-black text-red-700 shadow"
+            style={{ width: spotWidth }}
             onClick={hit}
           >
             reject 🗡️
