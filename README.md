@@ -1,7 +1,7 @@
 # Escape the Cookie Banner
 
 **One shared cursor. Up to 90 phones. Zero privacy.**
-A live game for a whole room, built for a hackathon with the theme "build the most ridiculous thing".
+A live game for a whole room, built for CommitAthens, theme: "build the most ridiculous thing".
 
 ![Lord Cookie, Keeper of Consent, the final boss](docs/screenshots/final-boss.png)
 
@@ -156,6 +156,6 @@ Other files: `app/host/page.tsx` (game screen), `app/play/page.tsx` (phone contr
 
 ## Credits
 
-Built at [hackathon name] by Thanos Sarafoglou and Nick Delis.
+Built at CommitAthens by Thanos Sarafoglou and Nick Delis.
 
 This project is a parody of cookie banners. No real cookies were harmed, and no real consent was given.
