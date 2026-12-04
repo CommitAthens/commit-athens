@@ -124,10 +124,11 @@ async function singFloat(win, durationMs = 9000) {
 
 function stopFloat(win) {
   floatToken += 1;
-  if (!win || win.isDestroyed()) return;
+  if (!win || win.isDestroyed()) return Promise.resolve();
   const area = screen.getPrimaryDisplay().workArea;
   const home = { x: area.x + area.width - win.getBounds().width - 20, y: area.y + area.height - win.getBounds().height - 10 };
-  glide(win, win.getBounds(), home, 500, floatToken).catch(() => {});
+  // Return the glide so callers can keep input disabled until the pet is home.
+  return glide(win, win.getBounds(), home, 500, floatToken).catch(() => {});
 }
 
 async function runAction(name, win) {

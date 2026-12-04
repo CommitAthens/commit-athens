@@ -124,6 +124,14 @@ function typewrite(line, durationMs) {
 // While singing, the bubble gets a little music-note flourish.
 window.nuisance.on('singing', (active) => character.classList.toggle('singing', Boolean(active)));
 
+// The window glides during a song. Hover/click state is unreliable then, so the
+// renderer ignores pointer input until the pet is home again.
+let moving = false;
+window.nuisance.on('moving', (active) => {
+  moving = Boolean(active);
+  if (moving) character.classList.remove('poked');
+});
+
 window.nuisance.on('paused', (paused) => {
   character.classList.toggle('paused', paused);
   if (paused && current) {
@@ -135,9 +143,14 @@ window.nuisance.on('paused', (paused) => {
 });
 
 // Only the character catches the mouse; everywhere else clicks fall through to the apps below.
-character.addEventListener('mouseenter', () => window.nuisance.mouse(true));
-character.addEventListener('mouseleave', () => window.nuisance.mouse(false));
-character.addEventListener('click', () => {
+character.addEventListener('mouseenter', () => { if (!moving) window.nuisance.mouse(true); });
+character.addEventListener('mouseleave', () => { if (!moving) window.nuisance.mouse(false); });
+character.addEventListener('click', (event) => {
+  if (moving) return;
+  // The window may have shifted under a stationary cursor; only poke when the
+  // click actually landed on the character.
+  const r = character.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) return;
   character.classList.add('poked');
   setTimeout(() => character.classList.remove('poked'), 400);
   window.nuisance.poke();
@@ -167,7 +180,7 @@ window.nuisance.on('cursor', ({ x, y }) => {
 const help = document.getElementById('help');
 window.nuisance.on('help', ({ show }) => help.classList.toggle('hidden', !show));
 for (const b of help.querySelectorAll('button')) {
-  b.addEventListener('click', () => window.nuisance.helpAnswer(b.dataset.a));
+  b.addEventListener('click', () => { if (!moving) window.nuisance.helpAnswer(b.dataset.a); });
 }
 help.addEventListener('mouseenter', () => window.nuisance.mouse(true));
 help.addEventListener('mouseleave', () => window.nuisance.mouse(false));
