@@ -1,6 +1,6 @@
-# Santa Blind: Product Requirements (Draft v0.5)
+# Santa Blind: Product Requirements (Draft v0.6)
 
-> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Phase 2 is a guessing game: every wish becomes a gift (with an emoji from the gift matcher, section 7) in a shared pool, and players guess who wished for what.
+> Status: draft for discussion. Anything marked **[ASSUMPTION]** is my reading of the brief and needs a yes/no. **[OPEN]** marks a decision the team still has to make. Phase 2 plays **almost like charades**: every wish becomes a gift in a shared pool, shown only as an emoji (from the gift matcher, section 7), and players guess who wished for what. The words come out at the reveal.
 
 ## Decision log
 
@@ -22,18 +22,21 @@
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
 | D11 | Catalog contract | **Replaced by the wish pool.** Each wish becomes a gift; the gift matcher gives it an emoji (section 7). |
-| D17 | Low-confidence emojis | **Allowed.** A wish whose emoji is only a best guess is marked "no guarantees" in the pool. |
+| D17 | Low-confidence emojis | **Allowed.** When the matcher can only guess, the wish still gets its closest emoji, with no warning in Phase 2 (D18): a loose clue is part of the charades. |
 | D18 | What the pool shows | **Only the closest emoji** in Phase 2: no wish text and no "no guarantees" note, and the text isn't even sent to the browser. Identical emojis are numbered (🧦 1, 🧦 2). The results page shows emoji + text. |
 | D19 | Offensive emojis | **Small blocklist** in the matcher (weapons, 💩, 🖕, …). The wish text itself is still unfiltered (D10). |
 | D20 | Pool rules | **The total pool, never deduplicated:** every wish is its own gift (two "socks" wishes = two 🧦). Your own wish isn't in your copy; one gift per other player. A missing wish stays in the pool as 🤐. No emoji preview while wishing. |
 | D21 | Restart | **Host only, after the final scores:** same room, code and players go back to the lobby; wishes, guesses and scores are cleared. |
+| D23 | Framing | **Almost like charades** (section 1). The emoji is the only clue in Phase 2; the wish text is the punchline at the reveal. Nobody sees their own wish as an emoji while writing it, so nobody can tune their clue. Copy, pacing and future features should keep the clue → guess → punchline rhythm. |
 | D22 | After a game ends | **Players are free.** On the results page the start page stops routing them back; they can host or join a new room from the same browser, with a link back to the results. |
 
 ---
 
 ## 1. Summary
 
-Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Every wish then goes into a shared gift pool (as an emoji plus the wish text), and each player sends each gift to the player they think wished for it. The reveal shows who wished for what and who guessed right; one point per correct guess, and the top scorer wins.
+Santa Blind is a short party game in the browser. A host opens a room and shares a join code. Each player secretly writes down a gift they would want. Every wish then goes into a shared gift pool, shown **only as its closest emoji**, and each player sends each gift to the player they think wished for it. The reveal shows who wished for what and who guessed right; one point per correct guess, and the top scorer wins.
+
+**It plays almost like charades (D23).** The emoji is the clue, and like a charade it is a loose stand-in for the real thing: "fuzzy socks" and "socks" both become 🧦, "a coffee mug" might come out as 🍶. Players read the clues, judge who in the room would want what, and commit to their guesses. The reveal is the punchline: the real words appear next to the emojis, and the room finds out both what everyone wished for and who read them right.
 
 **Why it exists:** to get people laughing together, and to let each person see how the others see them ("you all think I want a 🧦?").
 
@@ -44,6 +47,7 @@ Santa Blind is a short party game in the browser. A host opens a room and shares
 - G2: Players learn how the others see them.
 - G3: Joining is close to effortless: no account, just a code and a name.
 - G4: A full round fits in about 10 minutes for 4 to 12 players.
+- G5: It feels like charades: clue, guess, punchline. Phase 2 shows only the emoji clue; the words wait for the reveal (D18, D23).
 
 **Non-goals (v1)**
 - Accounts, profiles, history across sessions.
@@ -78,7 +82,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - A player can edit their wish until the phase ends (D16).
 
 ### 4.3 Phase 2: Who wished for what? (optionally timed)
-- **Almost like charades:** players read each wish only through its emoji and guess whose it is. The words come out on the results page as the punchline. Screen copy: "Each emoji is someone's wish. Give each player the one you think they wished for."
+- **Almost like charades (D23):** players read each wish only through its emoji, the clue, and guess whose it is. The words come out at the reveal as the punchline. Screen copy: "Each emoji is someone's wish. Give each player the one you think they wished for."
 - When Phase 1 ends, every wish becomes a gift in a **shared pool**, never deduplicated: the closest emoji from the gift matcher and a random ID. Whose wish it is, and the wish text, stay on the server.
 - Every player gets **their own copy** of the pool: every other player's wish, duplicates kept, **leaving their own wish out**, and **gives each other player one gift**: the one they think that player wished for (D20). Gifts show **only their emoji** (D18).
 - Each player row has a "Choose a gift…" menu; picking a gift another player has moves it over (swapping if needed). An **Available gifts** list shows the pool and where each gift has gone: beside the players on wide screens, above them on phones.
@@ -181,7 +185,9 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 **H11. Catalog dependency (resolved, D11).** Typed gifts and the gift matcher replace the catalog, so there is no cross-branch dependency.
 
-**H16. Typing is slower than tapping.** In a 12-player game each person types 11 gifts; with the 2:00 timer that is about 11 s each. Watch this in playtests; options are a longer Give timer or a cap on recipients (D4).
+**H16. Picking is a long menu in big rooms.** In a 12-player game each person places 11 emojis from an 11-gift pool; with the 2:00 timer that is about 11 s each. Watch this in playtests; options are a longer Give timer or a cap on recipients (D4).
+
+**H17. Clues that are too loose or too alike (D23).** Charades only works if the clue is readable. A weak match ("a coffee mug" → 🍶) can mislead, and common wishes collide (three 🧦). Some of that is the fun, and the scoring already forgives identical emojis (D2), but a room full of 🎁 fallbacks would be no game. Watch the share of low-confidence matches in playtests and tune the synonyms (section 7); a later option is letting a player see and reroll their own emoji clue, at the cost of the surprise.
 
 **H12. Client clocks drift.** Countdowns based on the device clock disagree between phones by seconds. The server deadline (FR14) fixes this. Also allow a short grace period of about 1.5 s for submissions that arrive after the deadline.
 
