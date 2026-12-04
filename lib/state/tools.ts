@@ -1,3 +1,4 @@
+import { stripAudioTags } from "@/lib/ai/audio";
 import type { Item } from "@/types";
 import { reduce, type State } from "./index";
 
@@ -87,7 +88,9 @@ export function handleTool(
           state,
           event: {
             kind: "playVerdict",
-            text: state.respectMode ? "Your recommendation is ready to review." : text,
+            text: state.respectMode
+              ? stripAudioTags(text) || "Your recommendation is ready to review."
+              : text,
           },
           reply: "Playing the verdict",
         };

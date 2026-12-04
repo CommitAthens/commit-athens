@@ -4,6 +4,8 @@ import { cloneVoice } from "@/lib/ai/voices";
 const maxSampleBytes = 10 * 1024 * 1024;
 const wavTypes = ["audio/wav", "audio/wave", "audio/x-wav", "audio/vnd.wave"];
 
+const sampleTypes = [...wavTypes, "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4"];
+
 function wavDuration(buffer: ArrayBuffer): number {
   const wav = Buffer.from(buffer);
   if (wav.length < 12 || wav.toString("ascii", 0, 4) !== "RIFF" ||
@@ -54,13 +56,27 @@ export async function POST(request: Request) {
   if (form?.get("consent") !== "yes") return error("Voice cloning requires consent", 403);
 
   const sample = form.get("sample");
-  if (!(sample instanceof File) || !wavTypes.includes(sample.type) ||
-      !sample.size || sample.size > maxSampleBytes) {
-    return error("Provide a WAV audio sample up to 10 MB", 400);
+  if (!(sample instanceof File) || !sample.size || sample.size > maxSampleBytes) {
+    return error("Provide an audio sample up to 10 MB", 400);
   }
-  const duration = wavDuration(await sample.arrayBuffer());
-  if (duration < 5 || duration > 120) {
-    return error("Provide a valid WAV audio sample between 5 seconds and 2 minutes", 400);
+  const sampleType = sample.type.split(";")[0].trim().toLowerCase();
+  if (!sampleTypes.includes(sampleType)) {
+    return error("Provide a WAV, WebM, Ogg, MPEG, or MP4 audio sample", 400);
+  }
+
+  if (wavTypes.includes(sampleType)) {
+    const duration = wavDuration(await sample.arrayBuffer());
+    if (duration < 5 || duration > 120) {
+      return error("Provide a valid WAV audio sample between 5 seconds and 2 minutes", 400);
+    }
+  } else {
+    const durationMs = form.get("durationMs");
+    if (durationMs !== null) {
+      const ms = typeof durationMs === "string" ? Number(durationMs) : NaN;
+      if (!Number.isFinite(ms) || ms < 5000 || ms > 120_000) {
+        return error("Provide a duration between 5 seconds and 2 minutes", 400);
+      }
+    }
   }
 
   if (mode === "live") {

@@ -10,6 +10,7 @@ try {
 const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
 const agentId = process.env.ELEVENLABS_AGENT_ID?.trim();
 const voiceId = process.env.ELEVENLABS_VOICE_ID?.trim();
+const ttsModel = process.env.ELEVENLABS_AGENT_TTS_MODEL?.trim() || "eleven_v4_turbo";
 const agentPath = agentId ? `/agents/${encodeURIComponent(agentId)}` : "/agents/create";
 const agentMethod = agentId ? "PATCH" : "POST";
 const toolPayloads = Object.values(clientTools).map((tool) => ({
@@ -25,7 +26,7 @@ function agentPayload(toolIds) {
         prompt: { prompt: POLYCHRONIS_PROMPT, tool_ids: toolIds },
         dynamic_variables: { dynamic_variable_placeholders: { respect_mode: "false" } },
       },
-      tts: { voice_id: voiceId || "<ELEVENLABS_VOICE_ID>", model_id: "eleven_v4_turbo" },
+      tts: { voice_id: voiceId || "<ELEVENLABS_VOICE_ID>", model_id: ttsModel },
     },
   };
 }

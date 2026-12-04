@@ -1,4 +1,4 @@
-import type { Item, Persona } from "../../types";
+import type { Item, Persona } from "@/types";
 
 export function cosine(a: Record<string, number>, b: Record<string, number>): number {
   const aMagnitude = Math.hypot(...Object.values(a));

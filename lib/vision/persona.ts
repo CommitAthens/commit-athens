@@ -1,4 +1,4 @@
-import type { Persona } from "../../types";
+import type { Persona } from "@/types";
 
 type Landmark = { x: number; y: number; z: number };
 
