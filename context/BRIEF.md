@@ -43,7 +43,9 @@ Hotkeys, all plain Control (⌃):
 |---|---|
 | ⌃M | Mute + pause everything and close all popups (again to resume) |
 | ⌃Q | Quit |
+| ⌃I | Intro line, instantly (cached) |
 | ⌃R | Roast now |
+| ⌃A | Auto mode on/off (spontaneous roasts, popups, songs, pranks) |
 | ⌃1–6 | Action now: 1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search |
 | ⌃7 | Fake ad |
 | ⌃8 | Fake error dialog |
@@ -105,6 +107,7 @@ Status (built and tested on Philip's Mac):
 - Popups are non-focusable: they never steal focus, and closing the last one no longer quits the app (bug fixed).
 - Demo run sheet with hotkey cues: `demo/script.md`; pre-demo checklist: `demo/checklist.md`.
 - Offline: brain falls back to 12 canned lines in rotation; voice falls back to macOS `say`.
+- Presentation mode (`PRESENT=on`, set in Philip's `.env`): no intro at launch, nothing spontaneous; only hotkeys and app switches trigger it. ⌃A toggles auto mode live.
 - Privacy: Claude Code injects the account email into every call; `brain.js` strips emails and `PRIVATE_WORDS` from all output.
 
 ## Roles

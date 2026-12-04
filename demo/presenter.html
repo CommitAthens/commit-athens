@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Ligbot Presenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #0d0f0c;
@@ -71,8 +73,8 @@
   }
   .slide img.real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
   .mock { position: absolute; inset: 0; padding: 6cqw 7cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; }
-  .mock h1 { margin: 0; font: 800 7.5cqw/1.02 "SF Pro Rounded", -apple-system, system-ui, sans-serif; letter-spacing: -.01em; }
-  .mock h2 { margin: 0; font: 800 5.6cqw/1.08 "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
+  .mock h1 { margin: 0; font: 800 9cqw/1 "Baloo 2", "SF Pro Rounded", system-ui, sans-serif; color: var(--green); }
+  .mock h2 { margin: 0; font: 800 5.4cqw/1.05 "Baloo 2", "SF Pro Rounded", system-ui, sans-serif; color: #f4f4f4; }
   .mock p { margin: 0; font-size: 2.6cqw; color: #d8ded4; max-width: 56%; }
   .mock .small { font-size: 1.8cqw; color: var(--muted); }
   .mock .green { color: var(--green); }
@@ -114,6 +116,22 @@
   .flow div b { display: block; color: var(--green); font-size: 2.3cqw; margin-bottom: .4cqw; }
   .flow i { color: var(--green); font-style: normal; font-size: 3cqw; }
   .quote { background: #111; border-left: .6cqw solid var(--green); padding: 1.6cqw 2.2cqw; font-size: 2.5cqw; font-weight: 600; border-radius: .8cqw; max-width: 80%; }
+  .kicker { font: 700 1.6cqw/1 ui-monospace, "SF Mono", monospace; letter-spacing: .25em; color: var(--green); }
+  .sub { font-size: 2.2cqw !important; color: #a8a8a8 !important; max-width: 80% !important; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqw; margin-top: 1cqw; }
+  .steps div { background: #1d1d1d; border-radius: 1.4cqw; padding: 1.8cqw; font: 600 2cqw/1.25 system-ui, sans-serif; color: #f4f4f4; }
+  .steps b { display: grid; place-items: center; width: 4cqw; height: 4cqw; border-radius: 50%; background: var(--green); color: #111; font: 800 2.2cqw "Baloo 2", system-ui; margin-bottom: 1cqw; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
+  .cards div { background: #1d1d1d; border-left: .6cqw solid var(--green); border-radius: 1cqw; padding: 2cqw; font: 600 2.1cqw/1.35 system-ui, sans-serif; }
+  .cards i { display: block; margin-top: 1cqw; color: var(--green); font-style: normal; font-size: 1.7cqw; }
+  .adslide { position: absolute; inset: 0; background: #ffef00; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqw; text-align: center; font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+  .adslide .bar { position: absolute; top: 0; left: 0; right: 0; background: #ff00c8; color: #fff; font: 800 2.2cqw/4.4cqw system-ui, sans-serif; letter-spacing: .1em; }
+  .adslide .big { font: 800 13cqw/1 "Baloo 2", system-ui; color: #0a14ff; animation: blink .8s steps(2) infinite; }
+  .adslide .tag { font: 800 3cqw/1 system-ui, sans-serif; }
+  .adslide .timer2 { font-size: 2cqw; color: #333; }
+  .adslide .sticker { position: absolute; right: 4cqw; top: 7.5cqw; width: 12cqw; aspect-ratio: 1; border-radius: 50%; background: #ff00c8; color: #fff; display: grid; place-items: center; font: 800 2.8cqw/1 "Baloo 2", system-ui; transform: rotate(14deg); text-align: center; }
+  .adslide .x { position: absolute; left: 6cqw; top: 9cqw; background: #fff; border: .3cqw solid #111; font: 800 2.4cqw/1 system-ui; padding: .4cqw 1cqw; }
+  .adslide .x small { display: block; font: 600 1.3cqw system-ui; margin-top: .4cqw; }
   .mock-tag { position: absolute; left: 1.2cqw; bottom: 1cqw; font-size: 1.4cqw; color: #59614f; }
 
   .next { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
@@ -193,6 +211,7 @@
 
 <div class="hint" id="hint">Drag this window to the projector, then press F (or click) for full screen. Slides follow the presenter page.</div>
 <footer>
+  <span><kbd>⌃I</kbd> intro</span>
   <span><kbd>⌃R</kbd> roast now</span>
   <span><kbd>⌃M</kbd> pause/resume + close popups</span>
   <span><kbd>⌃8</kbd> error dialog</span>
@@ -202,6 +221,7 @@
   <span><kbd>⌃U</kbd> annoyance up</span>
   <span><kbd>⌃P</kbd> cascade</span>
   <span><kbd>⌃G</kbd> song</span>
+  <span><kbd>⌃A</kbd> auto mode on/off</span>
   <span><kbd>⌃Q</kbd> quit</span>
   <span class="spacer"></span>
   <span>Page keys: ← → slides · Space timer · 0 reset · A audience window</span>
@@ -215,24 +235,18 @@ const k = (s) => s.replace(/\[k\](.+?)\[\/k\]/g, '<kbd>$1</kbd>');
 const SLIDES = [
   {
     title: 'Title', start: 0, end: 20,
-    mock: `<h1>Ligbot</h1><p>An AI that watches your screen and roasts you. It never helps.</p><p class="small">[TEAM] · Commit Athens 2</p><div class="bubble">Hello, human. I already have notes.</div><div class="orb"></div>`,
+    mock: `<div class="kicker">COMMIT ATHENS 2 · “BUILD THE MOST RIDICULOUS THING YOU CAN”</div><h1>Ligbot</h1><p>An AI that watches your screen and roasts you. It never helps.</p><p class="small">Leeg.das · Commit Athens 2</p><div class="bubble">“Hello, human. I already have notes.”</div><div class="orb"></div>`,
     script: [
-      ['say', "Hi everyone, we're [TEAM]. Tonight's theme is 'build the most ridiculous thing you can'. So we built <b>Ligbot</b>: an AI that lives on your computer, watches your screen, and roasts you. It doesn't help you. It never helps you."],
+      ['say', "Hi everyone, we're Leeg.das. Tonight's theme is 'build the most ridiculous thing you can'. So we built <b>Ligbot</b>: an AI that lives on your computer, watches your screen, and roasts you. It doesn't help you. It never helps you."],
       ['say', 'Ligbot, say hi.'],
-      ['do', '[k]⌃M[/k] (wake it) then [k]⌃R[/k]. It roasts the title slide. <b>Stop talking until it\'s done.</b>'],
+      ['do', '[k]⌃I[/k]: it says its intro line instantly. <b>Stop talking until it\'s done.</b> Want a roast of the slide too? [k]⌃R[/k] (~4 s).'],
     ],
   },
   {
-    title: 'Your computer is too nice to you', start: 20, end: 35,
-    mock: `<h2>Your computer is <span class="green">too nice</span> to you.</h2><p>Desktop assistants used to be annoying by accident. We fixed that.</p><div class="orb"></div>`,
+    title: 'Your computer is too nice to you', start: 20, end: 50,
+    mock: `<h2>Your computer is <span class="green">too nice</span> to you.</h2><p class="sub">Desktop assistants used to be annoying by accident. We fixed that.</p><div class="dialog"><div class="tb"><span>NuisanceOS 98½ — Error</span><span>✕</span></div><div class="body"><span>⛔</span><span>Error: User not found.<br>Please insert a better user.</span></div><div class="btns"><span>OK</span></div></div><p class="small">(Clicking OK spawns another one.)</p>`,
     script: [
       ['say', "Every computer is built to help you. Assistants, autocorrect, popups asking if you're okay. We thought computers were way too polite. So we built one that judges you instead."],
-    ],
-  },
-  {
-    title: 'NuisanceOS 98½', start: 35, end: 50,
-    mock: `<h2>NuisanceOS 98½</h2><div class="dialog"><div class="tb"><span>User Error</span><span>NuisanceOS 98½ ✕</span></div><div class="body"><span>⛔</span><span>Error: User not found. Please insert a better user.</span></div><div class="btns"><span>OK</span></div></div>`,
-    script: [
       ['say', 'It even comes with its own operating system: NuisanceOS 98½.'],
       ['do', '[k]⌃8[/k]: a real error dialog pops up over the slide. Read it out loud, then click <b>OK</b>.'],
       ['say', 'And clicking OK just gives you… another error.'],
@@ -241,46 +255,48 @@ const SLIDES = [
   },
   {
     title: 'LIVE DEMO', start: 50, end: 200,
-    mock: `<div class="ad"><b>LIVE DEMO</b><span>SPECIAL OFFER: WATCH ME GET ROASTED</span></div>`,
+    mock: `<div class="adslide"><div class="bar">★★★ SPECIAL OFFER — DO NOT CLOSE ★★★</div><div class="x">✕<small>(X runs away)</small></div><div class="big">LIVE DEMO</div><div class="tag">WATCH A HUMAN GET ROASTED — LIVE</div><div class="timer2">Offer expires in 99:59:59 … 99:59:59 … 99:59:59 …</div><div class="sticker">FREE<br>ROASTS</div></div>`,
     script: [
-      ['do', 'Cmd+Tab to the browser. One task per beat, and wait for each roast (~3 s). [k]⌃R[/k] if it\'s slow.'],
+      ['do', 'Cmd+Tab to the browser. <b>Presentation mode:</b> it roasts every app switch on its own (~3 s). Anything else is a key. Silence? [k]⌃R[/k].'],
       ['beats', [
-        '<b>Email</b> (demo inbox): type <i>"Dear professor, could I have an extension"</i>. Wait.',
-        '<b>Instagram</b> (demo account): the switch triggers a reaction. Scroll, then [k]⌃1[/k]: it grabs your cursor. React like it\'s real.',
-        '<b>Code editor</b>: click into a file, [k]⌃5[/k]: it types a remark and deletes it. Type <code>git push</code> in the terminal (no Enter).',
+        '<b>Email</b> (demo inbox): switching to it gets a roast. Type <i>"Dear professor, could I have an extension"</i>, then [k]⌃R[/k].',
+        '<b>Instagram</b> (demo account): the switch gets a roast. Scroll, then [k]⌃1[/k]: it grabs your cursor. React like it\'s real.',
+        '<b>Code editor</b>: the switch gets a roast. Click into a file, [k]⌃5[/k]: it types a remark and deletes it. Type <code>git push</code> in the terminal (no Enter), [k]⌃R[/k].',
         '[k]⌃H[/k] → say <b>"Yes, please, Ligbot."</b> → click <b>Yes</b>. It says no.',
-        '<b>~2:30 Audience:</b> "Shout something I should do." Do the first doable thing.',
-        '<b>~3:00 Unhinged:</b> "This was the polite version. Let\'s make it unhinged." [k]⌃U[/k] once.',
+        '<b>~2:30 Audience:</b> "Shout something I should do." Do it, then [k]⌃R[/k].',
+        '<b>~3:00 Unhinged:</b> "This was the polite version. Let\'s set it free." [k]⌃U[/k] (unhinged) then [k]⌃A[/k] (auto mode): roasts, ads and dialogs start on their own.',
       ]],
-      ['warn', 'Ads and dialogs pop up on their own. Close one with the small <b>close ad</b> link: the big X runs away, and that\'s the joke.'],
+      ['warn', 'Close an ad with the small <b>close ad</b> link: the big X runs away, and that\'s the joke. Too much chaos? [k]⌃M[/k] closes everything.'],
     ],
   },
   {
     title: 'How it works', start: 200, end: 225,
-    mock: `<h2>How it works</h2><div class="flow"><div><b>Screenshot</b>every 10–18 s</div><i>→</i><div><b>Claude Haiku 4.5</b>reads it, writes a roast</div><i>→</i><div><b>ElevenLabs</b>gives it a voice</div><i>→</i><div><b>Ligbot</b>roasts &amp; pranks</div></div><p class="small">Electron · Claude Haiku 4.5 · ElevenLabs · Web Audio</p>`,
+    mock: `<h2>How it works</h2><p class="sub">One screenshot in, one roast out — about 3 seconds per insult.</p><div class="steps"><div><b>1</b>Screenshot every 8–15 s</div><div><b>2</b>Claude Haiku 4.5 reads the screen</div><div><b>3</b>ElevenLabs gives it a voice</div><div><b>4</b>It roasts you &amp; pranks your cursor</div></div><p class="small">Electron · Claude Haiku 4.5 · ElevenLabs · Web Audio</p>`,
     script: [
-      ['do', '[k]⌃M[/k] first (pause, so it doesn\'t talk over you). Back to the slides.'],
+      ['do', '[k]⌃M[/k] first: pauses it and closes all popups, so it doesn\'t talk over you (switching back to the slides would otherwise get roasted). Back to the slides.'],
       ['say', 'Every 10 to 18 seconds, Ligbot takes a screenshot. Claude Haiku 4.5 reads it and writes one roast, and sometimes picks a prank from a fixed list of six harmless ones: it can never click, delete or send anything. ElevenLabs turns the roast into its voice. Electron keeps it floating on top of everything, and the sound effects are synthesized live with Web Audio.'],
       ['say', 'We built it tonight, five people, each with our own AI agent, all sharing one GitHub repo.'],
+      ['warn', 'The slide says <b>8–15 s</b>; the app now runs <b>10–18 s</b>. Say 10 to 18 (or ask Fotis to fix the slide).'],
     ],
   },
   {
     title: 'Best of the roast', start: 225, end: 245,
-    mock: `<h2>Best of the roast</h2><div class="quote">"Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear."</div><div class="quote">"Hello, human. I've been watching you for three seconds and I already have notes."</div>`,
+    mock: `<h2>Best of the roast</h2><p class="sub">Real lines. Real testing. Real disappointment.</p><div class="cards"><div>“Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear.”<i>— Ligbot, on irony</i></div><div>“Hello, human. I've been watching you for three seconds and I already have notes.”<i>— Ligbot, first contact</i></div></div><p class="small">It also sings about your session. We're sorry in advance.</p>`,
     script: [
       ['say', 'Some of our favourite lines from testing:'],
-      ['say', "'Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear.'"],
-      ['say', "'Hello, human. I've been watching you for three seconds and I already have notes.'"],
+      ['say', "Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear."],
+      ['say', "Hello, human. I've been watching you for three seconds and I already have notes."],
+      ['say', "It also sings about your session. We're sorry in advance."],
       ['do', 'Read them dry, with a pause after each.'],
     ],
   },
   {
     title: 'Closing', start: 245, end: 285,
-    mock: `<h1>Ligbot</h1><p>It never helps. You're welcome.</p><p class="small">[TEAM] · Voice powered by ElevenLabs</p><div class="orb"></div>`,
+    mock: `<h1>Ligbot</h1><p>It never helps. You're welcome.</p><p class="small">Leeg.das · Commit Athens 2 · Voice powered by ElevenLabs</p><div class="orb"></div>`,
     script: [
       ['say', "One last thing. Ligbot doesn't like being turned off."],
-      ['do', '[k]⌃M[/k] (resume), then [k]⌃P[/k]: the cascade explodes and Ligbot blames itself. The popups vanish on their own after 10 s.'],
-      ['warn', 'Timer <b>before 4:15</b>? Press [k]⌃G[/k] for the song (~23 s). Later than that: skip it.'],
+      ['do', '[k]⌃M[/k] (resume), then [k]⌃P[/k]: the popup cascade explodes over the slide and Ligbot blames itself. Popups vanish on their own after 10 s.'],
+      ['warn', 'Timer <b>before 4:15</b>? [k]⌃G[/k]: it sings about the session (~23 s). Later: skip it.'],
       ['say', "That's Ligbot. It never helps. You're welcome. Please vote for us, before it learns how to vote for itself."],
       ['do', '[k]⌃Q[/k] to quit.'],
     ],
@@ -295,7 +311,7 @@ let elapsedBefore = 0;
 
 const elapsed = () => elapsedBefore + (running ? (Date.now() - startedAt) / 1000 : 0);
 
-// Real slides win: demo/slides/1.png ... 7.png (export from the deck). Otherwise, the mock.
+// Real slides win: demo/slides/1.png ... 6.png (export from the deck). Otherwise, the mock.
 function slideHTML(i) {
   return `<img class="real" src="slides/${i + 1}.png" alt="" onerror="this.remove()"><div class="mock">${SLIDES[i].mock}</div><span class="mock-tag">preview, export the deck to demo/slides/${i + 1}.png for the real slide</span>`;
 }
