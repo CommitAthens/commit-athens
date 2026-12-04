@@ -9,6 +9,7 @@ const { roast } = require('./src/brain');
 const { speak } = require('./src/voice');
 const { runAction } = require('./src/actions');
 const { watchApps, frontApp, frontWindowTitle } = require('./src/watcher');
+const lines = require('./src/lines');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
@@ -115,7 +116,26 @@ async function turn() {
   }
 }
 
+// Say a fixed line (intro, poke) outside the roast loop.
+async function sayFixed(line) {
+  if (paused || busy) return;
+  busy = true;
+  try {
+    const voice = await speak(line);
+    console.log(`[say] ${line}`);
+    win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
+    await waitForAudio();
+  } finally {
+    busy = false;
+    lastTurnEnd = Date.now();
+  }
+}
+
 ipcMain.on('done', () => resolveDone && resolveDone());
+ipcMain.on('poke', () => {
+  sayFixed(lines.poke());
+  schedule(); // push the next roast back so they don't overlap
+});
 ipcMain.on('mouse', (_e, overCharacter) => win.setIgnoreMouseEvents(!overCharacter, { forward: true }));
 
 function registerHotkeys() {
@@ -147,7 +167,8 @@ app.whenReady().then(() => {
   checkPermissions();
   createWindow();
   registerHotkeys();
-  schedule(3000);
+  // Opening hook: a fixed intro line once the window is up, then the roast loop.
+  win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
   // React within ~2 s when the human switches app (stage: "open Instagram!").
   watchApps((app) => {
     console.log(`[switch] ${app}`);

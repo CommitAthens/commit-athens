@@ -90,6 +90,11 @@ window.nuisance.on('paused', (paused) => {
 // Only the character catches the mouse; everywhere else clicks fall through to the apps below.
 character.addEventListener('mouseenter', () => window.nuisance.mouse(true));
 character.addEventListener('mouseleave', () => window.nuisance.mouse(false));
+character.addEventListener('click', () => {
+  character.classList.add('poked');
+  setTimeout(() => character.classList.remove('poked'), 400);
+  window.nuisance.poke();
+});
 
 // Eyes follow the cursor anywhere on screen (main sends the cursor position relative to this window).
 const pupils = document.querySelectorAll('.pupil');

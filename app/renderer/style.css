@@ -100,3 +100,11 @@ body {
   to { height: 16px; border-radius: 8px; transform: rotate(0); }
 }
 .paused #blob { filter: grayscale(1) brightness(0.8); }
+
+/* Squish when clicked. */
+.poked #blob, .poked #sprite { animation: squish 400ms ease-out; }
+@keyframes squish {
+  30% { transform: scale(1.15, 0.85); }
+  60% { transform: scale(0.95, 1.05); }
+}
+#character { cursor: pointer; }
