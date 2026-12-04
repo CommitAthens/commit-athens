@@ -5,10 +5,14 @@
 | Role | Tool | herdr name | Folder | Branch | Writes |
 | --- | --- | --- | --- | --- | --- |
 | Coordinator | Claude Code | (main session) | `polychronis-commit-ath` | `main` | `docs/`, `AGENTS.md`, merges |
-| Implementer | Codex | `implementer` | `../polychronis-impl` | `impl` | app code, never `docs/` |
+| Implementers | Codex, one per task | `b1`, `b2`, … | `../poly-<task>` | `back/<task>` | only the folders its task lists |
 | Reviewer | Antigravity (agy) | `reviewer` | `polychronis-commit-ath` (read only) | `main` | `docs/reviews/T<n>.md` only |
 
 Contract for everyone: `AGENTS.md` (copied to `CLAUDE.md` and `GEMINI.md`). Task specs: `docs/TASKS.md`.
+
+## Parallel tasks
+
+Tasks whose dependencies are done run at the same time, one agent per task, each in its own worktree and branch and limited to the folders its spec lists. The coordinator commits for Codex agents (their sandbox cannot write git), merges each branch into `main` when it is done, and tells the reviewer to review it.
 
 ## Loop for each task
 
