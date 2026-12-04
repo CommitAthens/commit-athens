@@ -171,6 +171,14 @@ function passClass() {
 
 $("wanted-picture").innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${WANTED_SOCK}</svg>`;
 
+// The upload button runs away from the mouse three times, then gives up.
+const DODGES = ["70px -110px", "-70px 100px", "0px 0px"];
+let dodged = 0;
+$("upload").addEventListener("pointerenter", (event) => {
+  if (event.pointerType !== "mouse" || dodged >= DODGES.length) return;
+  $("upload").style.translate = DODGES[dodged++];
+});
+
 $("upload").addEventListener("click", () => $("upload-file").click());
 $("upload-file").addEventListener("change", (event) => {
   const file = event.target.files[0];

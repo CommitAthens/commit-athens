@@ -222,3 +222,4 @@ button.course:focus-visible { outline-offset: -4px; }
   .ticker { white-space: normal; }
   .ticker span { padding: 0 12px; }
 }
+#upload { position: relative; z-index: 1; transition: transform .1s, box-shadow .1s, translate .15s; }
