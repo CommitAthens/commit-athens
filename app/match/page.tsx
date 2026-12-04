@@ -65,7 +65,7 @@ export default function MatchPage() {
         <p className="mt-2 text-ink-soft">{respect ? "See who has arrived." : "Point it at the room. Know who will ask before they ask."}</p>
       </section>
 
-      <section aria-label="Viewfinder" className="chunky relative aspect-[3/4] overflow-hidden rounded-[var(--radius-l)] bg-match-deep [container-type:size]">
+      <section aria-label="Viewfinder" className="chunky relative aspect-[3/4] overflow-hidden sm:aspect-[4/3] rounded-[var(--radius-l)] bg-match-deep [container-type:size]">
         {stream ? (
           <video ref={video} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
         ) : photo ? (

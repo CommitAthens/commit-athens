@@ -2,7 +2,7 @@ import Link from "next/link";
 
 type Stop = { age: number; title: string; line: string; href?: string; fill?: string };
 
-// A life, read backwards: Polychronis plans from the send-off to the font.
+// A life, from the font to the send-off.
 const STOPS: Stop[] = [
   { age: 104, title: "The send-off", line: "Ocean views, all inclusive, planned decades early.", href: "/dispatch", fill: "var(--color-dispatch)" },
   { age: 87, title: "The group chat", line: "400 good-morning flowers a week, each in a new font." },
@@ -17,14 +17,14 @@ export function LifeLine() {
   return (
     <section aria-labelledby="lifeline-title">
       <h2 id="lifeline-title" className="text-3xl leading-tight text-ink md:text-4xl">
-        A life, planned backwards.
+        A life, planned.
       </h2>
-      <p className="mt-2 text-ink-soft">We start at the end, so everything before it can relax.</p>
+      <p className="mt-2 text-ink-soft">From the first splash in the font to the very last vacation.</p>
 
       <ol className="relative mt-8 grid md:grid-cols-6 md:gap-4">
         {/* the line: down the side on phones, across the top on wide screens */}
         <span aria-hidden="true" className="absolute bottom-3 left-[11px] top-3 w-px bg-edge md:bottom-auto md:left-0 md:right-0 md:top-[11px] md:h-px md:w-auto" />
-        {STOPS.map((s) => {
+        {[...STOPS].reverse().map((s) => {
           const body = (
             <>
               <span

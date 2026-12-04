@@ -15,21 +15,41 @@ type HLKernel = {
 };
 type HairlineWindow = Window & { HL?: HLKernel; hairline?: (f: Figure) => void };
 
-let kernel: Promise<void> | null = null;
-function loadKernel(): Promise<void> {
-  if (kernel) return kernel;
-  kernel = new Promise((resolve, reject) => {
+function loadScript(src: string): Promise<void> {
+  return new Promise((resolve, reject) => {
     const s = document.createElement("script");
-    s.src = "/hairline/kernel.js";
+    s.src = src;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error("hairline kernel failed to load"));
+    s.onerror = () => reject(new Error(`failed to load ${src}`));
     document.head.appendChild(s);
   });
-  return kernel;
 }
 
-// Figures load one at a time, since each script hands itself to the global hairline().
-let queue: Promise<unknown> = Promise.resolve();
+let kernel: Promise<void> | null = null;
+const figures = new Map<string, Promise<Figure>>();
+
+/**
+ * Each figure script runs once: it declares top-level constants, so a second run would throw.
+ * The figure it hands to the global hairline() is kept and mounted as many times as needed.
+ */
+function loadFigure(name: string): Promise<Figure> {
+  const known = figures.get(name);
+  if (known) return known;
+  const p = (async () => {
+    kernel ??= loadScript("/hairline/kernel.js");
+    await kernel;
+    const w = window as HairlineWindow;
+    let got: Figure | null = null;
+    w.hairline = (fig: Figure) => {
+      got = fig;
+    };
+    await loadScript(`/hairline/${name}.js`);
+    if (!got) throw new Error(`hairline figure ${name} did not register`);
+    return got as Figure;
+  })();
+  figures.set(name, p);
+  return p;
+}
 
 type Props = {
   /** Figure script under /public/hairline, such as "trunk". */
@@ -55,40 +75,28 @@ export function HairlineFigure({ name, value, onRead, className = "" }: Props) {
     let cancelled = false;
     const host = stage.current;
     if (!host) return;
-    queue = queue.then(async () => {
-      await loadKernel();
-      if (cancelled) return;
-      const w = window as HairlineWindow;
-      await new Promise<void>((resolve) => {
-        w.hairline = (fig: Figure) => {
-          if (cancelled) return resolve();
-          const HL = w.HL!;
-          HL.inject(document);
-          host.setAttribute("data-hairline", fig.name);
-          host.setAttribute("role", "img");
-          host.setAttribute("aria-label", fig.means);
-          const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, host);
-          let text = "rest";
-          const read = {
-            get textContent() {
-              return text;
-            },
-            set textContent(v: string) {
-              text = v;
-              latest.current.onRead?.(v);
-            },
-          };
-          handle.current = fig.mount({ stage: host, svg, read }, latest.current.value ?? fig.range[1]);
-          resolve();
+    loadFigure(name)
+      .then((fig) => {
+        if (cancelled) return;
+        const HL = (window as HairlineWindow).HL!;
+        HL.inject(document);
+        host.setAttribute("data-hairline", fig.name);
+        host.setAttribute("role", "img");
+        host.setAttribute("aria-label", fig.means);
+        const svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, host);
+        let text = "rest";
+        const read = {
+          get textContent() {
+            return text;
+          },
+          set textContent(v: string) {
+            text = v;
+            latest.current.onRead?.(v);
+          },
         };
-        const s = document.createElement("script");
-        s.src = `/hairline/${name}.js`;
-        s.dataset.hairlineFigure = name;
-        s.onerror = () => resolve();
-        document.body.appendChild(s);
-        s.onload = () => s.remove();
-      });
-    }).catch(() => undefined);
+        handle.current = fig.mount({ stage: host, svg, read }, latest.current.value ?? fig.range[1]);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
       handle.current?.destroy();
@@ -97,5 +105,6 @@ export function HairlineFigure({ name, value, onRead, className = "" }: Props) {
     };
   }, [name]);
 
-  return <div ref={stage} className={className} />;
+  // the frame keeps its shape before the figure arrives, so the layout never jumps
+  return <div ref={stage} className={`aspect-[5/4] ${className}`} />;
 }

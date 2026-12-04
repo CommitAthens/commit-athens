@@ -5,7 +5,6 @@ import { AppStateProvider } from "@/components/app-state";
 import { GameProvider } from "@/components/game";
 import { Header } from "@/components/header";
 import { Backdrop } from "@/components/Backdrop";
-import { Snow } from "@/components/Festive";
 import "./globals.css";
 
 const gloock = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-gloock", display: "swap" });
@@ -26,7 +25,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AppStateProvider>
           <GameProvider>
             <Backdrop />
-            <Snow />
             <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-16 sm:px-6">
               <Header />
               {children}
