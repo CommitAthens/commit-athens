@@ -1,7 +1,7 @@
 ---
 theme: none
-title: "bargain.io: how it works"
-info: A two-minute tour of bargain.io, the voice haggling game.
+title: "Liar Liar Price on Fire: how it works"
+info: A two-minute tour of Liar Liar Price on Fire, the voice haggling game.
 aspectRatio: 16/9
 canvasWidth: 1280
 fonts:
@@ -19,7 +19,7 @@ layout: full
     <img src="/images/bargaining.jpg" alt="A live bargaining round: Kostas drops the umbrella from €30 to €24" />
   </figure>
   <aside class="hero-side">
-    <div class="wordmark">bargain<span>.io</span></div>
+    <div class="wordmark">Liar Liar<br/><span>Price on Fire</span></div>
     <p class="hero-line">Haggle out loud with a market vendor.</p>
     <div class="rule"></div>
     <div class="kicker">One sentence, one turn</div>
@@ -30,7 +30,7 @@ layout: full
 </div>
 
 <!--
-This is bargain.io. You stand at a market stall and haggle with a 3D vendor, out loud. Here I pointed out the scratched handle and offered twelve euros; Kostas came down from thirty to twenty-four.
+This is Liar Liar Price on Fire. You stand at a market stall and haggle with a 3D vendor, out loud. Here I pointed out the scratched handle and offered twelve euros; Kostas came down from thirty to twenty-four.
 -->
 
 ---
