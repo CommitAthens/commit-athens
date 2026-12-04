@@ -19,7 +19,7 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B3 | Tool bus: `setCeremony`, `scanFace`, `showMatch`, `playVerdict`, `bookItem`, `setRespectMode` | back | T1 | done |
 | B4 | `/api/verdict` (LLM → Verdict JSON), Respect Mode aware, live/cached/stub | back | B1 | review |
 | B5 | `/api/tts` (Eleven v4 + audio tags) and `/api/sfx`, `/api/music` | back | T1 | done |
-| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | doing |
+| B6 | `/api/voice-design` (Persona → voice) and `/api/clone` (30 s sample, opt-in) | back | B5 | review |
 | B7 | Aunt score and grandpa resemblance, pure functions | back | B2 | done |
 | B8 | ElevenAgents config: Polychronis prompt, client tool schemas, `/api/agent-token` | back | B3 | review |
 | B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | doing |
