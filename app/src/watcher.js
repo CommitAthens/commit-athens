@@ -43,7 +43,8 @@ function watchApps(onSwitch, intervalMs = 700) {
   let last = null;
   const tick = async () => {
     const app = await frontApp();
-    if (!app || /electron|nuisance/i.test(app)) return;
+    // Ignore ourselves and macOS system processes that briefly take focus (desktop clicks, Dock, Spotlight).
+    if (!app || /electron|nuisance|^(WindowManager|Dock|loginwindow|Control Center|Notification Center|Spotlight|SystemUIServer)$/i.test(app)) return;
     if (last !== null && app !== last) onSwitch(app);
     last = app;
   };

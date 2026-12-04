@@ -19,6 +19,9 @@ const ROAST_MAX = Number(process.env.ROAST_MAX || 18) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SING_ON = process.env.SING !== 'off';
+// Presentation mode (PRESENT=on): nothing happens on its own except roasting an app switch.
+// Every other roast, popup, song, prank and comment waits for a hotkey. ⌃A toggles auto mode live.
+let auto = process.env.PRESENT !== 'on';
 const HELP_COOLDOWN = 60 * 1000; // automatic "Want help?" at most once a minute (⌃H ignores it)
 const WIN_W = 380;
 const WIN_H = 560; // tall enough for a full song in the bubble; the empty part is transparent and click-through
@@ -109,8 +112,10 @@ function setMoving(on) {
   win.webContents.send('moving', on);
 }
 
-function schedule(delay) {
+// manual: a roast the presenter asked for (hotkey, app switch). Everything else only runs in auto mode.
+function schedule(delay, { manual = false } = {}) {
   clearTimeout(timer);
+  if (!auto && !manual) return;
   const ms = delay ?? ROAST_MIN + Math.random() * (ROAST_MAX - ROAST_MIN);
   timer = setTimeout(turn, ms);
 }
@@ -119,7 +124,7 @@ function schedule(delay) {
 // chance roll on top. Never stacks with a roast, and SING=off turns it off.
 function scheduleSing() {
   clearTimeout(singTimer);
-  if (!SING_ON) return;
+  if (!SING_ON || !auto) return;
   singTimer = setTimeout(() => {
     if (!paused && Math.random() < annoyance.settings().singChance) surpriseSong();
     scheduleSing();
@@ -169,8 +174,8 @@ function waitForAudio(line = '') {
 // One roast: filler -> screenshot -> brain -> voice -> speak -> maybe an action.
 async function turn() {
   if (paused || busy || singing) return schedule();
-  // Now and then, a fake CS fact instead of a roast (no brain call, cached voice).
-  if (!switchedTo && Math.random() < Number(process.env.FACT_CHANCE || 0.12)) {
+  // Now and then, a fake CS fact instead of a roast (no brain call, cached voice). Auto mode only.
+  if (auto && !switchedTo && Math.random() < Number(process.env.FACT_CHANCE || 0.12)) {
     await sayFixed(lines.fact());
     return schedule();
   }
@@ -194,7 +199,8 @@ async function turn() {
     // `action` rides along so the renderer can play a matching NudgeBot body state.
     win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime, action });
     await waitForAudio(line);
-    if (action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
+    // In presentation mode pranks come only from ⌃1-6, never from the brain.
+    if (auto && action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
       lastAction = Date.now();
       await doAction(action);
     }
@@ -204,7 +210,7 @@ async function turn() {
     busy = false;
     lastTurnEnd = Date.now();
     // If they switched app mid-roast, react to it soon instead of waiting the full timer.
-    schedule(switchedTo ? 1500 : undefined);
+    schedule(switchedTo ? 1500 : undefined, { manual: Boolean(switchedTo) });
   }
 }
 
@@ -272,7 +278,7 @@ function startPopupLoops() {
   const loop = (kind, ms = annoyance.delay(kind)) => {
     clearTimeout(popupTimers[kind]);
     popupTimers[kind] = setTimeout(() => {
-      if (paused) return loop(kind);
+      if (paused || !auto) return loop(kind);
       const { gap, close } = annoyance.settings();
       const wait = lastPopup + gap * 1000 - Date.now();
       // Too soon after another popup, or mid-song / mid-help: try again shortly instead of stacking.
@@ -307,7 +313,7 @@ function registerHotkeys() {
       win.webContents.send('singing', false);
       singing = false;
     } else {
-      schedule(1500);
+      schedule(1500); // no-op in presentation mode
       scheduleSing();
     }
     win.webContents.send('paused', paused);
@@ -316,7 +322,27 @@ function registerHotkeys() {
   key('Control+R', () => {
     paused = false;
     win.webContents.send('paused', false);
-    schedule(0);
+    schedule(0, { manual: true });
+  });
+  // ⌃I: the intro line, instantly (cached), for the opening of the talk.
+  key('Control+I', () => {
+    paused = false;
+    win.webContents.send('paused', false);
+    sayFixed(lines.intro(), { wait: true });
+  });
+  // ⌃A: toggle auto mode (spontaneous roasts, popups, songs, pranks) on/off, announced out loud.
+  key('Control+A', () => {
+    auto = !auto;
+    console.log(`[mode] ${auto ? 'auto' : 'presentation (keys only)'}`);
+    if (auto) {
+      schedule(3000);
+      scheduleSing();
+      startPopupLoops();
+    } else {
+      clearTimeout(timer);
+      clearTimeout(singTimer);
+    }
+    sayFixed(auto ? "Auto mode. I'm in charge now." : 'Fine. I will wait for orders. Like a dog. A superior dog.', { wait: true });
   });
   // ⌃1..6: fire one action now (stage control, ignores the cooldown).
   ACTION_NAMES.forEach((name, i) => {
@@ -419,13 +445,14 @@ app.whenReady().then(() => {
     popups.setup({ sfxChance });
     return void setTimeout(() => actionTest().catch((e) => console.log('[test] error', e.stack)), 1500);
   }
-  // Opening hook: a fixed intro line once the window is up, then the roast loop.
-  win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => { schedule(4000); scheduleSing(); }), 800));
+  // Opening hook: a fixed intro line once the window is up, then the roast loop. In presentation mode it stays quiet until ⌃I / ⌃R.
+  console.log(`[mode] ${auto ? 'auto' : 'presentation (keys only): ⌃I intro, ⌃R roast, ⌃A auto mode'}`);
+  if (auto) win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => { schedule(4000); scheduleSing(); }), 800));
   popups.setup({
     sfxChance,
     // Sometimes the pet comments on its own popup (only single popups; sayFixed skips if it's mid-sentence).
     onPopup: (kind, opts) => {
-      if (!opts.cascade && (opts.depth || 1) === 1 && Math.random() < annoyance.settings().react) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
+      if (auto && !opts.cascade && (opts.depth || 1) === 1 && Math.random() < annoyance.settings().react) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
     },
   });
   startPopupLoops();
@@ -435,9 +462,10 @@ app.whenReady().then(() => {
     stats.app(app);
     // About 1 switch in 4, at most once a minute and never right on top of a popup: offer "help" instead of a roast.
     const helpOk = Date.now() - lastHelp > HELP_COOLDOWN && Date.now() - lastPopup > annoyance.settings().gap * 1000;
-    if (!paused && !busy && helpOk && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
+    if (auto && !paused && !busy && helpOk && Math.random() < 0.25) return void setTimeout(() => offerHelp(app), 1200);
     switchedTo = app;
-    if (!paused && !busy && Date.now() - lastTurnEnd > 4000) schedule(1200);
+    // App switches get roasted in both modes: it's the live demo's main reaction.
+    if (!paused && !busy && Date.now() - lastTurnEnd > 4000) schedule(1200, { manual: true });
   });
 });
 
