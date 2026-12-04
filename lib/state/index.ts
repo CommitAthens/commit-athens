@@ -36,5 +36,7 @@ export function reduce(state: State, action: Action): State {
       return { ...state, cart: [...state.cart, action.item] };
     case "clearCart":
       return { ...state, cart: [] };
+    default:
+      return state;
   }
 }
