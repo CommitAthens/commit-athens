@@ -25,6 +25,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | B10 | `/api/dialogue`: best man speech heckled by two relatives (Text to Dialogue) | back | B4, B5 | review |
 | B11 | `/api/eulogy` + send-off song prompt: eulogy from 3 facts, Respect Mode aware | back | B4, B5 | review |
 | N1 | Review fixes: B6 browser audio formats + all review nits | back | B1–B8 | doing |
+| A1 | Item images (generated pastel SVGs) + Polychronis avatar | design | B1 | doing |
+| V1 | Browser MediaPipe wrapper: camera/photo → landmarks → Persona, multi-face boxes | vision | B2 | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -220,3 +222,36 @@ May edit only the files named below. Same rules: no `git commit`, verify with `n
 6. **B1, B2** (`data/*.ts`, `lib/vision/*.ts`, `lib/match/index.ts`): import types from `@/types`, not relative paths.
 
 Checks: 1) clone with consent and a small `audio/webm;codecs=opus` file → 200 `stub-clone`, without consent → 403; 2) Respect Mode `playVerdict { text: "[gasps] Lovely" }` emits `"Lovely"`; 3) `/api/sfx` with `"  bells  "` and `"bells"` gives the same cache key; 4) the verdict 400 has `x-ai-mode`; 5) `grep -rn "\.\./types\|\.\./\.\./types" data lib` finds nothing.
+
+---
+
+## A1: Item images (paths `scripts/gen-images.mjs`, `public/images/`, and the `image` fields in `data/*.ts`)
+
+No image API: generate clean, flat, pastel **SVG** illustrations with a deterministic script.
+
+Build:
+- `scripts/gen-images.mjs`: reads every item (import the compiled data or parse `data/*.ts`), writes `public/images/<id>.svg` (400×300) and is safe to re-run. Add `"images": "node scripts/gen-images.mjs"` to package.json scripts (only that line).
+- Style per kind, colours from the item's tags and its ceremony palette (Hatch `#BFE3FF`, Match `#F7D6E0`, Dispatch `#D9CCF2`, cream `#FFF9F2`, soft accents only, never black backgrounds):
+  - coffin: an elegant, friendly box shape like a luxury trunk or jewellery case, wood tone from `elegance`, a small gold handle when elegance > 0.6, a bow or ribbon when smile > 0.6. Cute, never macabre: no crosses, skulls, bodies, dark colours.
+  - soil: a wine-tasting card: a glass or small jar with layered earth in a colour derived from the name (red clay, volcanic ash grey, forest loam brown, sand), plus a tiny landscape icon.
+  - venue: a simple building or terrace silhouette with sea/sky gradient and string lights when energy > 0.6.
+- `public/images/polychronis.svg` (256×256): the concierge avatar, a friendly older Greek host with a neat moustache, bow tie and a tiny golden key pin, flat pastel style.
+- Change every item's `image` from `/images/<id>.png` to `/images/<id>.svg`.
+
+Checks: 1) one SVG per item id, all valid XML (parse them in node); 2) every `image` path exists; 3) no `#000`/`black` fills, no text containing death words; 4) re-running the script gives byte-identical files; 5) `npx next build --webpack` and `npm run lint` pass.
+
+## V1: Browser face scanner (paths `lib/vision/browser.ts`, `public/models/`, `app/dev/vision/`; may add `@mediapipe/tasks-vision` to package.json)
+
+Build:
+- Download MediaPipe's `face_landmarker.task` model into `public/models/` and load WASM files from the installed package (copy them to `public/models/wasm/` with a `postinstall`-free approach: a small `scripts/copy-mediapipe.mjs` plus a `"vision:assets"` npm script is fine). Everything runs in the browser; no image or landmark ever leaves it.
+- `lib/vision/browser.ts` (client only, starts with `"use client"` safe code, dynamic-imports `@mediapipe/tasks-vision` so server builds never load it):
+  - `createFaceScanner(opts?: { maxFaces?: number }): Promise<FaceScanner>` with
+    - `scanImage(img: HTMLImageElement | HTMLCanvasElement | ImageBitmap): FaceResult[]`
+    - `scanVideoFrame(video: HTMLVideoElement, timestampMs: number): FaceResult[]`
+    - `close(): void`
+  - `type FaceResult = { persona: Persona; box: { x: number; y: number; w: number; h: number } /* 0..1 of frame */; landmarks; blendshapes: Record<string, number> }`, persona from `personaFromLandmarks` (B2).
+  - `startCamera(video: HTMLVideoElement): Promise<() => void>` (front camera, returns stop function; clear error message when permission is denied).
+  - Uses blendshapes output (`outputFaceBlendshapes: true`), running mode switched between IMAGE and VIDEO as needed.
+- `app/dev/vision/page.tsx`: a bare developer test page (not linked from the app) with a camera button, a photo-upload input, boxes drawn over each face, and the persona plus `auntScore` printed per face. It is a dev tool for the frontend team, minimal styling.
+
+Checks: 1) `npx next build --webpack` passes and the server bundle does not include mediapipe (dynamic import only); 2) `/dev/vision` serves 200 and the model and wasm files are served from `/models/`; 3) persona mapping goes through `personaFromLandmarks`, no duplicate logic; 4) camera stop function stops all tracks; 5) no network call sends image data anywhere (grep for fetch/XHR in browser.ts).
