@@ -1,3 +1,5 @@
+import type { SoundName } from './sounds'
+
 // Colours for one persona's storefront. Applied as CSS variables (camelCase -> --kebab-case).
 export type Theme = {
   surface: string
@@ -60,6 +62,8 @@ export type Kind = {
   payLabel: string
   searchHint: string
   addressHint: string
+  /** Sound played when a button is clicked. The sounds are in src/sounds.ts. */
+  sound: SoundName
   /** Emoji that burst out of buttons when clicked. */
   effects: string[]
   /** The animated background behind the storefront. */

@@ -1,15 +1,21 @@
 import { useEffect, useRef } from 'react'
+import { playSound, type SoundName } from './sounds'
 
-// Bursts emoji and sparkles out of any button or call-to-action when it is clicked.
-export default function ClickEffects({ emoji }: { emoji: string[] }) {
+// When any button or call-to-action is clicked: plays the persona's sound,
+// and bursts emoji and sparkles out of it.
+export default function ClickEffects({ emoji, sound }: { emoji: string[]; sound?: SoundName }) {
   const layer = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
     function burst(event: MouseEvent) {
       const target = (event.target as Element | null)?.closest('button, .pay, .cta, .cart-pill')
       if (!target || !layer.current) return
+
+      // The sound switch itself stays quiet, so turning sound off is not noisy.
+      if (!target.classList.contains('sound-toggle')) playSound(sound)
+      if (still) return
 
       // Keyboard "clicks" have no pointer position, so use the middle of the button.
       const box = target.getBoundingClientRect()
@@ -46,7 +52,7 @@ export default function ClickEffects({ emoji }: { emoji: string[] }) {
 
     document.addEventListener('click', burst)
     return () => document.removeEventListener('click', burst)
-  }, [emoji])
+  }, [emoji, sound])
 
   return <div ref={layer} className="fx" aria-hidden="true" />
 }

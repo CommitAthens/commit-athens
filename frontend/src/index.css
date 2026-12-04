@@ -356,3 +356,8 @@ button:active, .pay:active, .cta:active, .cart-pill:active { transform: scale(0.
   .floater, .flyer { display: none; }
   .scenery { animation: none; }
 }
+
+.sound-toggle {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface-low); color: var(--text);
+}

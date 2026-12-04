@@ -3,7 +3,7 @@ import type { CartItem, Kind, Order, Product } from './types'
 
 const STORAGE_KEY = 'animal-shopping-v7'
 
-type State = { kind: Kind | null; cart: CartItem[]; order: Order | null; wallets: Record<string, number> }
+type State = { kind: Kind | null; cart: CartItem[]; order: Order | null; wallets: Record<string, number>; muted: boolean }
 
 type Shop = State & {
   cartCount: number
@@ -13,6 +13,9 @@ type Shop = State & {
   search: string
   setSearch(search: string): void
   chooseKind(kind: Kind): void
+  /** Replace the saved copy of the current persona with fresh data from the API. */
+  refreshKind(kinds: Kind[]): void
+  toggleMuted(): void
   /** Back to the "who are you?" picker. Wallets are kept. */
   leaveShop(): void
   setQty(product: Product, qty: number): void
@@ -20,7 +23,7 @@ type Shop = State & {
   completeOrder(order: Order): void
 }
 
-const empty: State = { kind: null, cart: [], order: null, wallets: {} }
+const empty: State = { kind: null, cart: [], order: null, wallets: {}, muted: false }
 
 function load(): State {
   try {
@@ -62,6 +65,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       setSearch('')
       setState((s) => (s.kind?.id === kind.id ? s : { ...s, kind, cart: [], order: null }))
     },
+    refreshKind: (kinds) =>
+      setState((s) => {
+        const fresh = kinds.find((k) => k.id === s.kind?.id)
+        return fresh ? { ...s, kind: fresh } : s
+      }),
+    toggleMuted: () => setState((s) => ({ ...s, muted: !s.muted })),
     leaveShop: () => {
       setSearch('')
       setState((s) => ({ ...s, kind: null, cart: [], order: null }))

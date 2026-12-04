@@ -8,7 +8,7 @@ export default function PickKind({ kinds }: { kinds: Kind[] }) {
   return (
     <main className="pick">
       <span className="chip">The Unnecessarily Necessary Store</span>
-      <h1>Welcome To SHOP. Who Are You?</h1>
+      <h1>Welcome To Totally Normal Shop. Who Are You?</h1>
       <p className="muted">Kindly tell us who is shopping, so we may fetch the right nonsense.</p>
       {kinds.length === 0 && <p className="muted">Loading…</p>}
       <div className="kinds">
