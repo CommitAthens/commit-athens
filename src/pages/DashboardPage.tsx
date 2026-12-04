@@ -10,7 +10,7 @@ import { useVoiceReactions } from "../features/voice/useVoiceReactions";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
 import { LIBRARY, itemByModelUrl } from "../shared/library";
-import { MODEL_URL, type Session } from "../shared/types";
+import { MODEL_URL, PROCESSING_MS, type Session } from "../shared/types";
 
 const POLL_MS = 1000;
 /** Remembers that the model was shown, so a page reload doesn't drop you back to the QR. */
@@ -171,8 +171,9 @@ export function DashboardPage() {
       ) : (
         <div className="flex flex-col items-center gap-6 text-center">
           <h1 className="text-4xl font-bold" data-testid="processing">
-            Reconstructing 3D model…
+            Processing your object…
           </h1>
+          <ProcessingStage />
           <div className="grid grid-cols-3 gap-3">
             {session.frames.map((f, i) => (
               <img
@@ -267,4 +268,43 @@ function Centered({ children }: { children: React.ReactNode }) {
 
 function isLocalhost() {
   return ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+}
+
+const STAGES = [
+  "Receiving video from phone",
+  "Extracting key frames",
+  "Matching features across frames",
+  "Building 3D mesh",
+  "Baking textures",
+];
+
+/** Fake reconstruction steps, spread over PROCESSING_MS (the cup is cached). */
+function ProcessingStage() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(
+      () => setI((n) => Math.min(n + 1, STAGES.length - 1)),
+      PROCESSING_MS / STAGES.length,
+    );
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <ul className="flex flex-col gap-1 text-left text-lg">
+      {STAGES.map((s, n) => (
+        <li
+          key={s}
+          className={
+            n < i
+              ? "text-emerald-400"
+              : n === i
+                ? "animate-pulse text-white"
+                : "text-slate-600"
+          }
+        >
+          {n < i ? "✓" : n === i ? "•" : "○"} {s}
+          {n === i ? "…" : ""}
+        </li>
+      ))}
+    </ul>
+  );
 }

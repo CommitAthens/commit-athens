@@ -14,9 +14,9 @@ Film a real object with your phone, see it appear as a 3D model on the laptop, t
 ## Core flow
 
 1. Laptop opens the dashboard. It shows a QR code for a new session.
-2. Phone scans the QR, opens `/capture?s=<id>`, taps "Record", films the power bank.
-3. Phone extracts 6 frames from the video and uploads them (~1 MB).
-4. Dashboard shows "Processing…" with the 6 frames for ~4 s, then loads the 3D power bank.
+2. Phone scans the QR, opens `/capture?s=<id>`, taps "Record video" (or picks one from the gallery) and films the paper cup.
+3. Phone shows a fake upload bar (~3 s). The video is never uploaded: the phone grabs 6 small stills from it (best effort, 6 s max, empty list if it fails) and sends only those.
+4. Dashboard shows "Processing your object…" with fake stages (receiving video → frames → features → mesh → textures) and the frames for ~4 s, then loads the cached paper-cup scan whatever was filmed.
 5. Webcam hand tracking (one hand, no pinch needed): the object sits between your thumb and index tip and follows your hand; opening/closing thumb–index resizes it. No hand = object stays put. Model slowly auto-spins.
 6. "Play" starts the mini game: a target ring appears; move the object into it and match its size; hold 1 s to score; next ring. 60 s round, score + end screen.
 

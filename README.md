@@ -15,7 +15,7 @@ Open **http://localhost:5173** on the laptop. The QR code points phones at the t
 
 ## How it fits together
 
-- **Phone** `/capture?s=<id>`: opening the QR link is the "scan"; it calls `POST /api/sessions/:id/frames` (no recording for now).
+- **Phone** `/capture?s=<id>`: record or pick a video, fake upload bar, then it sends 6 stills from it to `POST /api/sessions/:id/frames`. The video is never uploaded; the laptop always shows the cached paper cup.
 - **Dashboard** `/`: QR → "Reconstructing…" (4 s) → 3D viewer + hand tracking + game.
 - **3D model is cached**: a QR scan shows `public/models/library/paper-cup.glb`, our Polycam scan rebuilt in Blender with `scripts/blender/cup-lathe.py`.
 - **Laptop on localhost, phone through the tunnel**: the QR automatically uses the `npm run tunnel` URL. Open `http://localhost:5173`, not the tunnel link.
