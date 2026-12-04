@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { defaultReminderMinutes, firstArrivalCopy } from '../supabase/functions/_shared/notification-copy';
 import type { Entry, Meeting, Snapshot } from './model';
 
 export const demoMeeting = 'demo-monastiraki';
 export const demoStorage = 'poueisaire-demo-v1';
+export const demoReminderSeconds = 4;
 export const demoProfiles = [
   { id: 'michalis', name: 'Μιχάλης', avatar: 'lime' },
   { id: 'eleni', name: 'Ελένη', avatar: 'purple' },
@@ -32,7 +34,7 @@ export function makeDemo(seeded = true): Snapshot {
     members: demoProfiles.map((person) => ({ group_id, user_id: person.id })),
     meetings: [{
       id: demoMeeting, group_id, organizer_id: 'michalis', place: 'Μοναστηράκι',
-      details: 'Έξοδος μετρό προς την πλατεία', starts_at: stores, reminder_minutes: 5,
+      details: 'Έξοδος μετρό προς την πλατεία', starts_at: stores, reminder_minutes: defaultReminderMinutes,
       first_arrival_at: seeded ? first : null, closed_at: null,
     }, history],
     entries: [
@@ -63,7 +65,7 @@ export function demoArrivalNotice(data: Snapshot, meetings: Meeting[], userId: s
     const name = data.profiles.find((profile) => profile.id === arrival?.user_id)?.name;
     return {
       meetingId: meeting.id,
-      body: `${name ?? 'Κάποιος από την παρέα'} έφτασε στο σημείο «${meeting.place}». Πού είστε ρε;`,
+      ...firstArrivalCopy(name, meeting.place),
     };
   }
 }

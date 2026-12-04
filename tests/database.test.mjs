@@ -27,6 +27,9 @@ test('Τρία προφίλ, πρόσβαση, αφίξεις, λήξη και �
   `);
   await db.exec(migration);
   await db.exec(await readFile(new URL('../supabase/migrations/202612040003_dashboard.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../supabase/migrations/202612040004_faster_reminder_default.sql', import.meta.url), 'utf8'));
+  const { rows } = await db.query("select column_default from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'reminder_minutes'");
+  assert.equal(rows[0].column_default, '1');
   await db.exec(`
     create schema vault;
     create table vault.decrypted_secrets(name text, decrypted_secret text);
@@ -100,7 +103,7 @@ test('Τρία προφίλ, πρόσβαση, αφίξεις, λήξη και �
   await assert.rejects(() => arrival(eleni, meeting), /rsvp_required/);
   await assert.rejects(() => as(nikos, 'select public.set_interval($1,7)', [meeting]), /organizer_required/);
   await as(michalis, 'select public.set_interval($1,6)', [meeting]);
-  await as(michalis, 'select public.set_interval($1,5)', [meeting]);
+  await as(michalis, 'select public.set_interval($1,1)', [meeting]);
   await rsvp(eleni, meeting, 'going');
   await rsvp(nikos, meeting, 'going');
 
@@ -115,7 +118,7 @@ test('Τρία προφίλ, πρόσβαση, αφίξεις, λήξη και �
   const [{ starts_at: scheduled, first_arrival_at: recorded, next_reminder_at: next }] =
     await query('select starts_at, first_arrival_at, next_reminder_at from public.meetings where id = $1', [meeting]);
   assert.ok(first.arrived_at < scheduled);
-  assert.equal(next.getTime() - recorded.getTime(), 5 * 60_000);
+  assert.equal(next.getTime() - recorded.getTime(), 60_000);
   assert.deepEqual(await arrival(michalis, meeting), first);
   assert.equal((await query('select count(*)::int as count from net.requests'))[0].count, 1);
   await assert.rejects(() => as(michalis, 'select public.set_interval($1,7)', [meeting]), /interval_locked/);
@@ -133,7 +136,7 @@ test('Τρία προφίλ, πρόσβαση, αφίξεις, λήξη και �
     await finish(delivery, immediateTokens[index] === nikos.token ? 'sent' : 'skip');
   }
 
-  await advance(meeting, 5);
+  await advance(meeting, 1);
   await worker('select public.prepare_reminders()');
   await worker('select public.prepare_reminders()');
   const reminders = await claim();
@@ -146,7 +149,7 @@ test('Τρία προφίλ, πρόσβαση, αφίξεις, λήξη και �
   await finish(reminders[0], 'skip');
 
   await as(nikos, 'select public.set_mute($1,false)', [meeting]);
-  await advance(meeting, 10);
+  await advance(meeting, 2);
   await worker('select public.prepare_reminders()');
   const thirdReminder = (await claim())[0];
   assert.equal(await recipient(thirdReminder), nikos.token);

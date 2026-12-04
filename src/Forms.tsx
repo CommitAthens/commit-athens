@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { defaultReminderMinutes } from '../supabase/functions/_shared/notification-copy';
 import { authReturn, errorLabel, supabase } from './backend';
 import { avatars, dateLabel, localInputs, parseDate, type AvatarColor, type Group, type NewMeeting, type Profile } from './model';
 import { Avatar, Button, Icon, Input, Txt, color } from './ui';
@@ -74,7 +75,7 @@ export function MeetingForm({ groups, defaultGroup, busy, onSave }: {
   const [details, setDetails] = useState('');
   const [day, setDay] = useState(initial.day);
   const [time, setTime] = useState(initial.time);
-  const [minutes, setMinutes] = useState('5');
+  const [minutes, setMinutes] = useState(String(defaultReminderMinutes));
   const date = parseDate(day, time);
   const future = date && Date.parse(date) > Date.now();
   const validMinutes = /^\d{1,2}$/.test(minutes) && Number(minutes) >= 1 && Number(minutes) <= 60;

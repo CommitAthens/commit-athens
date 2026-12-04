@@ -4,8 +4,9 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Clipboard from 'expo-clipboard';
+import { reminderCopy } from '../supabase/functions/_shared/notification-copy';
 import { authReturn, errorLabel, rpc, supabase } from './backend';
-import { demoArrivalNotice, demoMeeting, demoProfiles, demoUpdate, makeDemo, makeEntry } from './demo';
+import { demoArrivalNotice, demoMeeting, demoProfiles, demoReminderSeconds, demoUpdate, makeDemo, makeEntry } from './demo';
 import { AuthForm, IntervalForm, MeetingForm, ProfileForm } from './Forms';
 import { MeetingScreen, PersonStack } from './MeetingScreen';
 import { dateLabel, ranking, timeLabel, type AvatarColor, type Group, type Meeting, type NewMeeting } from './model';
@@ -54,6 +55,7 @@ function Root() {
   const [historyFilter, setHistoryFilter] = useState('');
   const [invite, setInvite] = useState('');
   const [now, setNow] = useState(Date.now);
+  const [demoReminder, setDemoReminder] = useState({ key: '', sequence: 0 });
   const inAction = useRef(false);
   const scroll = useRef<ScrollView>(null);
 
@@ -74,6 +76,20 @@ function Root() {
   const currentEntries = data.entries.filter((item) => item.meeting_id === current?.id);
   const ownEntry = currentEntries.find((item) => item.user_id === userId);
   const notice = !supabase ? demoArrivalNotice(data, openMeetings, userId, now) : undefined;
+  const noticeKey = notice ? `${userId}/${notice.meetingId}` : '';
+  const noticeCopy = demoReminder.key === noticeKey && demoReminder.sequence > 0
+    ? reminderCopy(demoReminder.sequence) : notice;
+
+  useEffect(() => {
+    setDemoReminder({ key: noticeKey, sequence: 0 });
+    if (!noticeKey) return;
+    let sequence = 0;
+    const timer = setInterval(() => {
+      sequence += 1;
+      setDemoReminder({ key: noticeKey, sequence });
+    }, demoReminderSeconds * 1000);
+    return () => clearInterval(timer);
+  }, [noticeKey]);
 
   useEffect(() => {
     if (tab === 'meeting' && displayed !== currentId) setDisplayed(currentId);
@@ -318,12 +334,12 @@ function Root() {
         </View>}
         {!app.loading && !userId && <AuthForm />}
         {!!userId && tab === 'meeting' && <>
-          {notice && !compact && <Pressable accessibilityRole="button" accessibilityHint="Ανοίγει τη συνάντηση"
+          {notice && noticeCopy && !compact && <Pressable accessibilityRole="button" accessibilityHint="Ανοίγει τη συνάντηση"
             onPress={() => showMeeting(notice.meetingId)} style={styles.notice}>
             <Icon name="notifications" size={19} tint={color.lime} />
             <View style={styles.titleColumn}>
-              <Txt style={styles.noticeLabel}>Ειδοποίηση επίδειξης</Txt>
-              <Txt accessibilityLiveRegion="polite">{notice.body}</Txt>
+              <Txt style={styles.noticeLabel}>{noticeCopy.title}</Txt>
+              <Txt accessibilityLiveRegion={modal === 'notifications' ? 'none' : 'polite'}>{noticeCopy.body}</Txt>
             </View>
             <Icon name="chevron-forward" size={16} tint={color.muted} />
           </Pressable>}
@@ -454,8 +470,12 @@ function Root() {
             setModal(undefined);
           }, true)} />
       </>}
-      {modal === 'notifications' && (notice ? <>
-        <Txt accessibilityLiveRegion="polite" style={styles.noticeLabel}>{notice.body}</Txt>
+      {modal === 'notifications' && (notice && noticeCopy ? <>
+        <View style={styles.noticeCard}>
+          <Txt style={styles.noticeLabel}>{noticeCopy.title}</Txt>
+          <Txt accessibilityLiveRegion="polite">{noticeCopy.body}</Txt>
+        </View>
+        <Txt style={styles.secondary}>Νέα υπενθύμιση επίδειξης κάθε {demoReminderSeconds}″.</Txt>
         <Button label="Άνοιγμα συνάντησης" icon="location-outline" variant="main"
           onPress={() => { showMeeting(notice.meetingId); setModal(undefined); }} />
       </> : <>
@@ -533,6 +553,7 @@ const styles = StyleSheet.create({
   notice: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 13,
     backgroundColor: '#232921', borderRadius: 13, borderWidth: 1, borderColor: '#58643A' },
   noticeLabel: { color: color.lime, fontWeight: '800', fontSize: 13 },
+  noticeCard: { gap: 5, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#58643A', backgroundColor: '#232921' },
   profileButton: { minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: color.lineStrong, paddingHorizontal: 5,
     paddingRight: 9, flexDirection: 'row', alignItems: 'center', gap: 7 },
   profileName: { fontWeight: '800', maxWidth: 106, fontSize: 13 },

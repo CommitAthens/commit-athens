@@ -1,16 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { firstArrivalCopy, reminderCopy } from "../_shared/notification-copy.ts";
 
 type Claim = { delivery_id: number; attempt: number };
 type Payload = { token: string; meeting_id: string; place: string; first_name: string | null; sequence: number };
 type Receipt = { delivery_id: number; expo_ticket: string };
 type ExpoItem = { status: "ok" | "error"; id?: string; details?: { error?: string } };
 
-const reminders = [
-  "Το «σε 5 λεπτά είμαι εκεί» μόλις ανανεώθηκε 😅",
-  "Κρατάμε ακόμα τη θέση σου. Το ίδιο κι ο σερβιτόρος. 👀",
-  "Να παραγγείλουμε ή είσαι όντως στη γωνία; 🍟",
-  "Η παρέα ακόμα σε περιμένει. Στείλε ένα σήμα ζωής. 🛸",
-];
 const workerSecret = Deno.env.get("PUSH_WORKER_SECRET") ?? "";
 const expoAccessToken = Deno.env.get("EXPO_ACCESS_TOKEN");
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -45,10 +40,7 @@ async function send(claims: Claim[]) {
   if (eligible.length) {
     const messages = eligible.map(({ payload }) => ({
       to: payload.token,
-      title: payload.sequence === 0 ? "Κάποιος έφτασε! 📍" : "Πού είσαι ρε;",
-      body: payload.sequence === 0
-        ? `${payload.first_name} έφτασε στο σημείο «${payload.place}». Πού είστε ρε;`
-        : reminders[(payload.sequence - 1) % reminders.length],
+      ...(payload.sequence === 0 ? firstArrivalCopy(payload.first_name, payload.place) : reminderCopy(payload.sequence)),
       data: { meetingId: payload.meeting_id },
       channelId: "meetings",
       sound: "default",

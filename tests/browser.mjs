@@ -16,7 +16,7 @@ async function visible(locator) {
 const tab = (page, name) => page.getByRole('tab', { name });
 const arrival = (page) => page.getByRole('button').filter({ hasText: 'Έφτασα!' });
 const mute = (page) => page.getByRole('switch', { name: 'Υπενθυμίσεις για αυτή τη συνάντηση' });
-const firstNotice = (page) => page.getByText('Μιχάλης έφτασε στο σημείο «Μοναστηράκι». Πού είστε ρε;', { exact: true });
+const firstNotice = (page) => page.getByText('Μιχάλης έφτασε στο «Μοναστηράκι». Η καρέκλα σου ζήτησε επίδομα αναμονής.', { exact: true });
 
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'el-GR' });
@@ -40,11 +40,14 @@ try {
 
   const secondView = await desktop.newPage();
   await secondView.goto(base);
+  await secondView.bringToFront();
   await visible(secondView.getByText('1/3 έφτασαν'));
   await visible(firstNotice(secondView));
   await secondView.getByRole('button', { name: 'Ειδοποιήσεις επίδειξης' }).click();
+  await visible(secondView.getByRole('dialog').getByText(
+    'Οι πατάτες σε κήρυξαν αγνοούμενο. Η δίκη ξεκινάει με κέτσαπ.', { exact: true },
+  ));
   await secondView.getByRole('button', { name: 'Άνοιγμα συνάντησης' }).click();
-  await secondView.bringToFront();
   await arrival(secondView).click();
   await visible(secondView.getByText('Έφτασες στις 21:04', { exact: true }));
   assert.equal(await firstNotice(secondView).count(), 0);
@@ -102,6 +105,7 @@ try {
   await visible(page.getByText('Βραδινή βόλτα', { exact: true }));
   await page.getByText('Νέα συνάντηση', { exact: true }).last().click();
   await page.getByRole('textbox', { name: 'Σημείο συνάντησης' }).fill('Σύνταγμα');
+  assert.equal(await page.getByRole('textbox', { name: 'Υπενθύμιση κάθε πόσα λεπτά (1–60)' }).inputValue(), '1');
   await page.getByText('Δημιουργία συνάντησης', { exact: true }).click();
   await visible(page.getByRole('heading', { name: 'Σύνταγμα' }));
   await profile(page, 'Μιχάλης');
@@ -134,7 +138,7 @@ try {
   assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await tab(mobile, 'Ιστορικό').click();
   await visible(mobile.getByText('Πετράλωνα', { exact: true }));
-  console.log('Επιτυχία: τρία προφίλ, συγχρονισμός σε δύο καρτέλες, σίγαση, προσκλήσεις, άφιξη, λήξη και διάταξη κινητού.');
+  console.log('Επιτυχία: τρία προφίλ, συγχρονισμός, επαναλαμβανόμενη ειδοποίηση, σίγαση, προσκλήσεις, άφιξη, λήξη και διάταξη κινητού.');
 } finally {
   await browser.close();
 }
