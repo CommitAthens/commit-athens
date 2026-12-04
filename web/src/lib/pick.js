@@ -1,5 +1,5 @@
 // Τυχαία επιλογή περιεχομένου χωρίς επαναλήψεις: κάθε "τράπουλα" μοιράζεται ολόκληρη πριν ξαναανακατευτεί.
-import { MEMES, REACTIONS, SONGS } from './extras.js'
+import { MEMES, ORIGINAL_LINES, REACTIONS, SONGS } from './extras.js'
 import { TEXTS } from './i18n.js'
 
 const decks = new Map()
@@ -28,5 +28,6 @@ export function pickContent(tier) {
     meme: draw(`meme-${tier}`, MEMES[tier].length),
     reaction: draw(`reaction-${tier}`, REACTIONS[tier].length),
     song: draw(`song-${tier}`, SONGS.el[tier].length),
+    line: draw(`line-${tier}`, ORIGINAL_LINES[tier].length),
   }
 }

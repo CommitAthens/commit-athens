@@ -1,7 +1,7 @@
 import MemeCard from './MemeCard.jsx'
 import SongCard from './SongCard.jsx'
 import ExReaction from './ExReaction.jsx'
-import { MEMES, REACTIONS, SONGS } from '../lib/extras.js'
+import { MEMES, ORIGINAL_LINES, REACTIONS, SONGS } from '../lib/extras.js'
 
 // Σε κινητό και tablet όλα είναι σε μία στήλη. Σε PC γίνονται τρεις στήλες που χωράνε σε μία οθόνη.
 const COLUMN = 'flex min-w-0 flex-col gap-4 lg:min-h-0 lg:gap-3'
@@ -56,7 +56,7 @@ export default function Results({ t, lang, result, message, onEdit, onReset }) {
       </div>
 
       <div className={`${COLUMN} lg:justify-center`}>
-        <SongCard song={SONGS[lang][tier][picks.song]} lang={lang} t={t.results} />
+        <SongCard song={SONGS[lang][tier][picks.song]} line={ORIGINAL_LINES[tier][picks.line][lang]} t={t.results} />
 
         {flags.length > 0 && (
           <ul className="flex flex-wrap justify-center gap-2 lg:gap-1.5">

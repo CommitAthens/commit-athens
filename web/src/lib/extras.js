@@ -63,56 +63,57 @@ export const MEMES = {
 }
 
 // Το "vibe" είναι δικό μας κείμενο. Δεν αντιγράφουμε στίχους (πνευματικά δικαιώματα), βάζουμε μόνο link.
-const song = (artist, title, el, en) => {
+const song = (player, artist, title, el, en) => {
   const query = (text) => encodeURIComponent(`${artist} ${title}${text}`)
   return {
     artist,
     title,
     vibe: { el, en },
+    playerUrl: `https://embed.music.apple.com/${player}`,
     listenUrl: `https://www.youtube.com/results?search_query=${query('')}`,
     lyricsUrl: `https://www.google.com/search?q=${query(' lyrics')}`,
   }
 }
 
-const naSoun = song('Μιχάλης Χατζηγιάννης & Δέσποινα Ολυμπίου', 'Να ’σουν αλλιώς',
+const naSoun = song('gr/album/na-soun-allios/1842603403?i=1842603531', 'Μιχάλης Χατζηγιάννης & Δέσποινα Ολυμπίου', 'Να ’σουν αλλιώς',
   'Για όταν ξαναγράφεις το παρελθόν στο μυαλό σου.', 'For when you rewrite the past in your head.')
-const dodeka = song('Άννα Βίσση', 'Δώδεκα',
+const dodeka = song('gr/album/dodeka/1656901866?i=1656902929', 'Άννα Βίσση', 'Δώδεκα',
   'Για όταν κοιτάς το ρολόι και το κινητό εναλλάξ.', 'For when you keep checking the clock, then your phone.')
-const ypofero = song('Δέσποινα Βανδή', 'Υποφέρω',
+const ypofero = song('gr/album/ipofero/1444430478?i=1444430480', 'Δέσποινα Βανδή', 'Υποφέρω',
   'Για drama σε πλήρη ένταση, με τα παράθυρα κλειστά.', 'For full-volume drama with the windows shut.')
-const nyxta = song('Αντώνης Ρέμος', 'Η νύχτα δυο κομμάτια',
+const nyxta = song('gr/album/h-nixta-dio-kommatia/1607658796?i=1607658797', 'Αντώνης Ρέμος', 'Η νύχτα δυο κομμάτια',
   'Για τις 3 το πρωί που όλα μοιάζουν καλή ιδέα.', 'For 3 a.m., when everything looks like a good idea.')
-const party = song('Billie Eilish', 'when the party’s over',
+const party = song('us/album/when-the-partys-over/1450695723?i=1450695872', 'Billie Eilish', 'when the party’s over',
   'Για την ησυχία αφού φύγουν όλοι.', 'For the silence after everyone goes home.')
-const happier = song('Olivia Rodrigo', 'happier',
+const happier = song('us/album/happier/1560734944?i=1560735859', 'Olivia Rodrigo', 'happier',
   'Για όταν λες "χαίρομαι για σένα" και δεν το εννοείς 100%.', 'For saying "happy for you" and meaning it about 40%.')
-const heather = song('Conan Gray', 'Heather',
+const heather = song('us/album/heather/1491987854?i=1491987867', 'Conan Gray', 'Heather',
   'Για σιωπηλή ζήλια με ακουστικά.', 'For quiet jealousy with headphones on.')
-const falling = song('Harry Styles', 'Falling',
+const falling = song('us/album/falling/1485802965?i=1485802975', 'Harry Styles', 'Falling',
   'Για υπαρξιακά στο μπαλκόνι.', 'For existential moments on the balcony.')
-const license = song('Olivia Rodrigo', 'drivers license',
+const license = song('us/album/drivers-license/1560734944?i=1560735480', 'Olivia Rodrigo', 'drivers license',
   'Για βόλτες που "τυχαία" περνάνε από τη γειτονιά του πρώην.', 'For drives that "accidentally" pass your ex’s street.')
-const broke = song('Tate McRae', 'you broke me first',
+const broke = song('us/album/you-broke-me-first-bedroom-sessions/1545225864?i=1545225867', 'Tate McRae', 'you broke me first',
   'Για όταν θυμάσαι ποιος το ξεκίνησε.', 'For when you remember who started it.')
-const maniac = song('Conan Gray', 'Maniac',
+const maniac = song('us/album/maniac/1491987854?i=1491987859', 'Conan Gray', 'Maniac',
   'Για όταν ο πρώην ξαναεμφανίζεται από το πουθενά.', 'For when your ex pops up out of nowhere.')
-const nobody = song('SZA', 'Nobody Gets Me',
+const nobody = song('us/album/nobody-gets-me/1658650093?i=1658650791', 'SZA', 'Nobody Gets Me',
   'Για να πείσεις τον εαυτό σου ότι ήταν μοναδικό.', 'For convincing yourself it was one of a kind.')
-const loved = song('Lewis Capaldi', 'Someone You Loved',
+const loved = song('us/album/someone-you-loved/1452618876?i=1452619054', 'Lewis Capaldi', 'Someone You Loved',
   'Για κλάμα στο μπάνιο με καλή ακουστική.', 'For crying in the bathroom for the acoustics.')
-const someone = song('Adele', 'Someone Like You',
+const someone = song('us/album/someone-like-you/1544491232?i=1544491998', 'Adele', 'Someone Like You',
   'Το επίσημο soundtrack του stalking στο προφίλ.', 'The official soundtrack of profile stalking.')
-const traitor = song('Olivia Rodrigo', 'traitor',
+const traitor = song('us/album/traitor/1560734944?i=1560735476', 'Olivia Rodrigo', 'traitor',
   'Για όταν βλέπεις με ποιον βγαίνει τώρα.', 'For when you see who they’re dating now.')
-const goodbyes = song('Sam Smith', 'Too Good at Goodbyes',
+const goodbyes = song('us/album/too-good-at-goodbyes/1440899798?i=1440900165', 'Sam Smith', 'Too Good at Goodbyes',
   'Για τον δέκατο "τελευταίο" αποχαιρετισμό.', 'For your tenth "final" goodbye.')
-const tooWell = song('Taylor Swift', 'All Too Well',
+const tooWell = song('us/album/all-too-well-taylors-version/1590368448?i=1590368456', 'Taylor Swift', 'All Too Well',
   'Για όταν θυμάσαι κάθε λεπτομέρεια, δυστυχώς.', 'For remembering every single detail, unfortunately.')
-const missYou = song('Gracie Abrams', 'I miss you, I’m sorry',
+const missYou = song('us/album/i-miss-you-im-sorry/1521724990?i=1521724998', 'Gracie Abrams', 'I miss you, I’m sorry',
   'Για το μήνυμα που ξέρεις ότι δεν πρέπει να στείλεις.', 'For the text you know you shouldn’t send.')
-const allIAsk = song('Adele', 'All I Ask',
+const allIAsk = song('us/album/all-i-ask/1544494115?i=1544494912', 'Adele', 'All I Ask',
   'Για "μόνο μία τελευταία φορά".', 'For "just one last time".')
-const wrecking = song('Miley Cyrus', 'Wrecking Ball',
+const wrecking = song('us/album/wrecking-ball/1460315055?i=1460315319', 'Miley Cyrus', 'Wrecking Ball',
   'Για όταν τα γκρέμισες όλα με ένα SEND.', 'For when one SEND knocked everything down.')
 
 export const SONGS = {
@@ -128,6 +129,36 @@ export const SONGS = {
     high: [loved, someone, traitor, goodbyes],
     max: [tooWell, missYou, allIAsk, wrecking],
   },
+}
+
+// Δικοί μας, πρωτότυποι "στίχοι" του OopSend. Δεν προέρχονται από κανένα τραγούδι.
+const line = (el, en) => ({ el, en })
+
+export const ORIGINAL_LINES = {
+  low: [
+    line('Σου έγραψα ένα "γεια" χωρίς πολλά,\nκράτησα τα υπόλοιπα για μένα.',
+      'I sent a small hello and nothing more,\nI kept the rest behind my own front door.'),
+    line('Δεν κλαίω, απλώς θυμήθηκα,\nένα τραγούδι και σε ρώτησα.',
+      'I’m not crying, I just recalled your name,\none quiet evening, nothing like a flame.'),
+  ],
+  mid: [
+    line('Βλέπω το "online" και παγώνω,\nγράφω, σβήνω, και πάλι μόνος ο τόνος.',
+      'Your little green dot keeps me wide awake,\nI type, erase, and call it a mistake.'),
+    line('Είπα πως τέλειωσα μαζί σου,\nκι όμως ακόμα ψάχνω το προφίλ σου.',
+      'I swore that I was over you in May,\nI checked your profile twice again today.'),
+  ],
+  high: [
+    line('Διαβάστηκε στις τρεις και κάτι,\nκι εγώ μετράω το ταβάνι κομμάτι κομμάτι.',
+      'You read it somewhere after half past three,\nthe ceiling’s all the answer left for me.'),
+    line('Σου άφησα το φως αναμμένο,\nσ’ ένα μήνυμα ήδη ξεχασμένο.',
+      'You left me on read, I left the light on,\nstill waiting for a ping that’s long gone.'),
+  ],
+  max: [
+    line('Έγραψα "γύρνα" με κεφαλαία,\nκι έμεινα εγώ κι η μπαταρία η τελευταία.',
+      'I wrote "come back" in letters ten feet tall,\nmy battery died before you read it all.'),
+    line('Έστειλα όλη την καρδιά μου,\nκι έγινε screenshot η συμφορά μου.',
+      'I sent my whole heart in a single scroll,\nit’s now a screenshot on your friends’ group poll.'),
+  ],
 }
 
 // Η φανταστική αντίδραση του πρώην. Εμφανίζεται μόνο μία κάθε φορά.
