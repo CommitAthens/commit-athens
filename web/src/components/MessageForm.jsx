@@ -23,7 +23,7 @@ export default function MessageForm({ t, message, onChange, onSend }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 p-4 sm:p-6">
         <label htmlFor="message" className="font-extrabold">
           {t.label}
         </label>
@@ -47,7 +47,7 @@ export default function MessageForm({ t, message, onChange, onSend }) {
               key={example}
               type="button"
               onClick={() => onChange(example)}
-              className="cursor-pointer rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-bold hover:bg-lime"
+              className="cursor-pointer rounded-full border-2 border-ink bg-white px-3 py-2 text-sm font-bold hover:bg-lime sm:py-1"
             >
               {example}
             </button>

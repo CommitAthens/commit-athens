@@ -30,22 +30,25 @@ export default function App() {
   }
 
   return (
-    <div className="relative mx-auto min-h-screen w-full">
+    <div className="relative min-h-dvh w-full">
       <LanguageToggle lang={lang} onChange={setLang} label={t.languagePicker} />
 
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-4 pt-20 pb-8">
-        <Header t={t} />
+      {/* Κινητό και tablet: μία στήλη. Laptop και πάνω: τίτλος αριστερά, περιεχόμενο δεξιά. */}
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 px-4 pt-20 pb-8 md:max-w-xl md:gap-8 md:pt-24 lg:max-w-6xl lg:px-8">
+        <div className="flex flex-1 flex-col gap-6 md:gap-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 xl:gap-20">
+          <Header t={t} />
 
-        <main className="flex flex-1 flex-col justify-center">
-          {screen === 'form' && <MessageForm t={t.form} message={message} onChange={setMessage} onSend={handleSend} />}
-          {screen === 'loading' && <LoadingScreen steps={t.loading} onDone={showResult} />}
-          {screen === 'result' &&
-            (result.crisis ? (
-              <CrisisNotice t={t.crisis} onBack={edit} />
-            ) : (
-              <Results t={t} result={result} message={message} onEdit={edit} onReset={reset} />
-            ))}
-        </main>
+          <main className="flex min-w-0 flex-1 flex-col justify-center">
+            {screen === 'form' && <MessageForm t={t.form} message={message} onChange={setMessage} onSend={handleSend} />}
+            {screen === 'loading' && <LoadingScreen steps={t.loading} onDone={showResult} />}
+            {screen === 'result' &&
+              (result.crisis ? (
+                <CrisisNotice t={t.crisis} onBack={edit} />
+              ) : (
+                <Results t={t} result={result} message={message} onEdit={edit} onReset={reset} />
+              ))}
+          </main>
+        </div>
 
         <footer className="text-center text-xs font-bold opacity-70">{t.footer}</footer>
       </div>

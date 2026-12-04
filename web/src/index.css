@@ -30,7 +30,7 @@
 }
 
 body {
-  @apply min-h-screen bg-linear-to-br from-violet-300 via-pink-200 to-amber-100 bg-fixed font-sans text-ink antialiased;
+  @apply min-h-dvh bg-linear-to-br from-violet-300 via-pink-200 to-amber-100 bg-fixed font-sans text-ink antialiased;
 }
 
 /* Neo-brutalist κάρτα και κουμπί, χρησιμοποιούνται σε όλες τις οθόνες */

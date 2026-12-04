@@ -7,27 +7,32 @@ export default function Results({ t, result, message, onEdit, onReset }) {
         {message.trim()}
       </p>
 
-      <div className="card p-6 text-center">
-        <p className="text-6xl" aria-hidden="true">{emoji}</p>
+      <div className="card p-5 text-center sm:p-6">
+        <p className="text-5xl sm:text-6xl" aria-hidden="true">{emoji}</p>
         <h2 className="mt-2 text-2xl font-extrabold">{t.verdicts[tier]}</h2>
-        <p className="mt-4 text-7xl font-extrabold tracking-tighter">{regret}%</p>
+        <p className="mt-3 text-6xl font-extrabold tracking-tighter sm:text-7xl">{regret}%</p>
         <p className="font-extrabold uppercase">{t.results.regret}</p>
         <div className="mt-3 h-5 overflow-hidden rounded-full border-3 border-ink bg-white">
           <div className="h-full bg-hotpink" style={{ width: `${regret}%` }} />
         </div>
       </div>
 
-      <div className="card flex items-center justify-between gap-4 bg-sky p-5">
-        <div>
-          <p className="font-extrabold uppercase">{t.results.cryingTime}</p>
-          <p className="text-4xl font-extrabold">{cryingHours.toLocaleString(t.locale)} {t.results.hours}</p>
+      {/* Από tablet και πάνω οι δύο κάρτες μπαίνουν δίπλα δίπλα */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="card flex items-center justify-between gap-4 bg-sky p-5 sm:flex-col-reverse sm:justify-center sm:gap-2 sm:text-center">
+          <div>
+            <p className="text-sm font-extrabold uppercase">{t.results.cryingTime}</p>
+            <p className="text-3xl font-extrabold min-[360px]:text-4xl">
+              {cryingHours.toLocaleString(t.locale)} {t.results.hours}
+            </p>
+          </div>
+          <span className="text-5xl" aria-hidden="true">😭</span>
         </div>
-        <span className="text-5xl" aria-hidden="true">😭</span>
-      </div>
 
-      <div className="card -rotate-1 bg-lime p-5">
-        <p className="text-sm font-extrabold uppercase">{t.results.roast}</p>
-        <p className="mt-1 text-xl font-extrabold">{t.roasts[tier][roastIndex]}</p>
+        <div className="card flex -rotate-1 flex-col justify-center bg-lime p-5">
+          <p className="text-sm font-extrabold uppercase">{t.results.roast}</p>
+          <p className="mt-1 text-lg font-extrabold min-[360px]:text-xl sm:text-lg">{t.roasts[tier][roastIndex]}</p>
+        </div>
       </div>
 
       {flags.length > 0 && (
