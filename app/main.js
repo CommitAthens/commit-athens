@@ -8,6 +8,7 @@ const { captureScreen } = require('./src/capture');
 const { roast } = require('./src/brain');
 const { speak } = require('./src/voice');
 const { runAction } = require('./src/actions');
+const { watchApps, frontApp, frontWindowTitle } = require('./src/watcher');
 
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
@@ -22,6 +23,9 @@ let busy = false;
 let lastAction = 0;
 let recent = [];
 let resolveDone = null;
+let turnCount = 0;
+let switchedTo = null; // app the human just switched to, roasted on the next turn
+let lastTurnEnd = 0;
 
 function assetList(dir, exts) {
   const full = path.join(__dirname, 'assets', dir);
@@ -77,8 +81,13 @@ async function turn() {
   busy = true;
   try {
     win.webContents.send('filler');
-    const img = await captureScreen();
-    const { line, action } = await roast(img, recent);
+    const switched = switchedTo;
+    switchedTo = null;
+    // Screenshot, app name and window title in parallel; the title lookup is slow and may come back empty.
+    const [img, app, title] = await Promise.all([captureScreen(), frontApp(), frontWindowTitle()]);
+    turnCount += 1;
+    console.log(`[ctx] #${turnCount} app=${app} title=${title.slice(0, 60)}${switched ? ' (switched)' : ''}`);
+    const { line, action } = await roast(img, recent, { app, title, switched: Boolean(switched), turn: turnCount });
     recent = [...recent, line].slice(-5);
     if (paused) return;
     const voice = await speak(line);
@@ -93,7 +102,9 @@ async function turn() {
     console.error('[turn] failed:', e.message);
   } finally {
     busy = false;
-    schedule();
+    lastTurnEnd = Date.now();
+    // If they switched app mid-roast, react to it soon instead of waiting the full timer.
+    schedule(switchedTo ? 1500 : undefined);
   }
 }
 
@@ -130,6 +141,12 @@ app.whenReady().then(() => {
   createWindow();
   registerHotkeys();
   schedule(3000);
+  // React within ~2 s when the human switches app (stage: "open Instagram!").
+  watchApps((app) => {
+    console.log(`[switch] ${app}`);
+    switchedTo = app;
+    if (!paused && !busy && Date.now() - lastTurnEnd > 4000) schedule(1200);
+  });
 });
 
 app.on('will-quit', () => globalShortcut.unregisterAll());

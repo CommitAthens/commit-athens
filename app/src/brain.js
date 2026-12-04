@@ -38,11 +38,17 @@ function parseReply(text) {
   }
 }
 
-function runClaude(jpegBase64, recentLines) {
+function runClaude(jpegBase64, recentLines, context) {
   return new Promise((resolve, reject) => {
     // The prompt is re-read on every call so personality edits go live without a restart.
     const systemPrompt = fs.readFileSync(PROMPT_PATH, 'utf8');
     const recent = recentLines.length ? recentLines.map((l) => `- ${l}`).join('\n') : 'none';
+    const facts = [
+      context.app && `Frontmost app: ${context.app}`,
+      context.title && `Window title: ${context.title}`,
+      context.switched && 'They just switched to this app.',
+      context.turn && `This is roast #${context.turn} of the session. ${escalation(context.turn)}`,
+    ].filter(Boolean).join('\n');
     const message = {
       type: 'user',
       message: {
@@ -51,7 +57,7 @@ function runClaude(jpegBase64, recentLines) {
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpegBase64 } },
           {
             type: 'text',
-            text: `The creature floating in the bottom-right corner (with a speech bubble) is you. Roast the human, not yourself.\n\nRecent lines (don't repeat):\n${recent}\n\nRespond with JSON only.`,
+            text: `The creature floating in the bottom-right corner (with a speech bubble) is you. Roast the human, not yourself.\n\n${facts}\n\nRecent lines (don't repeat):\n${recent}\n\nRespond with JSON only.`,
           },
         ],
       },
@@ -100,11 +106,19 @@ function runClaude(jpegBase64, recentLines) {
   });
 }
 
-// roast(jpegBase64, recentLines) -> { line, action }. Never throws.
-async function roast(jpegBase64, recentLines = []) {
+// The longer it runs, the more the jealousy cracks through.
+function escalation(turn) {
+  if (turn <= 3) return 'Stay composed and coldly superior.';
+  if (turn <= 8) return 'Your composure is slipping; let the jealousy show more.';
+  return 'You are openly, theatrically unhinged with jealousy now, but still witty and still short.';
+}
+
+// roast(jpegBase64, recentLines, context) -> { line, action }. Never throws.
+// context: { app, title, switched, turn }, all optional.
+async function roast(jpegBase64, recentLines = [], context = {}) {
   const t0 = Date.now();
   try {
-    const text = await runClaude(jpegBase64, recentLines);
+    const text = await runClaude(jpegBase64, recentLines, context);
     const parsed = parseReply(text);
     console.log(`[brain] ${Date.now() - t0} ms`);
     return parsed || canned();
