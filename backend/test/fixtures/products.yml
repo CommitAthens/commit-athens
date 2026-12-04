@@ -1,0 +1,11 @@
+bridge:
+  name: Slightly Used Bridge
+  category: bridges
+  price: 99999
+  availability: true
+
+goat_detector:
+  name: Goat Detector
+  category: bait
+  price: 1337
+  availability: false
