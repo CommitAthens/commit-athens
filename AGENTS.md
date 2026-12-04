@@ -2,6 +2,8 @@
 
 Hackathon project. Keep things simple and easy.
 
+Short link to this repo: https://pav.gg/animal
+
 ## The idea
 
 An eshop whose customers are not people. The customer is an animal, or a thing like a car. It can also be a character, like Hercules.
