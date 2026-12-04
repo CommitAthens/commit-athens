@@ -38,6 +38,9 @@ body {
   transition: opacity 200ms ease, transform 200ms ease;
 }
 #bubble.hidden { opacity: 0; transform: translateY(6px); }
+/* Spontaneous song: a small, harmless flourish on the speech bubble. */
+.singing #bubble { box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35); }
+.singing #bubble::before { content: "♪ "; color: #c084fc; }
 
 #character { width: 140px; height: 140px; position: relative; }
 #sprite { display: none; width: 100%; height: 100%; object-fit: contain; }

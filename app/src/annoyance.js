@@ -3,9 +3,10 @@
 
 const LEVELS = {
   //          seconds between ads / dialogs   chance per event
-  mild: { ad: [90, 150], dialog: [120, 200], sfx: 0.3, react: 0.2 },
-  spicy: { ad: [40, 80], dialog: [60, 110], sfx: 0.6, react: 0.35 },
-  unhinged: { ad: [15, 30], dialog: [20, 40], sfx: 0.9, react: 0.5 },
+  mild: { ad: [90, 150], dialog: [120, 200], sing: [240, 420], singChance: 0.35, sfx: 0.3, react: 0.2 },
+  spicy: { ad: [40, 80], dialog: [60, 110], sing: [150, 270], singChance: 0.55, sfx: 0.6, react: 0.35 },
+  // Even unhinged keeps a minute between songs: annoying, not a work stopper.
+  unhinged: { ad: [15, 30], dialog: [20, 40], sing: [75, 140], singChance: 0.8, sfx: 0.9, react: 0.5 },
 };
 const ORDER = ['mild', 'spicy', 'unhinged'];
 

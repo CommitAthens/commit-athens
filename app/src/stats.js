@@ -3,7 +3,7 @@
 
 const started = Date.now();
 const apps = {};
-const counts = { roasts: 0, pokes: 0, help: 0, ads: 0, actions: 0 };
+const counts = { roasts: 0, pokes: 0, help: 0, ads: 0, actions: 0, songs: 0 };
 
 const COMMENTS = ['Riveting.', 'Fascinating. Truly.', 'I counted. Sadly.', 'Bold strategy.', 'Each one more disappointing.', 'A cry for help, really.'];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -32,6 +32,7 @@ function report() {
   for (const [name, n] of topApps(2)) parts.push(`You opened ${name} ${times(n)}. ${pick(COMMENTS)}`);
   if (counts.pokes) parts.push(`You poked me ${times(counts.pokes)}. I'm filing a complaint.`);
   if (counts.help) parts.push(`You asked me for help ${times(counts.help)}. I said no every time. Growth.`);
+  if (counts.songs) parts.push(`I sang to you ${times(counts.songs)}. You did not ask. I continue.`);
   parts.push(`I roasted you ${times(counts.roasts)} and you're still here. Report ends.`);
   return parts.join(' ');
 }

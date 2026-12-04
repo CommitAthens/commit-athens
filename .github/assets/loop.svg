@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 240" width="1100" height="240" role="img" aria-labelledby="title desc">
+  <title id="title">The roast loop</title>
+  <desc id="desc">Five steps: screen, capture, Claude, voice, chaos — then back again every 8 to 15 seconds.</desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#4fbb77"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="240" rx="12" fill="#0a100d"/>
+  <rect width="1100" height="240" rx="12" fill="none" stroke="#1e3b2b"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <text x="40" y="38" font-size="14" letter-spacing="2" fill="#6ee7a0">THE LOOP  —  ONE ROAST EVERY 8–15 SECONDS</text>
+
+    <g>
+      <rect x="40" y="58" width="180" height="102" rx="8" fill="#101a14" stroke="#2b5c3f"/>
+      <text x="58" y="84" font-size="12" fill="#4fbb77">01</text>
+      <text x="58" y="112" font-size="19" font-weight="700" fill="#eaf5ee">SCREEN</text>
+      <text x="58" y="137" font-size="12" fill="#8fb09b">sees what you're</text>
+      <text x="58" y="153" font-size="12" fill="#8fb09b">doing (and judges)</text>
+    </g>
+    <g>
+      <rect x="250" y="58" width="180" height="102" rx="8" fill="#101a14" stroke="#2b5c3f"/>
+      <text x="268" y="84" font-size="12" fill="#4fbb77">02</text>
+      <text x="268" y="112" font-size="19" font-weight="700" fill="#eaf5ee">CAPTURE</text>
+      <text x="268" y="137" font-size="12" fill="#8fb09b">downscaled JPEG of</text>
+      <text x="268" y="153" font-size="12" fill="#8fb09b">the primary display</text>
+    </g>
+    <g>
+      <rect x="460" y="58" width="180" height="102" rx="8" fill="#101a14" stroke="#2b5c3f"/>
+      <text x="478" y="84" font-size="12" fill="#4fbb77">03</text>
+      <text x="478" y="112" font-size="19" font-weight="700" fill="#eaf5ee">CLAUDE</text>
+      <text x="478" y="137" font-size="12" fill="#8fb09b">local CLI picks a</text>
+      <text x="478" y="153" font-size="12" fill="#8fb09b">line + one small sin</text>
+    </g>
+    <g>
+      <rect x="670" y="58" width="180" height="102" rx="8" fill="#101a14" stroke="#2b5c3f"/>
+      <text x="688" y="84" font-size="12" fill="#4fbb77">04</text>
+      <text x="688" y="112" font-size="19" font-weight="700" fill="#eaf5ee">VOICE</text>
+      <text x="688" y="137" font-size="12" fill="#8fb09b">ElevenLabs — or the</text>
+      <text x="688" y="153" font-size="12" fill="#8fb09b">macOS say fallback</text>
+    </g>
+    <g>
+      <rect x="880" y="58" width="180" height="102" rx="8" fill="#14241a" stroke="#4fbb77"/>
+      <text x="898" y="84" font-size="12" fill="#7dffa8">05</text>
+      <text x="898" y="112" font-size="19" font-weight="700" fill="#eaf5ee">CHAOS</text>
+      <text x="898" y="137" font-size="12" fill="#8fb09b">says it, maybe drags</text>
+      <text x="898" y="153" font-size="12" fill="#8fb09b">your cursor away</text>
+    </g>
+
+    <line x1="222" y1="109" x2="246" y2="109" stroke="#4fbb77" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="432" y1="109" x2="456" y2="109" stroke="#4fbb77" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="642" y1="109" x2="666" y2="109" stroke="#4fbb77" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="852" y1="109" x2="876" y2="109" stroke="#4fbb77" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <path d="M970 162 L970 194 Q970 200 964 200 L136 200 Q130 200 130 194 L130 166" fill="none" stroke="#4fbb77" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+    <rect x="496" y="188" width="108" height="24" rx="4" fill="#0a100d"/>
+    <text x="550" y="205" text-anchor="middle" font-size="13" fill="#6ee7a0">and again…</text>
+  </g>
+</svg>
