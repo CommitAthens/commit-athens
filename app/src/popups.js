@@ -36,8 +36,8 @@ function spawn(kind, opts = {}) {
   const i = pickIndex(kind);
   const area = screen.getPrimaryDisplay().workArea;
   // Anywhere except the bottom-right corner, where the pet lives.
-  const x = area.x + Math.floor(Math.random() * Math.max(1, area.width - k.w - 420));
-  const y = area.y + 40 + Math.floor(Math.random() * Math.max(1, area.height - k.h - 80));
+  const x = opts.pos ? opts.pos.x : area.x + Math.floor(Math.random() * Math.max(1, area.width - k.w - 420));
+  const y = opts.pos ? opts.pos.y : area.y + 40 + Math.floor(Math.random() * Math.max(1, area.height - k.h - 80));
   const win = new BrowserWindow({
     width: k.w,
     height: k.h,
@@ -71,6 +71,20 @@ function spawn(kind, opts = {}) {
 const spawnAd = (opts) => spawn('ad', opts);
 const spawnDialog = (opts) => spawn('dialog', opts);
 
+// Finale: 6-8 ads and dialogs in a fast diagonal cascade, all gone after 10 s.
+function cascade({ sfx = 0 } = {}) {
+  const area = screen.getPrimaryDisplay().workArea;
+  const n = 6 + Math.floor(Math.random() * 3);
+  const start = { x: area.x + 60 + Math.floor(Math.random() * 120), y: area.y + 50 };
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const pos = { x: start.x + i * 70, y: Math.min(start.y + i * 55, area.y + area.height - 320) };
+      spawn(i % 3 === 1 ? 'ad' : 'dialog', { sfx, force: true, autoClose: 10000 - i * 150, pos });
+    }, i * 160);
+  }
+  console.log(`[popup] cascade x${n}`);
+}
+
 function closeAllPopups() {
   for (const p of open) if (!p.isDestroyed()) p.close();
 }
@@ -84,4 +98,4 @@ function setup({ sfxChance, onPopup }) {
   });
 }
 
-module.exports = { spawnAd, spawnDialog, closeAllPopups, setup };
+module.exports = { spawnAd, spawnDialog, cascade, closeAllPopups, setup };

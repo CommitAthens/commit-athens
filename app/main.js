@@ -226,6 +226,11 @@ function registerHotkeys() {
     popups.spawnAd({ sfx: sfxChance() });
     stats.count('ads');
   });
+  // ⌃⌥P: popup cascade for the finale (every popup plays a sound if SFX is on; all auto-close after 10 s).
+  globalShortcut.register('Control+Alt+P', () => {
+    if (paused) return;
+    popups.cascade({ sfx: SFX_ON ? 1 : 0 });
+  });
   // ⌃⌥8: pop a fake error dialog now.
   globalShortcut.register('Control+Alt+8', () => popups.spawnDialog({ sfx: sfxChance() }));
   // ⌃⌥S: spoken surveillance report.
@@ -258,7 +263,13 @@ async function actionTest() {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
     else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
-    else if (name === 'dialogchain') {
+    else if (name === 'cascade') {
+      popups.cascade({ sfx: SFX_ON ? 1 : 0 });
+      await new Promise((r) => setTimeout(r, 3000));
+      console.log(`[test] popups open: ${BrowserWindow.getAllWindows().filter((w) => w.kind).length}`);
+      await new Promise((r) => setTimeout(r, 8500));
+      console.log(`[test] popups after 11.5 s: ${BrowserWindow.getAllWindows().filter((w) => w.kind).length}`);
+    } else if (name === 'dialogchain') {
       // Click OK on each new dialog: expect depth 1 -> depth 2 -> nothing.
       const click = (w) => w.webContents.executeJavaScript("document.querySelector('#buttons button').click()");
       const d1 = popups.spawnDialog({ sfx: 0 });
