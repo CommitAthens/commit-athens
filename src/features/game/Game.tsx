@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getObjectState, objectRadiusPx } from "../../shared/objectState";
+import type { LibraryItem } from "../../shared/library";
+import { isUnlocked, unlock } from "../room/progress";
 import { say } from "../voice/voice";
 import {
   HOLD_SECONDS,
@@ -31,8 +33,13 @@ interface Frame {
  * Reads objectState only, so it works with the mouse before hand tracking is done.
  * Owner: Person 3.
  */
-export function Game() {
+export function Game({ item }: { item?: LibraryItem }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  /** Set when this object got unlocked during the current round (drives toast + end screen). */
+  const [justUnlocked, setJustUnlocked] = useState(false);
+  const [alreadyUnlocked, setAlreadyUnlocked] = useState(() =>
+    item ? isUnlocked(item.id) : false,
+  );
   const [phase, setPhase] = useState<Phase>("idle");
   const [frame, setFrame] = useState<Frame | null>(null);
   const [size, setSize] = useState({ w: 1, h: 1 });
@@ -79,6 +86,10 @@ export function Game() {
 
       if (hold >= 1) {
         score += pointsFor((now - targetShownAt) / 1000);
+        if (item && score >= item.unlockScore && unlock(item.id)) {
+          setJustUnlocked(true);
+          setAlreadyUnlocked(true);
+        }
         filled += 1;
         say("score");
         moving = spawnTarget(w, h, filled);
@@ -104,7 +115,7 @@ export function Game() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase]);
+  }, [phase, item]);
 
   const ringR = frame ? objectRadiusPx(frame.target.scale, size.w, size.h) : 0;
   const circumference = 2 * Math.PI * ringR;
@@ -144,12 +155,34 @@ export function Game() {
             <span>⏱ {Math.ceil(frame.timeLeft)}s</span>
             <span data-testid="game-score">★ {frame.score}</span>
             <span>Lv {difficulty(frame.filled).level}</span>
+            {item && (
+              <span
+                className={
+                  alreadyUnlocked ? "text-emerald-400" : "text-amber-300"
+                }
+              >
+                {alreadyUnlocked ? "🔓 Unlocked" : `🔒 ${item.unlockScore}`}
+              </span>
+            )}
           </div>
         </>
       )}
 
+      {phase === "playing" && justUnlocked && item && (
+        <div className="unlock-toast absolute top-20 left-1/2 -translate-x-1/2 rounded-2xl bg-amber-400 px-6 py-3 text-xl font-bold text-black shadow-xl">
+          🔓 {item.name} unlocked for your room!
+        </div>
+      )}
       {phase !== "playing" && (
         <div className="pointer-events-auto absolute right-4 bottom-4 flex items-center gap-4 rounded-2xl bg-black/60 p-4">
+          {phase === "over" && justUnlocked && item && (
+            <a
+              href="/room"
+              className="rounded-xl bg-amber-400 px-4 py-2 font-bold text-black hover:bg-amber-300"
+            >
+              🎉 {item.name} unlocked! Put it in your room →
+            </a>
+          )}
           {phase === "over" && frame && (
             <p className="text-lg">
               Score <b className="text-2xl text-emerald-400">{frame.score}</b> ·{" "}
@@ -160,6 +193,7 @@ export function Game() {
             type="button"
             onClick={() => {
               setFrame(null);
+              setJustUnlocked(false);
               setPhase("playing");
             }}
             className="rounded-xl bg-emerald-500 px-5 py-2 text-lg font-bold text-black hover:bg-emerald-400"

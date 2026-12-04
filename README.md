@@ -20,6 +20,7 @@ Open **http://localhost:5173** on the laptop. The QR code points phones at the t
 - **3D model is cached**: a QR scan shows `public/models/library/paper-cup.glb`, our Polycam scan rebuilt in Blender with `scripts/blender/cup-lathe.py`.
 - **Laptop on localhost, phone through the tunnel**: the QR automatically uses the `npm run tunnel` URL. Open `http://localhost:5173`, not the tunnel link.
 - `/?demo` skips the QR step; **New scan** button goes back to the QR.
+- **My Room** (`/room`): beat an object's score to unlock it, then place it anywhere in a 3D room with the mouse: drag, resize, turn, remove (Kenney Furniture Kit, CC0). `/room?unlockall` for demos.
 - **Shared contract** `src/shared/objectState.ts`: hands/mouse write `{x, y, scale}`, viewer/game read it.
   Mouse works too: drag = move, scroll = resize.
 

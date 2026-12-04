@@ -9,21 +9,33 @@ export interface LibraryItem {
   name: string;
   modelUrl: string;
   thumbUrl: string;
+  /** Score to reach in one round, playing with this object, to unlock it for My Room. */
+  unlockScore: number;
 }
 
-const item = (id: string, name: string): LibraryItem => ({
+const item = (id: string, name: string, unlockScore: number): LibraryItem => ({
   id,
   name,
   modelUrl: `/models/library/${id}.glb`,
   thumbUrl: `/models/library/${id}.jpg`,
+  unlockScore,
 });
 
+/** Targets climb gently; a decent 60 s round scores ~1000–1800. */
 export const LIBRARY: LibraryItem[] = [
-  item("paper-cup", "Paper cup (our scan)"),
-  item("water-bottle", "Water bottle"),
-  item("avocado", "Avocado"),
-  item("boombox", "Boombox"),
-  item("lantern", "Lantern"),
-  item("toy-car", "Toy car"),
-  item("chair", "Chair"),
+  item("paper-cup", "Paper cup (our scan)", 600),
+  item("water-bottle", "Water bottle", 600),
+  item("avocado", "Avocado", 800),
+  item("toy-car", "Toy car", 1000),
+  item("boombox", "Boombox", 1200),
+  item("lantern", "Lantern", 1400),
+  item("chair", "Chair", 1600),
 ];
+
+export function itemByModelUrl(url: string): LibraryItem | undefined {
+  return LIBRARY.find((i) => i.modelUrl === url);
+}
+
+export function itemById(id: string): LibraryItem | undefined {
+  return LIBRARY.find((i) => i.id === id);
+}

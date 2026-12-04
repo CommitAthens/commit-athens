@@ -9,7 +9,7 @@ import {
 import { useVoiceReactions } from "../features/voice/useVoiceReactions";
 import { Viewer } from "../features/viewer/Viewer";
 import { attachMouseControl } from "../shared/mouseControl";
-import { LIBRARY } from "../shared/library";
+import { LIBRARY, itemByModelUrl } from "../shared/library";
 import { MODEL_URL, type Session } from "../shared/types";
 
 const POLL_MS = 1000;
@@ -109,6 +109,12 @@ export function DashboardPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-8">
+      <a
+        href="/room"
+        className="absolute top-4 right-4 rounded-full bg-white/10 px-4 py-2 text-sm hover:bg-white/20"
+      >
+        🏠 My Room
+      </a>
       {session.status === "waiting" ? (
         <div className="flex flex-wrap items-start justify-center gap-12">
           <div className="flex flex-col items-center gap-6 text-center">
@@ -203,7 +209,7 @@ function Playground({ modelUrl }: { modelUrl: string }) {
     >
       <Viewer modelUrl={modelUrl} />
       <Face />
-      <Game />
+      <Game item={itemByModelUrl(modelUrl)} />
       <div className="absolute top-4 left-4 flex flex-col gap-2">
         <video
           ref={videoRef}
@@ -223,6 +229,12 @@ function Playground({ modelUrl }: { modelUrl: string }) {
       >
         New scan
       </button>
+      <a
+        href="/room"
+        className="absolute top-4 right-32 rounded-full bg-black/60 px-4 py-2 text-sm hover:bg-black/80"
+      >
+        🏠 My Room
+      </a>
     </main>
   );
 }

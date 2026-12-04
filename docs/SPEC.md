@@ -103,3 +103,10 @@ One ElevenLabs MP3, cut into `public/sounds/01..19.m4a` (script order). Played b
 
 - 01–03 idle (no movement 7 s) · 04–07 ring scored · 08–10 ring not filled in 6 s · 11–13 shaken fast · 14–15 shrunk tiny · 16–18 game over · 19 hello when the object appears.
 - Sound starts after the first click/tap/key (browser rule); earlier lines wait for it.
+
+## My Room (unlocks)
+
+- Each library object has an `unlockScore` (600–1600, `src/shared/library.ts`). Reaching it in one round while playing with that object unlocks it (toast during play, link on the end screen).
+- `/room`: 3D room built from Kenney Furniture Kit (CC0) by `scripts/blender/build-room.py` → `public/models/room.glb` (its old `spot_*` nodes are unused).
+- Mouse only (no hand tracking). Pick an unlocked object, click any flat surface (floor, bed, shelves, desk) to drop it; a see-through preview follows the mouse. Click a placed object to select it: drag to move, mouse wheel or the Size slider to resize (40–300%), Turn buttons, Remove button or Delete key. Placed objects get blinking faces.
+- Progress (unlocked + placements) is saved in localStorage key `scanplay:room:v2` as `{pos, scale, rot}` per object (unlocks from the old `scanplay:room` key carry over). `/room?unlockall` unlocks everything for demos.
