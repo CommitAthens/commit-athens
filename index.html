@@ -68,15 +68,87 @@
   <section class="apply">
     <div class="wrap">
       <h2>Somehow still interested?</h2>
-      <button type="button" id="apply">Apply now (download PDF)</button>
+      <div class="apply-actions">
+        <button type="button" id="apply">Apply now (download PDF)</button>
+        <button type="button" id="upload">Upload completed PDF</button>
+        <input type="file" id="upload-file" accept=".pdf,application/pdf" hidden>
+      </div>
       <p id="apply-status" role="status"></p>
     </div>
   </section>
+</main>
+
+<main id="accepted" hidden>
+  <div class="confetti" aria-hidden="true"></div>
+  <section class="window" aria-labelledby="accepted-title">
+    <div class="window-bar">
+      <span>ACCEPTANCE_LETTER_FINAL_v2.exe</span>
+      <button type="button" id="accepted-x" aria-label="Close this window">&times;</button>
+    </div>
+    <div class="window-body">
+      <p class="stamp">ACCEPTED</p>
+      <h1 id="accepted-title">Congratulations, probably you!</h1>
+      <p>After reviewing <strong id="accepted-file"></strong> for a thorough 0.002 seconds without opening it, the Barvard Admissions Committee (one goose and a Magic 8-Ball) is thrilled to accept you.</p>
+      <ul>
+        <li>Your scholarship: one (1) coupon for 5% off a stapler.</li>
+        <li>Your dorm: the Annex, second tarp from the left.</li>
+        <li>Your roommate: also the goose.</li>
+      </ul>
+      <p class="small">Refunds are available in the form of a firm handshake.</p>
+      <button type="button" id="accepted-close">Close this window</button>
+    </div>
+  </section>
+</main>
+
+<main id="portal" hidden>
+  <header class="portal-bar">
+    <div class="wrap">
+      <div id="portal-logo"></div>
+      <span class="portal-brand">BarvardOnline</span>
+      <span class="portal-user"><span class="dot"></span> Logged in as Student #000001 (unverified)</span>
+    </div>
+  </header>
+
+  <div id="dashboard" class="wrap portal-body">
+    <section class="summary">
+      <div>
+        <h1>Welcome back, new student</h1>
+        <p id="portal-semester"></p>
+      </div>
+      <div class="credits">
+        <span id="portal-credits"></span>
+        <progress id="portal-progress" value="0" max="30" aria-label="Credits earned"></progress>
+      </div>
+    </section>
+    <h2>My classes</h2>
+    <ul id="portal-courses" class="tiles"></ul>
+  </div>
+
+  <div id="game" class="wrap portal-body" hidden>
+    <button type="button" id="game-back" class="link">&larr; My classes</button>
+    <h1>Advanced Sock Disappearance Theory</h1>
+    <p id="game-level" aria-live="polite"></p>
+    <div id="game-play">
+      <div class="wanted">
+        <div id="wanted-picture"></div>
+        <p id="game-message" role="status"></p>
+        <button type="button" id="game-next" class="primary">Next level &rarr;</button>
+      </div>
+      <div id="game-board"></div>
+    </div>
+    <section id="game-passed" hidden>
+      <p class="stamp">CLASS PASSED</p>
+      <h2>Congratulations!</h2>
+      <p>You found the sock all three times. Dr. Otto Pair is weeping with joy. 5 ECTS have been added to your record, in pencil.</p>
+      <button type="button" id="game-done" class="primary">Back to my classes</button>
+    </section>
+  </div>
 </main>
 
 <script src="data.js"></script>
 <script src="logos.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
+<script src="portal.js"></script>
 </body>
 </html>
