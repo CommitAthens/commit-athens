@@ -1,104 +1,161 @@
-# Hackathon App
+# Escape the Cookie Banner
 
-Next.js + Supabase + Tailwind + shadcn/ui. Deploys on Vercel.
+**One shared cursor. Up to 90 phones. Zero privacy.**
+A live game for a whole room, built for a hackathon with the theme "build the most ridiculous thing".
 
-## Before the hackathon
+![Lord Cookie, Keeper of Consent, the final boss](docs/screenshots/final-boss.png)
 
-1. Create a Supabase project at https://supabase.com/dashboard
-2. Open Project Settings > API. Copy the Project URL and the publishable (anon) key.
-3. Paste them into `.env.local`. Never use the secret (service_role) key here.
-4. Optional: run `supabase/schema.sql` in the Supabase SQL Editor to get an example table.
-5. Run `npm run dev` and open http://localhost:3000
-6. Sign up, then confirm the email. The `/protected` page shows you are logged in.
+## How it works
+
+1. **Scan.** The big screen shows a calm live blog called *The Daily Scroll*. Everyone scans the QR code and their phone becomes a controller.
+2. **Read.** The room starts reading one article together. Nothing bad happens. Yet.
+3. **Surprise.** After a few seconds the site turns evil. Cookie banners and pop-ups slam in and block the article.
+4. **Play together.** All phones steer ONE cursor with a joystick. Tap **A** to vote for a click. A click happens when 25% of the room taps within 1.5 seconds.
+5. **Boss.** After 8 banners, Lord Cookie, Keeper of Consent, appears. Hit his weak spot 3 times. The "reject" button keeps moving.
+6. **Awards.** The game ends with blame awards: Most helpful, Biggest traitor, and more. Every phone gets its own award.
+
+You have 3 minutes to read one article.
+
+| Lobby (big screen) | Phone (fake call troll) |
+| --- | --- |
+| ![The Daily Scroll lobby with QR code](docs/screenshots/lobby.png) | ![Fake iPhone call from Lord Cookie](docs/screenshots/phone.png) |
+
+## Features
+
+- One shared cursor, moved by the average of all joysticks.
+- Up to 90 players. Player 91 sees "room full".
+- A magnet helps: a click that lands within 90 px of the right button still hits it.
+- 9 banners in 3 minutes, ending with a final boss (3 hits).
+- Shared phone pop-ups pause the game for 5 seconds ("Look at your phone").
+- Phone trolls: a fake chat and a fake phone call (iOS or Android look). A voice says "Hello? Can you hear me?". Nothing is really sent or called.
+- A narrator voice and synth sounds on the big screen and on the phones. No sound files.
+- Wrong clicks have no penalty. You only get a funny toast.
+- Random room code for each host load. Only one host is active at a time.
+- Blame awards at the end.
+
+## The levels
+
+| # | Level | The joke |
+| --- | --- | --- |
+| 1 | The cookie wall | "Accept all" is huge. "Reject" is tiny. Wrong clicks tell you how many partners know your shoe size. |
+| 2 | Location request | Say no. The buttons swap. |
+| 3 | The ad blocker guilt trip | Wait for the X, then close it. Turning the blocker off loads 40 ads. (Phone pop-up) |
+| 4 | Scrolly the chatbot | The helper follows you. Every answer is "Let me transfer you". |
+| 5 | The captcha | Prove you are human. The checkbox runs away. |
+| 6 | The paywall | Read the small print. Every plan charges your card. |
+| 7 | Rate us | Only one answer is right. Other stars get you a survey. (Phone pop-up) |
+| 8 | The cookies are back | Same trick again. Accepting means the cookies are in charge. |
+| 9 | Final boss: Lord Cookie | Three "accept" buttons, one moving "reject", and pop-ups from fake sites. |
+
+The shared phone pop-ups fire on levels 3 and 7 (see `PHONE_POPUP_LEVELS` in `lib/game/room.ts`).
+
+## Tech stack
+
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS and shadcn/ui
+- Supabase Realtime Broadcast
+- Deploys on Vercel
+
+### Architecture
+
+- **The host screen (`/host`) runs the game loop.** It owns the cursor, the votes, the timer and the levels.
+- **Phones (`/play`) only send input:** joystick direction and tap count. A tap rides on the next state message.
+- **Realtime channels include the room code.** The channel names are `cookie-room-input-<code>` and `cookie-room-events-<code>`, so two rooms never mix. A shared control channel makes sure only one host is active.
+- **Message budget.** The free Supabase plan allows 100 messages per second. Phones send over HTTP (`httpSend`) and do not join the input channel. Only the host listens. Each phone sends at most once per `max(150 ms, players x 25 ms)`. With 90 players that is every 2.25 s, about 40 messages per second in total.
+- If a host channel breaks, it is rebuilt after 2 seconds and a red "reconnecting" badge shows.
+
+## Run it locally
+
+You need Node.js 20 or newer and a free [Supabase](https://supabase.com) project.
+
+```bash
+npm install
+```
+
+Create `.env.local` (copy `.env.example`) and add your own values. Use the publishable (anon) key. Never use the secret `service_role` key.
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
+```
+
+Then start the dev server:
+
+```bash
+npm run dev
+```
+
+1. Open `http://localhost:3000/host` on the laptop. This is the big screen.
+2. Phones on the same network scan the QR code. It opens `/play?room=<code>`.
+3. Press SPACE (or click START READING) to begin.
+
+A phone without a room code sees "Scan the QR code on the big screen".
+
+### Test switches (phone)
+
+- `/play?test=popup` shows a pop-up right away.
+- `/play?test=chat` or `/play?test=call` opens a troll right away.
+- Add `&os=ios` or `&os=android` to see the other call screen.
+
+### Host keys
+
+| Key | Action |
+| --- | --- |
+| SPACE | Start, or play again |
+| ESC | Back to the lobby |
+| D | Show or hide debug stats (messages per second) |
+| M | Mute |
+| Arrows + ENTER | Test without phones (move and click) |
+
+## Run a demo on any network
+
+Phones on mobile data cannot reach `localhost`. Use a production build and a tunnel.
+
+```bash
+npm run build
+npm run start -- -H 0.0.0.0
+```
+
+In a second terminal:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Open `/host` with the tunnel link, so the QR code uses it too.
+
+Tips:
+
+- Keep the host tab in front. Browsers slow down hidden tabs.
+- A host refresh makes a new room code. Scan the new QR code.
+- Press D to check the real message rate before you go live.
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repo.
-2. In Vercel, import the repo. Set Root Directory to `web` if the repo holds the parent folder.
-3. Add the same 2 env vars in Vercel > Settings > Environment Variables.
-4. In Supabase > Authentication > URL Configuration:
-   - Site URL: the Vercel URL.
-   - Redirect URLs: add `http://localhost:3000/**` and `https://<your-app>.vercel.app/**`.
+1. Push the repo to GitHub.
+2. Import it in Vercel. If the repo holds a parent folder, set the Root Directory to `web`.
+3. Add the two environment variables from `.env.local` in Settings > Environment Variables.
+4. Deploy, then open `/host` on the production URL.
 
-## One Supabase project for local and prod
+## Tweak the game
 
-Local and prod use the same Supabase project, so they share the same keys, users and data.
-Test sign-ups and test rows show up in prod too. Use clear test names, then delete them before the demo.
+Key settings live in `lib/game/room.ts`:
 
-## Where things are
+| Constant | What it does | Default |
+| --- | --- | --- |
+| `GAME_SECONDS` | Game length | 180 |
+| `CLICK_VOTE_SHARE` | Share of players that must tap for a click | 0.25 |
+| `TAP_WINDOW_MS` | How long a tap counts as a vote | 1500 |
+| `CURSOR_SPEED` | Cursor speed in pixels per second | 350 |
+| `MAX_PLAYERS` | Room size | 90 |
+| `PAUSE_MS` | Pause for a shared phone pop-up | 5000 |
 
-- `app/` pages. `app/protected/` needs login.
-- `components/ui/` shadcn components. Add more: `npx shadcn@latest add <name>`
-- `lib/supabase/client.ts` Supabase in browser components.
-- `lib/supabase/server.ts` Supabase in server components and route handlers.
-- `proxy.ts` keeps the login session fresh.
-- Toasts: `import { toast } from "sonner"; toast("Saved")`
+The levels live in `components/game/levels.tsx`. Add, remove or reorder them in the `LEVELS` array. A few spare levels wait in `EXTRA_LEVELS`.
 
-## The game: Escape the Cookie Banner
+Other files: `app/host/page.tsx` (game screen), `app/play/page.tsx` (phone controller), `components/game/phone-trolls.tsx` (fake chat and call), `lib/game/sound.ts` (sounds and narrator), `lib/game/awards.ts` (blame awards).
 
-Every host page load makes a new room code. Only one host is active: a newer host closes the older one, and its phones show "This room is closed".
+## Credits
 
-**It is a surprise.** The lobby looks like a calm live blog ("The Daily Scroll, live reading
-session"). After START READING the article shows for 3.5 s, then the site turns evil and the
-first banner slams in. Do not say "game" or "cookie" before the reveal.
+Built at [hackathon name] by Thanos Sarafoglou.
 
-The whole room controls one cursor with their phones. Goal: read one article in 3 minutes,
-through 8 evil banners and a final boss. Built for a 3-4 minute demo: easy enough to laugh, not
-to rage quit. Max 90 players (number 91 sees "room full").
-
-- Big screen: open `/host` on the laptop. Players scan the QR code. The QR opens `/play?room=K7Q4`
-  (random room code, kept in the host's sessionStorage, so a host reload keeps the room).
-  A phone without a room code sees "Scan the QR code on the big screen".
-- Phones: `/play` shows a joystick (move) and an A button (tap = vote to click).
-- The cursor moves by the average of the joysticks that are pushed. A click happens when 25%
-  of the players tap A within 1.5 s. With 1 to 4 players, one tap clicks. Taps older than the
-  last click or level change are ignored. After a click wait 1.2 s; after a level change 1 s.
-- Magnet: a click that misses but lands near a correct button (90 px) still hits it.
-- A wrong click has no penalty: only a funny toast and a sound. A click on nothing is silent.
-- Phone pop-up levels (banner 3 and 7) pause the game for 5 s: clock, cursor and clicks stop,
-  the big screen shows "LOOK AT YOUR PHONE" with a countdown.
-- START READING works only with SPACE or a real mouse click on the laptop.
-- Phone hints never say "cookie" or "reject". The big screen shows the joke.
-
-Host keys: SPACE start / play again, ESC lobby, D debug stats (off by default), M mute,
-arrows + ENTER test without phones.
-
-Extras:
-- 9 levels. The last one is a boss (Lord Cookie, 3 HP, the weak spot moves after each hit, one pop-up at a time).
-- No shield: every hit on the weak spot (150 px) does damage. Each hit gives a new boss line and the spot jumps a bit farther and faster.
-- Boss pop-ups come every 6 s, max 1 at a time, and never repeat a text in one fight (10 different fake site pop-ups).
-  3 more levels wait in `EXTRA_LEVELS` (each adds about 15 s).
-- Sound effects and a narrator voice on the big screen (browser built-in, no files).
-- Blame awards at the end (most helpful, biggest traitor, trigger happy, wrong-click champion,
-  the ghost). Every phone also gets its own award.
-- On banner 3 and banner 7, ALL phones get the same pop-up at the same time and the big screen
-  pauses with "LOOK AT YOUR PHONE". The pop-up closes by itself after 5 s. Phones with a pop-up or troll
-  open do not count for the cursor or the vote. Tapping its big button starts a short troll: a fake chat that "sends" messages, or a fake call (iPhone or Android
-  look) with a voice. Nothing is really sent or called.
-
-Phone test switches:
-- `/play?test=popup` show a pop-up right away
-- `/play?test=chat` or `/play?test=call` open a troll right away
-- add `&os=ios` or `&os=android` to see the other call screen
-
-Files:
-- `app/host/page.tsx` game screen, cursor, votes, timer.
-- `app/play/page.tsx` phone controller.
-- `components/game/levels.tsx` the banners and the boss. Add, remove or reorder them in `LEVELS`.
-- `components/game/news-page.tsx` the fake news site behind the banners.
-- `components/game/phone-trolls.tsx` fake chat and fake call on the phone.
-- `lib/game/sound.ts` sounds and narrator. `lib/game/awards.ts` blame awards.
-- `lib/game/room.ts` settings: game length, penalty, cursor speed, message limits.
-
-Free plan: phones send `state` with the Realtime REST send (`httpSend`), one HTTP call per
-message, and do not join the input channel. A tap rides on the next state message, so a phone
-sends at most once per `sendIntervalFor` (90 players = every 2.25 s, about 40 messages/second,
-limit 100). Only the host listens on the input channel. The host sends `info` at most once per
-max(1 s, players x 25 ms) except on a new level. The debug panel (D) shows the real number.
-If a host channel breaks, it is rebuilt after 2 s and a red "reconnecting" badge shows.
-
-Test with phones on any network: `cloudflared tunnel --url http://localhost:3000`
-and open `/host` with the tunnel link, so the QR code uses it too.
-
-Phone sounds: the controller plays small synth sounds (tap, correct, wrong, pop-up, pause, win, lose) from lib/game/phone-sound.ts.
-A phone only plays sound after the first tap, and the speaker icon in the phone header mutes it (saved in sessionStorage).
+This project is a parody of cookie banners. No real cookies were harmed, and no real consent was given.
