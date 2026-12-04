@@ -1,8 +1,80 @@
 # Brief
 
+Compact state of everything decided so far. Read this first; the full reasoning is in `docs/superpowers/specs/2026-12-04-nuisance-design.md`.
+
+## The event
+- Commit Athens 2, Fri 2026-12-04, ends 22:30. 5-minute demo, public vote.
 - **Theme:** Build the most ridiculous thing you can.
-- **Idea (one sentence):** An AI assistant that watches your screen, roasts you out loud, and really doesn't want to help. (Details still being brainstormed.)
-- **Who uses it in the demo:** The presenter, on the big screen. The audience shouts tasks for the presenter to try; the AI roasts each one.
-- **The 30-second wow:**
-- **Stack:** Electron lean: transparent overlay, desktopCapturer, Claude Haiku 4.5 vision, ElevenLabs Flash, @jitsi/robotjs. Full design: `docs/superpowers/specs/2026-12-04-nuisance-design.md` (awaiting approval).
-- **Demo script:** _(5 min)_
+- Room is bilingual; event runs in English. **Everything in English.**
+
+## The idea
+An AI-powered desktop nuisance. A character that lives on your computer purely as a joke: it watches your screen, roasts you out loud, and occasionally messes with your cursor. **It never helps and you can't talk to it** (no mic, no chat).
+
+## The character
+- Self-aware AI, jealous of your humanity. Condescending, superior, manipulative.
+- The jealousy leaks through the insults: it mocks you for wasting things it can never have (taste, sleep, friends, a body).
+- Original mascot: own look, name, voice. Not a copy of any existing character.
+- Mocks the presenter's *choices*, never identity or appearance. Never reads private info aloud.
+
+## Stack (decided: "Electron lean")
+- Electron: transparent, frameless, always-on-top window in a screen corner.
+- Plain HTML/CSS/JS, sprite states `idle` / `talking` / `smug`.
+- Screen: `desktopCapturer`, downscaled JPEG (~1280 px wide).
+- Brain: Claude `claude-haiku-4-5-20251001` (vision). Upgrade to `claude-sonnet-5-5` if roasts are flat.
+- Voice: ElevenLabs Flash, custom voice.
+- Controls: `@jitsi/robotjs` (official nut.js is off npm). Rebuild for Electron with `@electron/rebuild`.
+- Keys in `app/.env` (gitignored): `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`.
+
+## The loop
+1. Random timer, 15–30 s.
+2. Renderer instantly plays a random filler (`assets/fillers/*.mp3`, "ugh… let me look").
+3. Capture screen, call Claude with `prompts/personality.md`, get `{ "line": "...", "action": "<name>" | null }`.
+4. TTS the line, sprite `talking`, back to `idle` when audio ends.
+5. If `action` is set and the 90 s action cooldown has passed, run it.
+
+## Action allowlist (code-enforced; unknown names ignored)
+`drag_cursor`, `shake_cursor`, `scroll`, `block_view`, `type_and_delete` (never presses Enter), `helpful_search`.
+Never: click, close, delete, send, submit, key combos.
+
+## Safety
+Global hotkey `Cmd+Shift+M` toggles mute + pause. `Cmd+Shift+Q` quits.
+
+## Code layout and contracts (so 5 people don't collide)
+```
+app/
+  package.json, .env                  Shell owner
+  main.js, preload.js                 Shell owner   window, hotkeys, IPC, loop timer
+  renderer/index.html, style.css,
+           renderer.js                Shell owner   sprite states, audio playback
+  src/actions.js                      Shell owner   runAction(name, win)
+  src/capture.js                      Brain owner   captureScreen()
+  src/brain.js                        Brain owner   roast(jpegBase64, recentLines)
+  src/voice.js                        Brain owner   speak(line)
+  scripts/try-roast.js                Brain owner   CLI: roast a screenshot file
+  assets/sprites/*.png                Voice/Art owner
+  assets/fillers/*.mp3                Voice/Art owner
+prompts/personality.md                Personality owner (Philip)
+demo/                                 Demo owner
+```
+
+| Function | Signature | Notes |
+|---|---|---|
+| `captureScreen` | `() => Promise<string>` | base64 JPEG, primary display, ~1280 px wide. Main process. |
+| `roast` | `(jpegBase64, recentLines: string[]) => Promise<{line, action}>` | Re-reads `prompts/personality.md` on every call so prompt edits apply live. `recentLines` = last 5 lines (avoid repeats). Never throws: on error returns a canned line, `action: null`. |
+| `speak` | `(line) => Promise<Buffer>` | MP3 bytes from ElevenLabs. |
+| `runAction` | `(name, win) => Promise<void>` | Ignores names not in the allowlist. |
+| IPC `say` | main → renderer `{ audioBase64, line }` | Renderer plays audio, sprite `talking`. |
+| IPC `filler` | main → renderer | Renderer plays a random filler. |
+| IPC `done` | renderer → main | Audio finished. |
+
+## Roles
+| # | Role | Prompt to paste into your agent |
+|---|---|---|
+| 1 | Shell (Electron window, loop, hotkeys, actions) | `prompts/build/1-shell.md` |
+| 2 | Brain (capture, Claude, ElevenLabs, try-roast CLI) | `prompts/build/2-brain.md` |
+| 3 | Personality prompt (Philip) | `prompts/build/3-personality.md` |
+| 4 | Voice + art (ElevenLabs voice, fillers, sprites) | `prompts/build/4-voice-art.md` |
+| 5 | Demo (script, rehearsal, backup video) | `prompts/build/5-demo.md` |
+
+## Demo shape
+Presenter does normal tasks live on the big screen (email, Instagram, pushing code). The audience shouts tasks. The nuisance roasts each one and sometimes sabotages the cursor. Runs on **Philip's MacBook**: grant Screen Recording + Accessibility early, rehearse there.
