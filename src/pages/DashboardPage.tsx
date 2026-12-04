@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
+import { Face } from "../features/face/Face";
 import { Game } from "../features/game/Game";
 import {
   useHandControl,
@@ -161,6 +162,7 @@ function Playground({ modelUrl }: { modelUrl: string }) {
       data-testid="playground"
     >
       <Viewer modelUrl={modelUrl} />
+      <Face />
       <Game />
       <div className="absolute top-4 left-4 flex flex-col gap-2">
         <video

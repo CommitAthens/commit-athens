@@ -26,8 +26,8 @@ export function Viewer({ modelUrl }: { modelUrl: string }) {
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 2.2));
-    const key = new THREE.DirectionalLight(0xffffff, 2.5);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 3));
+    const key = new THREE.DirectionalLight(0xffffff, 3.5);
     key.position.set(300, 500, 800);
     scene.add(key);
 
@@ -96,16 +96,15 @@ export function Viewer({ modelUrl }: { modelUrl: string }) {
     ro.observe(host);
 
     let raf = 0;
-    let last = performance.now();
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
       const w = host.clientWidth;
       const h = host.clientHeight;
       const s = getObjectState();
       pivot.position.set((s.x - 0.5) * w, (0.5 - s.y) * h, 0);
       pivot.scale.setScalar(objectRadiusPx(s.scale, w, h));
-      spinner.rotation.y += dt * 0.6;
+      // Gentle sway (not a full spin) so the face overlay keeps facing the viewer.
+      spinner.rotation.y = Math.sin(now / 1000) * 0.3;
+      spinner.rotation.z = Math.sin(now / 1300) * 0.05;
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
     };
