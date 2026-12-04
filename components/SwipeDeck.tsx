@@ -14,10 +14,11 @@ type Props = {
   emptyText?: string;
   likeLabel?: string;
   passLabel?: string;
+  showBlurb?: boolean;
   tintOf?: (item: Item) => string;
 };
 
-export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's everyone. Excellent taste.", likeLabel = "Book", passLabel = "Pass", tintOf }: Props) {
+export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's everyone. Excellent taste.", likeLabel = "Book", passLabel = "Pass", showBlurb = true, tintOf }: Props) {
   const [index, setIndex] = useState(0);
   const [dx, setDx] = useState(0);
   const startX = useRef<number | null>(null);
@@ -71,7 +72,7 @@ export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's 
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="relative h-[26rem] w-full">
-        {next && <Card item={next} tint={tintOf?.(next)} className="translate-y-3 scale-95 opacity-70" />}
+        {next && <Card showBlurb={showBlurb} item={next} tint={tintOf?.(next)} className="translate-y-3 scale-95 opacity-70" />}
         <div
           role="group"
           aria-roledescription="swipe card"
@@ -93,7 +94,7 @@ export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's 
           }}
           className="absolute inset-0 cursor-grab rounded-[var(--radius-l)] active:cursor-grabbing"
         >
-          <Card item={current} tint={tintOf?.(current)} />
+          <Card showBlurb={showBlurb} item={current} tint={tintOf?.(current)} />
           <span
             aria-hidden="true"
             className="chunky absolute left-6 top-8 rounded-[var(--radius-s)] bg-gold px-4 py-1 font-display text-3xl text-ink"
@@ -121,7 +122,7 @@ export function SwipeDeck({ items, onLike, onPass, onEmpty, emptyText = "That's 
   );
 }
 
-function Card({ item, tint, className = "" }: { item: Item; tint?: string; className?: string }) {
+function Card({ item, tint, showBlurb, className = "" }: { item: Item; showBlurb: boolean; tint?: string; className?: string }) {
   return (
     <article className={`chunky absolute inset-0 flex flex-col overflow-hidden rounded-[var(--radius-l)] bg-white ${className}`}>
       <div className="relative grid h-3/5 w-full place-items-center overflow-hidden" style={{ background: tint ?? CEREMONY_COLORS[item.category] }}>
@@ -141,7 +142,7 @@ function Card({ item, tint, className = "" }: { item: Item; tint?: string; class
       </div>
       <div className="flex flex-1 flex-col gap-1 p-5">
         <h3 className="text-2xl leading-tight text-ink">{item.name}</h3>
-        <p className="text-ink-soft">{item.blurb}</p>
+        {showBlurb && <p className="text-ink-soft">{item.blurb}</p>}
       </div>
     </article>
   );
