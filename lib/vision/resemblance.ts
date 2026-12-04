@@ -1,4 +1,4 @@
-import type { Persona } from "../../types";
+import type { Persona } from "@/types";
 
 export function resemblance(
   baby: Persona,

@@ -70,6 +70,6 @@ export async function designVoice(description: string, purpose: VoicePurpose) {
 export async function cloneVoice(sample: File): Promise<string> {
   const form = new FormData();
   form.set("name", "Polychronis voice clone");
-  form.append("files", sample, "sample.wav");
+  form.append("files", sample);
   return readVoiceId(await postVoice("voices/add", form));
 }

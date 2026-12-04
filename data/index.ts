@@ -1,4 +1,4 @@
-import type { Ceremony, Item } from "../types";
+import type { Ceremony, Item } from "@/types";
 import { coffins, soils } from "./dispatch";
 import { venues } from "./match";
 

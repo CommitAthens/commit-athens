@@ -21,7 +21,7 @@ function verdictResponse({ headline, tastingNote, badge }: Verdict, mode: AIMode
 }
 
 function badRequest(error: string) {
-  return Response.json({ error }, { status: 400 });
+  return Response.json({ error }, { status: 400, headers: { "x-ai-mode": getMode() } });
 }
 
 async function cachedVerdict(key: string): Promise<unknown> {

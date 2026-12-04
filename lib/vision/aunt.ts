@@ -1,4 +1,4 @@
-import type { Persona } from "../../types";
+import type { Persona } from "@/types";
 
 export function auntScore(p: Persona): number {
   const ageBonus = ["50s", "60s", "70+"].includes(p.ageBand) ? 0.15 : 0;
