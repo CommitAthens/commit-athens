@@ -1,36 +1,81 @@
+// Colours for one persona's storefront. Applied as CSS variables (camelCase -> --kebab-case).
 export type Theme = {
-  bg: string
+  surface: string
+  surfaceLow: string
   card: string
   text: string
   muted: string
   line: string
-  accent: string
-  accentDark: string
-  onAccent: string
-  border: string
-  radius: string
-  font: string
+  primary: string
+  onPrimary: string
+  primaryHover: string
+  headerBg: string
+  headerText: string
+  headerMuted: string
+  heroBg: string
+  heroText: string
+  heroTitle: string
+  heroChipBg: string
+  heroChipText: string
+  ctaBg: string
+  ctaText: string
+  heroNote: string
+  productBg: string
+  productBgAlt: string
+  productText: string
+  productMuted: string
+  productPrice: string
+  badgeBg: string
+  badgeText: string
+  addBg: string
+  addText: string
+  addHover: string
+  payBg: string
+  payText: string
+  shadow: string
 }
 
-export type Currency = {
-  name: string
-  one: string
-  many: string
-  /** Write the unit right after the number, like "20km". */
-  joined?: boolean
-}
+export type Currency = { name: string; one: string; many: string }
 
 export type Kind = {
   id: string
-  name: string
-  /** How the customer says what they are, like "I'm a monkey". */
-  iAm: string
-  /** Name for all customers of this kind, like "Monkeys". */
-  plural: string
+  /** The customer, like "Gary the Gorilla". */
+  persona: string
+  /** Their storefront, like "Jungle Pop Paradise". */
+  storeName: string
   photo: string
-  tagline: string
+  /** Material Symbols icon names. */
+  icon: string
+  cartIcon: string
   currency: Currency
+  /** Starting balance in their currency. */
+  wallet: number
+  walletLabel: string
+  hero: { chip: string; title: string; subtitle: string; cta: string; note: string; caption: string }
+  catalogTitle: string
+  currencyNote: string
+  addLabel: string
+  basketName: string
+  emptyBasket: string
+  payLabel: string
+  searchHint: string
   addressHint: string
+  /** Emoji that burst out of buttons when clicked. */
+  effects: string[]
+  /** The animated background behind the storefront. */
+  scene: {
+    /** Up to four big pieces of scenery, placed around the edges. */
+    scenery: string[]
+    /** Small things drifting down the page. */
+    floaters: string[]
+    /** A character that crosses the screen every now and then. */
+    flyer: string
+    flyerMove: 'swing' | 'fly' | 'drive'
+    /** Mirror the flyer so it faces the way it moves. */
+    flyerFlip: boolean
+  }
+  /** "row" puts the photo beside the text, like a parts catalogue. */
+  layout: 'grid' | 'row'
   theme: Theme
 }
 
@@ -38,6 +83,7 @@ export type Product = {
   id: string
   kindId: string
   name: string
+  tag: string
   photo: string
   description: string
   price: number

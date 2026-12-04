@@ -6,7 +6,7 @@ import type { DeliveryOption } from '../types'
 import Price from '../Price'
 
 export default function Checkout() {
-  const { kind, cart, cartTotal, completeOrder } = useShop()
+  const { kind, cart, cartTotal, balance, completeOrder } = useShop()
   const navigate = useNavigate()
   const [address, setAddress] = useState('')
   const [options, setOptions] = useState<DeliveryOption[] | null>(null)
@@ -23,10 +23,11 @@ export default function Checkout() {
 
   const delivery = options?.find((option) => option.id === deliveryId) ?? options?.[0]
   const total = cartTotal + (delivery?.fee ?? 0)
+  const short = total - balance
 
   async function pay(event: FormEvent) {
     event.preventDefault()
-    if (!kind || !delivery) return
+    if (!kind || !delivery || short > 0) return
     setPaying(true)
     const order = await api.placeOrder({ kindId: kind.id, items: cart, address: address.trim(), deliveryId: delivery.id })
     completeOrder(order)
@@ -37,8 +38,8 @@ export default function Checkout() {
     <form onSubmit={pay} className="checkout">
       <h1>Checkout</h1>
 
-      <section className="card">
-        <h2>Where should we bring it?</h2>
+      <section className="panel">
+        <h2>Where Should We Bring It?</h2>
         <input
           required
           value={address}
@@ -48,7 +49,7 @@ export default function Checkout() {
         />
       </section>
 
-      <section className="card">
+      <section className="panel">
         <h2>Delivery</h2>
         {!options && <p className="muted">Loading…</p>}
         <div className="options">
@@ -67,14 +68,14 @@ export default function Checkout() {
                 </strong>
                 <span className="muted small">{option.description}</span>
               </span>
-              <Price amount={option.fee} />
+              <Price amount={option.fee} free />
             </label>
           ))}
         </div>
       </section>
 
-      <section className="card">
-        <h2>Your order</h2>
+      <section className="panel">
+        <h2>Your Order</h2>
         <ul className="receipt">
           {cart.map(({ product, qty }) => (
             <li key={product.id}>
@@ -87,25 +88,32 @@ export default function Checkout() {
           {delivery && (
             <li>
               <span>Delivery ({delivery.name})</span>
-              <Price amount={delivery.fee} />
+              <Price amount={delivery.fee} free />
             </li>
           )}
           <li className="receipt-total">
             <span>Total</span>
             <Price amount={total} />
           </li>
+          <li className="muted small">
+            <span>{kind.walletLabel}</span>
+            <Price amount={balance} />
+          </li>
         </ul>
-        <p className="muted small pay-note">
-          {kind.plural} pay in {kind.currency.name.toLowerCase()}. No cards, no cash.
-        </p>
       </section>
 
-      <button className="primary large" disabled={paying || !delivery}>
+      {short > 0 && (
+        <p className="warning">
+          You are <Price amount={short} /> short. Kindly remove something, or choose a slower delivery.
+        </p>
+      )}
+
+      <button className="pay large" disabled={paying || !delivery || short > 0}>
         {paying ? (
           'Paying…'
         ) : (
           <>
-            Pay <Price amount={total} />
+            {kind.payLabel} · <Price amount={total} />
           </>
         )}
       </button>

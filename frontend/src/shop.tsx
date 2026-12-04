@@ -1,21 +1,24 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { CartItem, Kind, Order, Product } from './types'
 
-const STORAGE_KEY = 'animal-shopping-v5'
+const STORAGE_KEY = 'animal-shopping-v7'
 
-type State = { kind: Kind | null; cart: CartItem[]; order: Order | null }
+type State = { kind: Kind | null; cart: CartItem[]; order: Order | null; wallets: Record<string, number> }
 
 type Shop = State & {
   cartCount: number
   cartTotal: number
+  /** What the current customer has left to spend. */
+  balance: number
+  search: string
+  setSearch(search: string): void
   chooseKind(kind: Kind): void
-  resetKind(): void
   setQty(product: Product, qty: number): void
   qtyOf(productId: string): number
   completeOrder(order: Order): void
 }
 
-const empty: State = { kind: null, cart: [], order: null }
+const empty: State = { kind: null, cart: [], order: null, wallets: {} }
 
 function load(): State {
   try {
@@ -29,6 +32,7 @@ const ShopContext = createContext<Shop | null>(null)
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(load)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
@@ -43,12 +47,19 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     return () => names.forEach((name) => root.style.removeProperty(name))
   }, [theme])
 
+  const walletOf = (s: State, kind: Kind) => s.wallets[kind.id] ?? kind.wallet
+
   const shop: Shop = {
     ...state,
     cartCount: state.cart.reduce((sum, item) => sum + item.qty, 0),
     cartTotal: state.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0),
-    chooseKind: (kind) => setState({ kind, cart: [], order: null }),
-    resetKind: () => setState(empty),
+    balance: state.kind ? walletOf(state, state.kind) : 0,
+    search,
+    setSearch,
+    chooseKind: (kind) => {
+      setSearch('')
+      setState((s) => (s.kind?.id === kind.id ? s : { ...s, kind, cart: [], order: null }))
+    },
     qtyOf: (productId) => state.cart.find((item) => item.product.id === productId)?.qty ?? 0,
     setQty: (product, qty) =>
       setState((s) => {
@@ -58,7 +69,11 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         if (!exists) return { ...s, cart: [...s.cart, { product, qty }] }
         return { ...s, cart: s.cart.map((item) => (item.product.id === product.id ? { product, qty } : item)) }
       }),
-    completeOrder: (order) => setState((s) => ({ ...s, cart: [], order })),
+    completeOrder: (order) =>
+      setState((s) => {
+        if (!s.kind) return s
+        return { ...s, cart: [], order, wallets: { ...s.wallets, [s.kind.id]: walletOf(s, s.kind) - order.total } }
+      }),
   }
 
   return <ShopContext.Provider value={shop}>{children}</ShopContext.Provider>

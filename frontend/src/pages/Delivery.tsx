@@ -3,15 +3,15 @@ import { useShop } from '../shop'
 import Price from '../Price'
 
 export default function Delivery() {
-  const { order } = useShop()
+  const { order, kind, balance } = useShop()
 
-  if (!order) return <Navigate to="/" replace />
+  if (!order || !kind) return <Navigate to="/" replace />
 
   const { delivery } = order
 
   return (
     <div className="delivery">
-      <h1>{delivery.message}</h1>
+      <p className="confirmation">{delivery.message}</p>
       <p className="muted">
         Heading to <strong>{order.address}</strong>, {delivery.eta}.
       </p>
@@ -24,7 +24,7 @@ export default function Delivery() {
         <span>You</span>
       </div>
 
-      <section className="card">
+      <section className="panel">
         <h2>Order #{order.id}</h2>
         <ul className="receipt">
           {order.items.map(({ product, qty }) => (
@@ -40,17 +40,21 @@ export default function Delivery() {
               Delivery ({delivery.name})
               {delivery.fast && <span className="tag">Fast</span>}
             </span>
-            <Price amount={order.deliveryFee} />
+            <Price amount={order.deliveryFee} free />
           </li>
           <li className="receipt-total">
             <span>Paid</span>
             <Price amount={order.total} />
           </li>
+          <li className="muted small">
+            <span>{kind.walletLabel}</span>
+            <Price amount={balance} />
+          </li>
         </ul>
       </section>
 
-      <Link to="/" className="button primary">
-        Keep shopping
+      <Link to="/" className="pay">
+        Keep Shopping
       </Link>
     </div>
   )
