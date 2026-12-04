@@ -32,6 +32,7 @@ function button(label, onClick) {
 }
 
 function showCampus(university) {
+  $("campus-logo").innerHTML = logoSvg(university.id);
   $("campus-name").textContent = university.name;
   $("campus-motto").textContent = university.motto;
   $("apply-status").textContent = "";
@@ -53,13 +54,36 @@ function showSemester(index) {
     el.setAttribute("aria-pressed", String(i === index)));
 }
 
+function element(tag, className, text = "") {
+  const el = document.createElement(tag);
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
+$("uni-count").textContent = `${UNIVERSITIES.length} institutions listed`;
+
 for (const university of shuffled(UNIVERSITIES)) {
-  const card = button(university.name, () => {
+  const logo = element("span", "logo");
+  logo.innerHTML = logoSvg(university.id);
+  const action = element("span", "card-action", "View campus");
+  const details = element("span", "details");
+  details.append(
+    element("span", "uni-name", university.name),
+    element("span", "uni-motto", university.motto),
+    action);
+
+  const card = button("", () => {
     if (university === openUniversity) return showCampus(university);
+    card.classList.remove("closed");
+    void card.offsetWidth; // restart the shake on repeat clicks
     card.classList.add("closed");
+    action.textContent = "Closed";
     $("toast").textContent = `${university.name} ${pick(REJECTIONS)}`;
     $("toast").classList.add("show");
   });
+  card.className = "card";
+  card.append(logo, details);
   const li = document.createElement("li");
   li.append(card);
   $("uni-list").append(li);
@@ -69,6 +93,8 @@ SEMESTERS.forEach((_, i) =>
   $("semester-buttons").append(button(`Semester ${i + 1}`, () => showSemester(i))));
 
 $("back").addEventListener("click", () => {
+  $("toast").classList.remove("show");
+  $("toast").textContent = "";
   $("campus").hidden = true;
   $("finder").hidden = false;
 });

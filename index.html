@@ -9,11 +9,25 @@
 <body>
 
 <main id="finder">
-  <header>
-    <h1>UniRandom</h1>
-    <p>Find a completely random university. Only <strong>one</strong> of them is actually open. Good luck.</p>
+  <div class="topbar">
+    <div class="wrap">
+      <span class="brand">UniRandom</span>
+      <span class="tagline">The Completely Random University Finder</span>
+    </div>
+  </div>
+  <header class="intro">
+    <div class="wrap">
+      <h1>Find your university</h1>
+      <p>Browse our carefully unvetted institutions. Only <strong>one</strong> is currently accepting visitors.</p>
+    </div>
   </header>
-  <ul id="uni-list" class="grid"></ul>
+  <section class="wrap directory" aria-labelledby="directory-title">
+    <div class="directory-head">
+      <h2 id="directory-title">University directory</h2>
+      <span id="uni-count"></span>
+    </div>
+    <ul id="uni-list" class="grid"></ul>
+  </section>
   <p id="toast" role="status" aria-live="polite"></p>
 </main>
 
@@ -98,6 +112,7 @@
     </svg>
     <div class="hero-text">
       <button type="button" class="link" id="back">&larr; All universities</button>
+      <div id="campus-logo"></div>
       <h1 id="campus-name"></h1>
       <p id="campus-motto"></p>
     </div>
@@ -119,6 +134,7 @@
 </main>
 
 <script src="data.js"></script>
+<script src="logos.js"></script>
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 </body>

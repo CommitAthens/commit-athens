@@ -1,16 +1,16 @@
 const UNIVERSITIES = [
-  { name: "Hardly-Ward University", motto: "Veritas, more or less." },
-  { name: "Oxfudge University", motto: "Old, sticky and prestigious." },
-  { name: "Cambridge-ish College", motto: "Close enough." },
-  { name: "Stanfraud University", motto: "Disrupting attendance since last Tuesday." },
-  { name: "M.I.Tea Institute of Technology", motto: "We steep ourselves in science." },
-  { name: "Yell University", motto: "WHAT DID YOU SAY?" },
-  { name: "Princeton't", motto: "Just don't." },
-  { name: "Colum-Bee-a University", motto: "Buzzing with potential." },
-  { name: "Sorebone Université", motto: "Think hard, stretch first." },
-  { name: "Cornyell University", motto: "Our jokes are accredited." },
-  { name: "Dartmoth College", motto: "Drawn to the light." },
-  { name: "Berklazy University", motto: "We'll get to it." },
+  { id: "hardly", name: "Hardly-Ward University", motto: "Veritas, more or less." },
+  { id: "oxfudge", name: "Oxfudge University", motto: "Old, sticky and prestigious." },
+  { id: "cambridge", name: "Cambridge-ish College", motto: "Close enough." },
+  { id: "stanfraud", name: "Stanfraud University", motto: "Disrupting attendance since last Tuesday." },
+  { id: "mitea", name: "M.I.Tea Institute of Technology", motto: "We steep ourselves in science." },
+  { id: "yell", name: "Yell University", motto: "WHAT DID YOU SAY?" },
+  { id: "princetont", name: "Princeton't", motto: "Just don't." },
+  { id: "colum", name: "Colum-Bee-a University", motto: "Buzzing with potential." },
+  { id: "sorebone", name: "Sorebone Université", motto: "Think hard, stretch first." },
+  { id: "cornyell", name: "Cornyell University", motto: "Our jokes are accredited." },
+  { id: "dartmoth", name: "Dartmoth College", motto: "Drawn to the light." },
+  { id: "berklazy", name: "Berklazy University", motto: "We'll get to it." },
 ];
 
 const SEMESTERS = [

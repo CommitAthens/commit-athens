@@ -4,19 +4,40 @@ body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #1
 button { font: inherit; cursor: pointer; }
 button:focus-visible { outline: 3px solid #7fd1ff; outline-offset: 2px; }
 
-#finder { max-width: 960px; margin: 0 auto; padding: 32px 20px 100px; text-align: center; }
-#finder h1 { font-size: 3rem; margin: 0; color: #ffd166; }
-.grid { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.grid button { width: 100%; height: 120px; padding: 12px; font-size: 1.15rem; border: 2px solid #ffd166; border-radius: 10px; background: #1f3461; color: inherit; transition: transform .15s; }
-.grid button:hover { transform: translateY(-4px); }
-.grid button.closed { border-color: #6c7488; color: #8d95a8; text-decoration: line-through; animation: shake .3s; }
+#finder { min-height: 100vh; padding-bottom: 100px; background: #f4f5f8; color: #17223b; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.topbar { background: #0f1b33; color: #fff; border-bottom: 3px solid #c9a44c; }
+.topbar .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-top: 16px; padding-bottom: 16px; }
+.brand { font-family: Georgia, serif; font-size: 1.5rem; }
+.tagline { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #c3cbdc; }
+.intro { padding: 48px 0; background: #fff; border-bottom: 1px solid #e1e4ec; }
+.intro h1 { margin: 0 0 8px; font: normal clamp(2rem, 5vw, 2.75rem) Georgia, serif; }
+.intro p { margin: 0; color: #56607a; font-size: 1.05rem; line-height: 1.5; }
+.directory-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 32px 0 16px; }
+.directory-head h2 { margin: 0; font-size: 1.1rem; }
+#uni-count { color: #56607a; font-size: .875rem; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.card { display: flex; align-items: center; gap: 16px; width: 100%; height: 100%; padding: 20px; text-align: left; color: inherit; background: #fff; border: 1px solid #e1e4ec; border-radius: 10px; box-shadow: 0 1px 2px rgb(15 27 51 / 6%); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.card:hover { border-color: #c9a44c; box-shadow: 0 8px 24px rgb(15 27 51 / 12%); transform: translateY(-2px); }
+.logo { flex: none; width: 72px; height: 72px; }
+.logo svg, #campus-logo svg { display: block; width: 100%; height: 100%; }
+.details { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.uni-name { font: 1.15rem/1.3 Georgia, serif; }
+.uni-motto { color: #56607a; font-size: .875rem; font-style: italic; }
+.card-action { margin-top: 4px; color: #1f4fa3; font-size: .8rem; font-weight: 600; }
+.card.closed { background: #eceef3; box-shadow: none; animation: shake .3s; }
+.card.closed .logo { filter: grayscale(1); opacity: .5; }
+.card.closed .uni-name { color: #6a7287; }
+.card.closed .card-action { color: #9b1c31; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(90%, 520px); margin: 0; }
-#toast.show { background: #9b1c31; padding: 14px 18px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .card, .card.closed { animation: none; transition: none; } }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(90%, 520px); margin: 0; text-align: center; }
+#toast.show { background: #0f1b33; color: #fff; padding: 14px 18px; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 25%); }
 
-.hero { position: relative; padding-top: 150px; background: #6fa8e8; }
+.hero { position: relative; padding-top: 230px; background: #6fa8e8; }
 .scene { display: block; width: 100%; height: auto; }
 .hero-text { position: absolute; inset: 0 0 auto 0; padding: 16px 20px; text-align: center; color: #14213d; }
+#campus-logo { width: 72px; height: 72px; margin: 0 auto 4px; }
 .hero-text h1 { margin: 4px 0; font-size: clamp(1.8rem, 5vw, 3.2rem); text-shadow: 0 0 12px #fff; }
 .hero-text p { margin: 0; font-style: italic; }
 .link { display: block; background: #14213d; color: #f7f3e9; border: 0; border-radius: 6px; padding: 6px 12px; }
