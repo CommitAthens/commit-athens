@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { useShop } from './shop'
@@ -36,6 +37,7 @@ export default function App() {
           <PickKind kinds={kinds} />
           <Footer />
         </div>
+        <SiteLink />
       </div>
     )
   }
@@ -58,6 +60,8 @@ export default function App() {
         </main>
         <Footer />
       </div>
+      {/* Outside the stage, so a small shop does not shrink the code below what a phone can scan. */}
+      <SiteLink />
     </div>
   )
 }
@@ -148,5 +152,16 @@ function Footer() {
     <footer className="footer">
       Photos from Wikimedia Commons · <a href="/photos/CREDITS.md">credits</a>
     </footer>
+  )
+}
+
+const siteUrl = 'https://animal-shopping.vercel.app'
+
+function SiteLink() {
+  return (
+    <a className="site-link" href={siteUrl}>
+      <QRCodeSVG value={siteUrl} size={112} marginSize={2} title="QR code for animal-shopping.vercel.app" />
+      <span>animal-shopping.vercel.app</span>
+    </a>
   )
 }
