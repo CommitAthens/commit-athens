@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelationshipAdvAIsor · Παρουσίαση</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@1,800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #16070b; --surface: #28101a; --line: #4a1f2e; --ink: #fff1ee; --muted: #c9a2a8; --accent: #ff2d55; --ok: #2fd07a; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: Manrope, system-ui, sans-serif; background: var(--bg); color: var(--ink); overflow: hidden; }
+  section { position: absolute; inset: 0; display: none; padding: 6vh 7vw 12vh; overflow: auto; }
+  section.on { display: grid; align-content: safe center; gap: 4vh; }
+  section.on > * { animation: enter .5s ease-out both; }
+  section.on > :nth-child(2) { animation-delay: .1s; }
+  h1, h2 { font-family: Alegreya, Georgia, serif; font-style: italic; font-weight: 800; line-height: 1.05; }
+  h1 { font-size: clamp(40px, 7vw, 110px); }
+  h2 { font-size: clamp(34px, 5vw, 76px); margin-bottom: 3vh; }
+  p, li { font-size: clamp(17px, 1.8vw, 28px); line-height: 1.5; color: var(--muted); }
+  strong { color: var(--ink); }
+  .tag { color: var(--accent); font-weight: 800; margin-bottom: 1vh; }
+  ul { padding-left: 1.1em; display: grid; gap: 1.2vh; }
+  .split { grid-template-columns: 1.1fr 1fr; align-items: center; column-gap: 5vw; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; }
+  .card b { display: block; font-size: clamp(20px, 2vw, 30px); margin-bottom: 10px; }
+  .icon { font-size: 48px; display: block; margin-bottom: 14px; }
+  .chat { display: flex; flex-direction: column; gap: 14px; background: var(--surface); border-radius: 28px; padding: 28px; }
+  .chat p { background: var(--line); color: var(--ink); border-radius: 22px; padding: 12px 20px; max-width: 85%; }
+  .chat p.me { align-self: flex-end; background: var(--accent); color: #1c0208; font-weight: 600; }
+  .chat small { color: var(--muted); }
+  iframe { width: min(375px, 100%); height: min(760px, 76vh); justify-self: center; border: 10px solid var(--line); border-radius: 44px; background: var(--bg); }
+  nav { position: fixed; bottom: 2.5vh; right: 3vw; display: flex; align-items: center; gap: 12px; color: var(--muted); z-index: 2; }
+  button { font: 800 20px Manrope, sans-serif; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s; }
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: scale(.95); }
+  @keyframes enter { from { opacity: 0; transform: translateY(16px); } }
+  @media (max-width: 800px) { .split, .cards { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section>
+  <div>
+    <p class="tag">😈 Commit Athens Jokeathon · Sui Hub</p>
+    <h1>RelationshipAdvAIsor</h1>
+  </div>
+  <p>Η σχέση σου έχει πρόβλημα. <strong>Η τεχνητή νοημοσύνη το κάνει χειρότερο.</strong></p>
+</section>
+
+<section>
+  <h2>Τρία εργαλεία, μηδέν ωριμότητα</h2>
+  <div class="cards">
+    <div class="card"><span class="icon">📞</span><b>Άλλοθι</b><p>Σηκώνει την κλήση με τη φωνή σου.</p></div>
+    <div class="card"><span class="icon">⚖️</span><b>GaslAIght Coach</b><p>Λύνει τους καυγάδες. Πάντα υπέρ σου.</p></div>
+    <div class="card"><span class="icon">🕵️</span><b>Instagram Scraper</b><p>Θυμάται κάθε μήνυμα, για να μη χρειάζεται εσύ.</p></div>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">1 · Άλλοθι</p>
+    <h2>Το αμόρε καλεί. Απαντάει το AI.</h2>
+    <ul>
+      <li><strong>Διαλέγεις</strong> πού είσαι "και καλά" και πώς θα ακουστείς</li>
+      <li><strong>Μιλάει</strong> ελληνικά με κλώνο της δικής σου φωνής (ElevenLabs)</li>
+      <li><strong>Από πίσω</strong> ησυχία ή κλαμπ</li>
+      <li><strong>Transcript</strong>, για να θυμάσαι τι ψέμα είπες</li>
+    </ul>
+  </div>
+  <iframe data-src="../" title="Η εφαρμογή Άλλοθι" allow="microphone; autoplay"></iframe>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">2 · GaslAIght Coach</p>
+    <h2>Αμερόληπτος; Ούτε κατά διάνοια.</h2>
+    <ul>
+      <li><strong>Διαβάζει</strong> τη συνομιλία (Claude)</li>
+      <li><strong>Βγάζει ετυμηγορία:</strong> έχεις δίκιο</li>
+      <li><strong>Τρεις τακτικές,</strong> όλες άχρηστες</li>
+      <li><strong>Προτείνει</strong> τι "θα έπρεπε" να παραδεχτεί το ταίρι σου</li>
+    </ul>
+  </div>
+  <div class="chat">
+    <small>Φανταστικό παράδειγμα</small>
+    <p>Πάλι ξέχασες τα σουβλάκια.</p>
+    <p class="me">Coach, ποιος έχει δίκιο;</p>
+    <p>⚖️ Εσύ. Ομόφωνα. Τα σουβλάκια σε ξέχασαν πρώτα.</p>
+    <p>Τακτική: επικαλέσου το Πανεπιστήμιο του "Πίστεψέ Με".</p>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag">3 · Instagram Scraper</p>
+    <h2>Όλο το ιστορικό, με ένα κλικ</h2>
+    <ul>
+      <li><strong>Chrome extension</strong> που ξυπνάει μόνο όταν το πατήσεις</li>
+      <li><strong>Ενώνει</strong> το export του Instagram με το ανοιχτό chat</li>
+      <li><strong>Scroll μόνο του</strong> μέχρι να κουμπώσουν τα δύο</li>
+      <li><strong>Forge evidence:</strong> πειραγμένα screenshots, μόνο στην οθόνη σου</li>
+    </ul>
+  </div>
+  <div class="cards" style="grid-template-columns: 1fr">
+    <div class="card"><b>1. Sync history</b><p>Μαζεύει τα μηνύματα.</p></div>
+    <div class="card"><b>2. Coach me</b><p>Σου δίνει δίκιο.</p></div>
+    <div class="card"><b>3. Forge evidence</b><p>Το "αποδεικνύει".</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Παιδιά, είναι πλάκα</h2>
+  <ul>
+    <li><strong>Σάτιρα για jokeathon,</strong> όχι οδηγός σχέσεων</li>
+    <li><strong>Στο demo</strong> όλοι ξέρουν ότι μιλάνε με AI και συμμετέχουν με τη θέλησή τους</li>
+    <li><strong>Μόνο η δική σου φωνή</strong> και μόνο chat όσων συμφώνησαν</li>
+    <li><strong>Τα "αποδεικτικά" δεν στέλνονται πουθενά</strong> από το εργαλείο</li>
+  </ul>
+  <p>Η πραγματική συμβουλή; <strong>Σήκωσε το τηλέφωνο.</strong></p>
+</section>
+
+<nav>
+  <span id="count"></span>
+  <button id="prev" type="button" aria-label="Προηγούμενη διαφάνεια">←</button>
+  <button id="next" type="button" aria-label="Επόμενη διαφάνεια">→</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
+    const frame = slides[current].querySelector('iframe[data-src]');
+    if (frame && !frame.src) frame.src = frame.dataset.src;
+    document.getElementById('count').textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  addEventListener('keydown', (event) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  });
+  let startX = null;
+  addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (event) => {
+    const moved = event.changedTouches[0].clientX - startX;
+    if (Math.abs(moved) > 60) show(current + (moved < 0 ? 1 : -1));
+  }, { passive: true });
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
