@@ -109,7 +109,9 @@
     </div>
   </header>
 
-  <div id="dashboard" class="wrap portal-body">
+  <div class="wrap portal-layout">
+  <div class="portal-content">
+  <div id="dashboard" class="portal-body">
     <section class="summary">
       <div>
         <h1>Welcome back, new student</h1>
@@ -124,7 +126,7 @@
     <ul id="portal-courses" class="tiles"></ul>
   </div>
 
-  <div id="game" class="wrap portal-body" hidden>
+  <div id="game" class="portal-body" hidden>
     <button type="button" id="game-back" class="link">&larr; My classes</button>
     <h1>Advanced Sock Disappearance Theory</h1>
     <p id="game-level" aria-live="polite"></p>
@@ -143,6 +145,20 @@
       <button type="button" id="game-done" class="primary">Back to my classes</button>
     </section>
   </div>
+  </div>
+
+  <aside id="chat" aria-labelledby="chat-title">
+    <header>
+      <h2 id="chat-title">ChatGPA</h2>
+      <p>Your artificially average study buddy</p>
+    </header>
+    <div id="chat-log" role="log" aria-live="polite"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Ask how to pass..." aria-label="Message ChatGPA">
+      <button type="submit" id="chat-send" class="primary">Send</button>
+    </form>
+  </aside>
+  </div>
 </main>
 
 <script src="data.js"></script>
@@ -150,5 +166,6 @@
 <script src="pdf.js"></script>
 <script src="app.js"></script>
 <script src="portal.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>
