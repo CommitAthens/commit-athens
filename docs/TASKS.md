@@ -12,7 +12,7 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 
 | ID | Task | Track | Needs | Status |
 | --- | --- | --- | --- | --- |
-| T1 | Scaffold, types, state, stub AI layer | shared | | review |
+| T1 | Scaffold, types, state, stub AI layer | shared | | done |
 | **Backend** | | | | |
 | B1 | Mock data and copy: 15 coffins, 10 soils, 10 venues, aunt and grandpa lines, with tags | back | T1 | doing |
 | B2 | Persona from face landmarks + matching (cosine), pure functions | back | T1 | doing |
