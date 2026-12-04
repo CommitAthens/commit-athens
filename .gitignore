@@ -1,10 +1,112 @@
-.env
-*.env.local
-!.env.example
-node_modules/
-dist/
-.DS_Store
-
-# personal agent context
+# Personal agent context (local, machine-specific)
+.kok/
 .phil/
 CLAUDE.local.md
+
+# Environment files and secrets
+.env
+.env.*
+*.env.local
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets.*
+*.secret
+
+# Dependencies
+node_modules/
+bun.lockb
+.pnpm-store/
+vendor/
+packages-lock.json
+.yarn/
+!.yarn/patches
+
+# Build and output artifacts
+dist/
+build/
+out/
+bin/
+obj/
+target/
+.next/
+.nuxt/
+.svelte-kit/
+.vite/
+coverage/
+htmlcov/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Java / Kotlin / Gradle / Maven
+.gradle/
+.m2/
+*.class
+*.jar
+*.war
+
+# Go / Rust
+*.test
+*.exe
+Cargo.lock
+
+# Logs, caches, and temp files
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.tmp/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors and IDEs
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.sublime-workspace
+*.code-workspace
+
+# OS and cloud tooling
+.AppleDouble/
+.LSOverride/
+.Spotlight-V100/
+.Trashes/
+.fuse_hidden*
+*.local
+.aws/
+.azure/
+
+# Databases and local state
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# Keep empty directories trackable where needed
+!**/.gitkeep
