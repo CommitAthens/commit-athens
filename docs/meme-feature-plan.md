@@ -86,3 +86,11 @@ No image-generation API, no persistent saved memes, no mic/chat, no changes to t
 2. **Reddit on demo Wi-Fi:** keep `MEME_REDDIT=on` with silent local fallback, or ship `off` for the live demo?
 3. **Cadence:** are the suggested annoyance ranges too rare for a 5-minute slot given the `⌃⌥T` hotkey exists?
 4. **Ownership:** claim as task 6 on `context/TASKS.md` under which name, given your own uncommitted changes are in progress on `fix/click-while-floating`?
+
+## Review answers (Phil, 2026-12-04)
+
+1. **Window model: separate window.** Build the meme as its own popup kind in `app/src/popups.js` (e.g. `KINDS.meme`), not by reshaping the pet window. You get for free: non-focusable (closing it can't quit the app), `closeAllPopups()` on ⌃⌥M, the `pending` cancel logic, and a real close button. Glide it in with `setPosition` as if dragged by the title bar; it's fine if the human can't drag it themselves. The pet stays visible and says one line from `lines.meme()`.
+2. **Reddit: local only.** No network fetch. Drop `redditMeme()` and `MEME_REDDIT` entirely. Reason: unpredictable content on a projector during a public vote, venue Wi-Fi, and Reddit blocking unauthenticated requests.
+3. **Art: original only.** Our own art (the green blob, NuisanceOS frames, simple shapes) with Impact-style top/bottom captions. No redrawn copies of famous meme images. Meme *formats* as ideas are fine.
+4. **Cadence:** your ranges are fine; the demo uses ⌃⌥T.
+5. **Ownership:** claim it as task 6 under your name. Push to a branch; Phil's agent reviews, tests and merges.
