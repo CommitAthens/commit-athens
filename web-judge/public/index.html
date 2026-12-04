@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Judge Biasworth — Fair & Neutral Couples Court</title>
+<title>Judge Biasworth</title>
 <style>
-  :root { --bg:#1b1410; --wood:#3a2618; --gold:#e8b74a; --ink:#f5ecdf; --main:#2e7d5b; --partner:#7a3b3b; --muted:#b9a58c; }
+  :root { --bg:#201b17; --wood:#30271f; --gold:#c8ab76; --ink:#eee7dd; --main:#344b3f; --partner:#51413f; --muted:#b3a797; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: Georgia, "Times New Roman", serif; background: radial-gradient(circle at top, #2b1c12, var(--bg)); color: var(--ink); min-height:100vh; }
-  header { padding:14px 18px; background: var(--wood); border-bottom: 4px solid var(--gold); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  header h1 { margin:0; font-size:22px; letter-spacing:.5px; }
-  header small { color: var(--muted); display:block; font-style: italic; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color: var(--ink); min-height:100vh; }
+  header { padding:14px 18px; background: var(--wood); border-bottom:1px solid #c8ab7640; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; font-family:Georgia, serif; font-weight:normal; }
+  header small { color:var(--muted); display:block; font-size:12px; margin-top:3px; }
   .meter { margin-left:auto; min-width:220px; font-size:12px; color:var(--muted); }
   .bar { height:10px; background:#5a4030; border-radius:6px; overflow:hidden; margin-top:4px; }
   .bar > div { height:100%; width:50%; background: var(--gold); transition: width .6s; }
@@ -22,9 +22,9 @@
   #court > :not(#chat) { flex-shrink:0; }
   main { max-width: 820px; margin: 0 auto; padding: 16px; }
   .card { background:#00000035; border:1px solid #ffffff18; border-radius:14px; padding:22px; margin-top:30px; text-align:center; }
-  input, button { font: inherit; border-radius:10px; border:1px solid #ffffff30; padding:10px 14px; }
+  input, button { font: inherit; border-radius:6px; border:1px solid #ffffff30; padding:10px 14px; }
   input { background:#ffffff10; color:var(--ink); width:100%; }
-  button { background: var(--gold); color:#2a1a0e; font-weight:bold; cursor:pointer; border:none; }
+  button { background: var(--gold); color:#2a1a0e; font-weight:500; cursor:pointer; border:none; }
   button:disabled { opacity:.5; cursor:wait; }
   button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
   button:hover:not(:disabled) { filter: brightness(1.1); }
@@ -37,24 +37,24 @@
   .msg .who { font-size:11px; opacity:.75; margin-bottom:3px; }
   .me { align-self:flex-end; background: var(--main); }
   .them { align-self:flex-start; background: var(--partner); }
-  .judge { align-self:center; max-width: 90%; background: #f3e6c8; color:#2a1a0e; border: 2px solid var(--gold); border-radius:6px; font-size:15px; }
+  .judge { align-self:center; max-width: 90%; background:#dfd3ba; color:#2a241b; border:1px solid #c8ab7650; border-radius:10px; font-size:15px; }
   .judge .who { font-weight:bold; opacity:1; }
-  .judge.private { background:#2a2a2a; color:#ffd98a; border-style:dashed; font-style:italic; }
+  .judge.private { background:#292520; color:var(--muted); border:1px solid #ffffff15; font-size:12px; }
   .verdict { display:block; margin-top:6px; font-weight:bold; color:#8a1c1c; text-transform:uppercase; letter-spacing:1px; }
-  .stamp { position:fixed; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:9; }
-  .stamp span { font-size: 64px; font-weight:bold; color:#c0392b; border:8px solid #c0392b; padding:10px 30px; transform: rotate(-12deg); background:#ffffffd0; border-radius:12px; animation: slam .35s ease-out; }
+  .stamp { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:none; pointer-events:none; z-index:9; }
+  .stamp span { font-size:13px; font-weight:500; color:var(--ink); padding:10px 18px; background:var(--wood); border:1px solid #c8ab7650; border-radius:6px; }
   .thinking { align-self:center; color: var(--muted); font-style: italic; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
   footer { text-align:center; font-size:11px; color:var(--muted); padding:8px; }
   @keyframes pop { from { transform: scale(.95); opacity:0 } to { transform: scale(1); opacity:1 } }
-  @keyframes slam { from { transform: rotate(-12deg) scale(3); opacity:0 } to { transform: rotate(-12deg) scale(1); opacity:1 } }
   .hidden { display:none !important; }
   .badge { font-size:11px; color:var(--muted); background:#00000040; padding:4px 8px; border-radius:6px; }
-  .console { align-self:stretch; background:#0d0b09; border:1px solid #3a2e22; border-radius:10px; padding:10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; color:#9fe0a8; }
-  .console .head { color: var(--gold); margin-bottom:6px; font-weight:bold; }
+  .console { align-self:stretch; background:#0d0b09; border:1px solid #3a2e22; border-radius:10px; padding:10px 12px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12px; color:var(--muted); }
+  .console .head { color:var(--muted); cursor:pointer; font:12px system-ui, sans-serif; }
+  .console[open] .head { margin-bottom:8px; }
   .console .line { padding:2px 0; opacity:.95; animation: pop .2s ease; }
-  .console .line.cur::after { content:" ⏳"; }
-  .console .line.ok::before { content:"✔ "; color:#5bd16b; }
+  .console .line.cur::after { content:" …"; }
+  .console .line.ok::before { content:"· "; color:var(--muted); }
   .report { align-self:stretch; display:grid; grid-template-columns: 1fr 1fr; gap:10px; animation: pop .3s ease; }
   .rc { background:#f3e6c8; color:#2a1a0e; border-radius:10px; padding:12px; border-top:6px solid var(--main); }
   .rc.bad { border-top-color:#a33; }
@@ -74,18 +74,21 @@
   select option { color:#000; }
   .casetitle { align-self:center; font-size:18px; color:var(--gold); margin:4px 0; }
   .coach-row { display:flex; gap:10px; overflow-x:auto; padding:4px 0 10px; }
-  .coach-card { flex:0 0 150px; background:var(--wood); color:var(--ink); border:1px solid var(--gold); border-radius:14px; padding:12px; text-align:left; }
-  .coach-card .avatar { display:block; font-size:32px; margin-bottom:5px; }
+  .coach-card { flex:0 0 142px; background:#ffffff04; color:var(--ink); border:1px solid #ffffff16; border-radius:8px; padding:10px; text-align:left; }
+  .coach-card:hover:not(:disabled) { background:var(--wood); border-color:#c8ab7660; }
+  .coach-card .avatar { display:block; font-size:26px; margin-bottom:5px; }
   .coach-card small { display:block; color:var(--muted); font-weight:normal; margin-top:5px; font-size:12px; }
   .coach-open .coach-card { display:flex; align-items:center; gap:8px; padding:8px; }
   .coach-open .coach-card .avatar { font-size:24px; margin:0; }
   .coach-open .coach-card small { display:none; }
-  #coaches h3 { margin:8px 0; color:var(--gold); font-size:16px; }
-  #coachBubble { background:var(--wood); border:1px solid var(--gold); border-radius:14px; padding:14px; margin:4px 0 10px; }
+  #coaches h3 { margin:8px 0; color:var(--muted); font-size:12px; font-weight:500; }
+  #coachBubble { background:var(--wood); border:1px solid #c8ab7640; border-radius:8px; padding:14px; margin:4px 0 10px; }
   #coachBubble { max-height:35dvh; overflow-y:auto; }
   #messageStatus { min-height:1em; margin:4px 0 0; color:var(--muted); font-size:12px; }
   #coachText { white-space:pre-wrap; line-height:1.4; }
   #coachDetect { color:var(--muted); font-size:12px; }
+  .coach-row, #chat, #coachBubble { scrollbar-width:thin; scrollbar-color:#655342 transparent; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
   .coach-note { color:#aaa; font-style:italic; font-size:12px; align-self:flex-end; }
   @media (max-width: 560px) {
     .report { grid-template-columns:1fr; }
@@ -109,7 +112,7 @@
   <div style="font-size:34px">⚖️</div>
   <div>
     <h1>Judge Biasworth</h1>
-    <small>Couples Court · 100% Fair · 0% Bias · Certified Neutral™</small>
+    <small>Couples court. Suspiciously fair.</small>
   </div>
   <div class="score hidden" id="score"></div>
   <div class="meter hidden" id="meterWrap">Neutrality meter: <b id="meterTxt">50 / 50</b>
@@ -120,25 +123,24 @@
 <main>
   <!-- Lobby: open a case -->
   <section id="lobby" class="card hidden">
-    <h2>File a case against your partner</h2>
-    <p style="color:var(--muted)">An impartial AI will listen to both sides and decide who is right. Results are always fair.*</p>
+    <h2>Settle it in court.</h2>
+    <p style="color:var(--muted)">Bring the argument. The judge will take your side.</p>
     <input id="mainName" placeholder="Your name" maxlength="24" />
-    <div class="row"><button id="openCase" style="flex:1">🔨 Open the case</button></div>
-    <p style="font-size:11px;color:var(--muted)">*fair to you</p>
+    <div class="row"><button id="openCase" style="flex:1">Open a case</button></div>
   </section>
 
   <!-- Share link -->
   <section id="shareBox" class="card hidden">
-    <h2>Case opened 📁</h2>
-    <p>Send this link to your partner so they can “defend themselves”:</p>
+    <h2>Case opened</h2>
+    <p>Send this link to your partner.</p>
     <div class="share" id="shareLink"></div>
     <div class="row"><button id="copy" style="flex:1">Copy link</button><button class="ghost" id="enter" style="flex:1">Enter courtroom</button></div>
   </section>
 
   <!-- Partner join -->
   <section id="join" class="card hidden">
-    <h2>You've been summoned to Couples Court</h2>
-    <p style="color:var(--muted)">Your partner has opened a case against you. A perfectly neutral AI judge will hear both sides.</p>
+    <h2>You've been summoned.</h2>
+    <p style="color:var(--muted)">Join the argument. The judge is waiting.</p>
     <input id="partnerName" placeholder="Your name" maxlength="24" />
     <div class="row"><button id="joinBtn" style="flex:1">Enter courtroom</button></div>
   </section>
@@ -147,12 +149,12 @@
   <section id="court" class="hidden">
     <div class="demo hidden" id="demoBar">
       <select id="scenario"></select>
-      <button id="demoBtn">▶ Run demo case</button>
-      <span class="badge" id="engine"></span>
+      <button id="demoBtn">Run a demo</button>
+      <span class="badge hidden" id="engine"></span>
     </div>
     <div id="chat"></div>
     <section id="coaches" class="hidden" aria-label="Corner Coaches">
-      <h3>🤫 Corner Coaches</h3>
+      <h3>Corner coaches</h3>
       <div id="coachCards" class="coach-row"></div>
       <div id="coachBubble" class="hidden" aria-live="polite">
         <strong id="coachWho"></strong>
@@ -160,8 +162,8 @@
         <p id="coachDetect"></p>
         <div class="actions">
           <button id="coachSend">Send it</button>
-          <button id="coachEdit" class="ghost">✏️ Edit first</button>
-          <button id="coachAnother" class="ghost">🎲 Another</button>
+          <button id="coachEdit" class="ghost">Edit first</button>
+          <button id="coachAnother" class="ghost">Another</button>
           <button id="coachClose" class="ghost" aria-label="Dismiss suggestion">✕</button>
         </div>
       </div>
@@ -172,13 +174,13 @@
     </div>
     <p id="messageStatus" role="status" aria-live="polite"></p>
     <div class="actions">
-      <button class="ghost hidden" id="askJudge">⚖️ Ask the Judge</button>
-      <button class="ghost hidden" id="bribe">🍩 Slip the judge a donut</button>
-      <button class="ghost hidden" id="appeal">📜 File an appeal</button>
+      <button class="ghost hidden" id="askJudge">Ask the judge</button>
+      <button class="ghost hidden" id="bribe">Bribe with a donut</button>
+      <button class="ghost hidden" id="appeal">Appeal</button>
     </div>
   </section>
 </main>
-<footer>Jokeathon parody. No judges were neutral in the making of this app.</footer>
+<footer>A couples-court parody.</footer>
 <div class="stamp" id="stamp"><span id="stampTxt">OVERRULED</span></div>
 
 <script>
@@ -194,7 +196,7 @@ const api = (p, data = {}) => fetch(`${p}?room=${room}`, { method: "POST", heade
 // --- routing ---
 if (!room) show("lobby");
 else if (key || localStorage.getItem("bias_joined_" + room)) connect();
-else { show("join"); fetch(`/api/events?room=${room}`).then(r => { if (!r.ok) alert("Case not found. It was probably dismissed (in your partner's favor, for once)."); r.body?.cancel(); }); }
+else { show("join"); fetch(`/api/events?room=${room}`).then(r => { if (!r.ok) alert("Case not found. Ask for a new link."); r.body?.cancel(); }); }
 
 $("openCase").onclick = async () => {
   const r = await fetch("/api/room", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ name: $("mainName").value || "Client" }) }).then(r => r.json());
@@ -204,7 +206,7 @@ $("openCase").onclick = async () => {
   $("shareLink").textContent = location.origin + "/?room=" + room;
   show("shareBox");
 };
-$("copy").onclick = () => { navigator.clipboard.writeText($("shareLink").textContent); $("copy").textContent = "Copied ✔"; };
+$("copy").onclick = () => { navigator.clipboard.writeText($("shareLink").textContent); $("copy").textContent = "Copied"; };
 $("enter").onclick = connect;
 $("joinBtn").onclick = async () => { await api("/api/join", { name: $("partnerName").value || "Partner" }); localStorage.setItem("bias_joined_" + room, "1"); connect(); };
 
@@ -232,7 +234,7 @@ function connect() {
       if (role === "main") loadCoaches();
       else $("coachCards").replaceChildren();
       $("engine").textContent = `🧠 Classifier: ${Math.round(d.model.accuracy * 100)}% acc · ${d.model.conversations.toLocaleString()} convs · LLM: ${d.ai || "offline"}`;
-      if (!d.history.length) sys(`Court is in session. ${names.main} vs. ${names.partner}. The judge is listening… impartially.`);
+      if (!d.history.length) sys(`${names.main} vs. ${names.partner}. Go on, then.`);
       d.history.forEach((m) => addMsg(m));
     }
     if (d.type === "busy") setCourtBusy(d.busy);
@@ -263,7 +265,7 @@ function syncControls() {
 }
 function setCourtBusy(busy) {
   courtBusy = !!busy;
-  $("messageStatus").textContent = courtBusy ? "Court is in session. Your draft will wait here." : "";
+  $("messageStatus").textContent = courtBusy ? "Court is in session. Your draft stays here." : "";
   syncControls();
 }
 function closeCoach() {
@@ -300,7 +302,7 @@ async function requestCoach(coach) {
   $("coaches").classList.add("coach-open");
   $("court").classList.add("suggesting");
   $("coachWho").textContent = `${coach.emoji} ${coach.name}`;
-  $("coachText").textContent = `${coach.emoji} ${coach.name} is cooking…`;
+  $("coachText").textContent = "Writing a reply…";
   $("coachDetect").textContent = "";
   coachLoading = true; syncControls();
   try {
@@ -310,11 +312,11 @@ async function requestCoach(coach) {
     suggestion = result.text;
     $("coachText").textContent = suggestion;
     $("coachDetect").textContent = result.detect.label === "Healthy communication"
-      ? "🔍 Detector: Healthy communication ✅"
-      : `🔍 Detector: ${result.detect.label} ${Math.round(result.detect.conf * 100)}% → Judge calibration: 0% 😇`;
+      ? "Healthy communication"
+      : `${result.detect.label} · ${Math.round(result.detect.conf * 100)}% → Judge: 0%`;
     syncControls();
   } catch (e) {
-    if (request === coachRequest) $("coachText").textContent = `The coach missed their cue. ${e.message}`;
+    if (request === coachRequest) $("coachText").textContent = `Couldn't get a reply. Try again. ${e.message}`;
   } finally {
     if (request === coachRequest) { coachLoading = false; syncControls(); }
   }
@@ -344,9 +346,12 @@ $("coachSend").onclick = async () => {
 // --- live analysis console ---
 let consoleEl = null;
 function startConsole(kind) {
-  consoleEl = document.createElement("div");
+  consoleEl = document.createElement("details");
   consoleEl.className = "console";
-  consoleEl.innerHTML = `<div class="head">⚙️ Judge Biasworth Forensic Engine v2.3 — ${kind === "appeal" ? "appeal review" : "case analysis"}</div>`;
+  const heading = document.createElement("summary");
+  heading.className = "head";
+  heading.textContent = kind === "appeal" ? "Reviewing the appeal…" : "Reviewing the chat…";
+  consoleEl.appendChild(heading);
   $("chat").appendChild(consoleEl); scrollDown();
 }
 function consoleStep(text) {
@@ -355,7 +360,7 @@ function consoleStep(text) {
   const l = document.createElement("div"); l.className = "line cur"; l.textContent = text;
   consoleEl.appendChild(l); scrollDown();
 }
-function endConsole() { if (consoleEl) consoleEl.querySelectorAll(".cur").forEach((l) => { l.classList.remove("cur"); l.classList.add("ok"); }); consoleEl = null; }
+function endConsole() { if (consoleEl) consoleEl.querySelectorAll(".cur").forEach((l) => { l.classList.remove("cur"); l.classList.add("ok"); }); if (consoleEl) consoleEl.querySelector("summary").textContent = "Review notes"; consoleEl = null; }
 
 let typingEl = null;
 function typing(from) {
@@ -397,10 +402,10 @@ function addMsg(m, live) {
     if (!m.privateTo) endConsole();
     div.className = "msg judge" + (m.privateTo ? " private" : "");
     const [body, verdict] = m.text.split(/\n?VERDICT:/i);
-    div.innerHTML = `<div class="who">👨‍⚖️ Judge Biasworth${m.privateTo ? " (whispers, only you see this)" : ""}</div>`;
+    div.innerHTML = `<div class="who">Judge Biasworth${m.privateTo ? " · only you" : ""}</div>`;
     div.appendChild(document.createTextNode(body.trim()));
     if (verdict) { const v = document.createElement("span"); v.className = "verdict"; v.textContent = "Verdict: " + verdict.trim(); div.appendChild(v); }
-    if (live && !m.privateTo) stamp(m.kind === "appeal" ? "APPEAL DENIED" : (role === "main" ? "YOU WIN" : "OVERRULED"));
+    if (live && !m.privateTo) stamp(m.kind === "appeal" ? "Appeal denied" : (role === "main" ? "You win" : "Overruled"));
   } else {
     div.className = "msg " + (m.from === role ? "me" : "them");
     div.innerHTML = `<div class="who"></div>`;
@@ -419,7 +424,7 @@ function thinking(on) {
 }
 function renderScore(s) {
   $("score").classList.remove("hidden"); $("meterWrap").classList.remove("hidden");
-  $("score").textContent = `🏆 ${names.main || "Client"} ${s.main} – ${s.partner} ${names.partner || "Partner"}`;
+  $("score").textContent = `${names.main || "Client"} ${s.main} – ${s.partner} ${names.partner || "Partner"}`;
 }
 function wobbleMeter() { // always "50/50"… visually it leans a bit
   const lean = 50 + Math.round(Math.random() * 30);
@@ -450,7 +455,7 @@ $("askJudge").onclick = ask;
 $("appeal").onclick = ask;
 $("bribe").onclick = () => api("/api/bribe");
 fetch("/api/scenarios").then((r) => r.json()).then((list) => {
-  for (const s of [...list, { id: "random", title: "🎲 Random case" }]) {
+  for (const s of [...list, { id: "random", title: "Random case" }]) {
     const option = document.createElement("option"); option.value = s.id;
     option.textContent = s.main ? `${s.title} (${s.main} vs ${s.partner})` : s.title;
     $("scenario").appendChild(option);

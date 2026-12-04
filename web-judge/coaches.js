@@ -2,7 +2,7 @@
 // Offline lines use {p} partner name, {q} partner's last message (short), {x} a keyword from it.
 module.exports = [
   {
-    id: "rizz", emoji: "😎", name: "Rizz Lord", tag: "Smooth talk. Zero accountability.",
+    id: "rizz", emoji: "😎", name: "Rizz Lord", tag: "Changes the subject.",
     style: "ultra-smooth flirty rizz that dodges the actual issue with a cheesy pickup-line energy",
     lines: [
       "Arguing with you is my second favourite thing to do with you. The first is agreeing that I'm right.",
@@ -12,7 +12,7 @@ module.exports = [
     ],
   },
   {
-    id: "guilt", emoji: "🥺", name: "Guilt Grandma", tag: "After everything I've done for you…",
+    id: "guilt", emoji: "🥺", name: "Guilt Grandma", tag: "Keeps the receipts.",
     style: "theatrical guilt-trip like a dramatic grandmother, referencing ridiculous past sacrifices",
     lines: [
       "After everything I've done for you, {p}. I once shared my last chicken nugget. The BIG one.",
@@ -42,7 +42,7 @@ module.exports = [
     ],
   },
   {
-    id: "love", emoji: "💐", name: "Love-Bomb Larry", tag: "Overwhelm them with affection.",
+    id: "love", emoji: "💐", name: "Love-Bomb Larry", tag: "Too much, too soon.",
     style: "over-the-top love-bombing with absurd grand gestures, distracting from the fight",
     lines: [
       "Forget the {x}. I've ordered 400 roses, a mariachi band and a star named after you. It's called {p}-1.",
@@ -52,7 +52,7 @@ module.exports = [
     ],
   },
   {
-    id: "sorry", emoji: "🏳️", name: "Apology Bot", tag: "Nuclear option: actually apologise.",
+    id: "sorry", emoji: "🏳️", name: "Apology Bot", tag: "Actually apologises.",
     style: "a genuine, warm, short apology that takes responsibility and suggests a fix (the shocking twist: it's healthy)",
     lines: [
       "You're right, I'm sorry. I get why that upset you. Let me make it up to you tonight?",
