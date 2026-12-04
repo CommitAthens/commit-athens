@@ -10,6 +10,7 @@ import { CONFIG, type Intent } from './core/Config.ts';
 import { Renderer } from './view/Renderer.ts';
 import { Audio } from './audio/Audio.ts';
 import { Cutscene } from './view/Cutscene.ts';
+import { IntroVideo } from './view/IntroVideo.ts';
 
 /* ---------------- αποθήκευση με άμυνα ---------------- */
 interface Save { best: number; bestMeters: number; bestChips: number;
@@ -77,6 +78,7 @@ try {
 const audio = new Audio();
 const sim = new Sim();
 const cine = new Cutscene(canvas, hud);
+const introVideo = new IntroVideo();
 renderer.opts.reducedMotion = save.motion;
 renderer.setQuality(save.quality);
 audio.setMuted(!save.sound);
@@ -216,7 +218,7 @@ document.addEventListener('touchmove', (e) => {
 const on = (id: string, fn: () => void) => {
   $(id).addEventListener('click', (e) => { e.preventDefault(); audio.unlock(); audio.click(); fn(); });
 };
-on('btn-play', () => startRun(save.seenIntro ? false : true));
+on('btn-play', () => startRun(true));     // από το μενού παίζει πάντα το βίντεο εισαγωγής
 on('btn-how', () => show('how', 'Οδηγίες'));
 on('btn-how-back', () => show('title', 'Αρχική οθόνη'));
 on('btn-settings', () => { renderSettings(); show('settings', 'Ρυθμίσεις'); });
@@ -250,7 +252,7 @@ on('opt-quality', () => {
 });
 
 /* ---------------- καταστάσεις ---------------- */
-type State = 'title' | 'intro' | 'running' | 'paused' | 'ending' | 'over';
+type State = 'title' | 'movie' | 'intro' | 'running' | 'paused' | 'ending' | 'over';
 let state: State = 'title';
 let debugOn = false;
 let introShot = 0, introT = 0;
@@ -265,6 +267,7 @@ const INTRO: { text: string; dur: number }[] = [
 
 /** Όλα τα εφέ της cutscene πίσω στην αρχική τους κατάσταση. */
 function resetEnding(): void {
+  introVideo.reset();
   cine.reset();
   audio.restore();
   renderer.shakeScale = 1;
@@ -306,12 +309,33 @@ function startRun(withIntro: boolean): void {
   elWarn.classList.add('hidden');
 
   if (withIntro) {
-    state = 'intro'; introShot = 0; introT = 0;
-    $('intro-text').innerHTML = INTRO[0].text;
-    show('intro', 'Εισαγωγή');
+    // Βίντεο εισαγωγής. Ξεκινά μέσα σε αυτό το click, ώστε να έχει ήχο.
+    // Από πίσω ο renderer δείχνει ήδη το πρώτο καρέ της παρτίδας.
+    state = 'movie';
+    show(null, 'Εισαγωγή');
+    hud.classList.add('cine-hide');
+    introVideo.start({
+      reducedMotion: save.motion || prefersReducedMotion.matches,
+      sound: save.sound,
+      onReveal: () => {
+        if (state !== 'movie') return;
+        state = 'intro';
+        endIntro();
+        hud.classList.remove('cine-hide');   // το HUD μπαίνει με fade
+      },
+      onFail: () => { if (state === 'movie') startTextIntro(); }
+    });
   } else {
     beginPlay();
   }
+}
+
+/** Η παλιά εισαγωγή με κείμενο, όταν το βίντεο δεν μπορεί να παίξει. */
+function startTextIntro(): void {
+  hud.classList.remove('cine-hide');
+  state = 'intro'; introShot = 0; introT = 0;
+  $('intro-text').innerHTML = INTRO[0].text;
+  show('intro', 'Εισαγωγή');
 }
 
 function beginPlay(): void {
@@ -445,6 +469,7 @@ function frame(now: number): void {
       renderer.update(sim, state === 'running' ? dt : 0, events);
     }
     if (cine.active) cine.tick(dt);
+    if (introVideo.active) introVideo.tick(dt);
     if (state === 'running') {
       const s01 = (sim.speed - CONFIG.player.speed) / (CONFIG.player.maxSpeed - CONFIG.player.speed);
       audio.setFan(Math.max(0, Math.min(1, s01)), sim.ocActive, true);
@@ -471,7 +496,8 @@ function frame(now: number): void {
 (window as unknown as { __gpurun: unknown }).__gpurun = {
   get sim() { return sim; },
   get state() { return state; },
-  get cine() { return cine.debugState; }
+  get cine() { return cine.debugState; },
+  get intro() { return introVideo.debugState; }
 };
 
 toMenu();

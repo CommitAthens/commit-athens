@@ -20,10 +20,10 @@
 import VIDEO_SRC from '../assets/gameover.mp4';
 
 /** ease-in-out (cubic) */
-const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
+export const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+export const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
 /** Πρόοδος 0..1 μέσα στο διάστημα [a, b]. */
-const seg = (t: number, a: number, b: number): number => clamp01((t - a) / (b - a));
+export const seg = (t: number, a: number, b: number): number => clamp01((t - a) / (b - a));
 
 type Phase = 'idle' | 'intro' | 'video' | 'exit';
 
