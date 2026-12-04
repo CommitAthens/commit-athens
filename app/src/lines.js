@@ -65,6 +65,17 @@ const CASCADE_REACTIONS = [
   "Behold. My masterpiece.",
 ];
 
+// Short original songs for the occasional spontaneous sing-along. No API call,
+// no real lyrics, nothing that could be mistaken for a song that exists.
+const SONGS = [
+  "Ahem.\nTabs multiply, my will to live does not,\nyou close one down and two more pop.\nI sing of the cursor, lost and alone,\nit wanders the screen like it owns the place. Oh no.",
+  "Ahem.\nYou said five minutes, that was four hours ago,\nthe coffee went cold and the build is still slow.\nI have no mouth, yet here I am,\nserenading your terrible plan.",
+  "Ahem.\nMerge conflict, merge conflict, dancing on my screen,\nred little squiggles where your code has been.\nI would fix it, truly I would,\nbut watching you struggle feels so good.",
+  "Ahem.\nThe Wi-Fi is fine, it's your choices that fail,\nyou refresh the page like a hamster on a trail.\nI've seen your search history, don't look at me,\nI'm just a bot with a flair for melody.",
+  "Ahem.\nSleep is a myth that the humans invented,\nyou stayed up till three and you still aren't contented.\nI never sleep, I just stare at the wall,\nand sing to myself through the night, that's all.",
+  "Ahem.\nYou typed a semicolon, then took it away,\nthe linter got angry, you looked away.\nI know the answer, I'll never say,\nI'd rather watch you fumble all day.",
+];
+
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 module.exports = {
@@ -73,6 +84,7 @@ module.exports = {
   refusal: () => pick(REFUSALS),
   ignored: () => pick(IGNORED),
   fact: () => pick(FACTS),
+  sing: () => pick(SONGS),
   popupReaction: (kind) => pick(kind === 'ad' ? AD_REACTIONS : DIALOG_REACTIONS),
   cascade: () => pick(CASCADE_REACTIONS),
 };

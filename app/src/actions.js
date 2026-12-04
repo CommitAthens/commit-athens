@@ -4,6 +4,7 @@
 
 const robot = require('@jitsi/robotjs');
 const { shell, screen } = require('electron');
+const { execFile } = require('child_process');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -79,6 +80,56 @@ const ACTIONS = {
   },
 };
 
+// --- Singing: internal, never in ACTION_NAMES, so the brain cannot spam it. ---
+// The pet floats across the screen while it sings and gives one tiny, reversible
+// nudge to the frontmost window. It always glides home and never clicks or closes.
+let floatToken = 0;
+
+async function glide(win, from, to, ms, token) {
+  const steps = Math.max(12, Math.round(ms / 40));
+  for (let i = 1; i <= steps; i++) {
+    if (token !== floatToken || win.isDestroyed()) return;
+    const t = i / steps;
+    const e = t * t * (3 - 2 * t);
+    win.setPosition(Math.round(from.x + (to.x - from.x) * e), Math.round(from.y + (to.y - from.y) * e));
+    await sleep(ms / steps);
+  }
+}
+
+function nudgeFrontWindow(dx = 12, dy = 6) {
+  if (process.platform !== 'darwin') return; // macOS only; harmless no-op elsewhere
+  const move = (sx, sy) => `tell application "System Events" to tell front window of (first application process whose frontmost is true)
+    set p to position
+    set position to {(item 1 of p) ${sx} ${Math.abs(sx)}, (item 2 of p) ${sy} ${Math.abs(sy)}}
+  end tell`;
+  execFile('osascript', ['-e', move('+', '+')], () => {});
+  setTimeout(() => execFile('osascript', ['-e', move('-', '-')], () => {}), 1400);
+}
+
+async function singFloat(win, durationMs = 9000) {
+  const token = ++floatToken;
+  const home = win.getBounds();
+  const area = screen.getPrimaryDisplay().workArea;
+  const target = {
+    x: Math.round(Math.min(area.x + area.width * 0.28, home.x + area.width * 0.35)),
+    y: Math.round(area.y + area.height * 0.18),
+  };
+  await glide(win, home, target, durationMs * 0.4, token);
+  if (token !== floatToken) return;
+  nudgeFrontWindow();
+  await sleep(durationMs * 0.25);
+  if (token !== floatToken) return;
+  await glide(win, target, home, durationMs * 0.35, token);
+}
+
+function stopFloat(win) {
+  floatToken += 1;
+  if (!win || win.isDestroyed()) return;
+  const area = screen.getPrimaryDisplay().workArea;
+  const home = { x: area.x + area.width - win.getBounds().width - 20, y: area.y + area.height - win.getBounds().height - 10 };
+  glide(win, win.getBounds(), home, 500, floatToken).catch(() => {});
+}
+
 async function runAction(name, win) {
   const fn = ACTIONS[name];
   if (!fn) return;
@@ -90,4 +141,5 @@ async function runAction(name, win) {
   }
 }
 
-module.exports = { runAction, ACTION_NAMES: Object.keys(ACTIONS) };
+// singFloat/stopFloat are shell-only: deliberately absent from ACTION_NAMES.
+module.exports = { runAction, ACTION_NAMES: Object.keys(ACTIONS), singFloat, stopFloat };

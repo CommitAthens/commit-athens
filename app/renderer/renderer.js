@@ -121,6 +121,9 @@ function typewrite(line, durationMs) {
   }, 30);
 }
 
+// While singing, the bubble gets a little music-note flourish.
+window.nuisance.on('singing', (active) => character.classList.toggle('singing', Boolean(active)));
+
 window.nuisance.on('paused', (paused) => {
   character.classList.toggle('paused', paused);
   if (paused && current) {

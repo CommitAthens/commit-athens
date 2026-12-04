@@ -8,7 +8,7 @@ const { captureScreen } = require('./src/capture');
 const { roast, song } = require('./src/brain');
 const stats = require('./src/stats');
 const { speak } = require('./src/voice');
-const { runAction, ACTION_NAMES } = require('./src/actions');
+const { runAction, ACTION_NAMES, singFloat, stopFloat } = require('./src/actions');
 const { watchApps, frontApp, frontWindow } = require('./src/watcher');
 const lines = require('./src/lines');
 const popups = require('./src/popups');
@@ -18,11 +18,14 @@ const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
+const SING_ON = process.env.SING !== 'off';
 const WIN_W = 380;
 const WIN_H = 380;
 
 let win;
 let timer = null;
+let singTimer = null;
+let singing = false;
 let paused = false;
 let busy = false;
 let lastAction = 0;
@@ -92,6 +95,41 @@ function schedule(delay) {
   clearTimeout(timer);
   const ms = delay ?? ROAST_MIN + Math.random() * (ROAST_MAX - ROAST_MIN);
   timer = setTimeout(turn, ms);
+}
+
+// Occasional singing: long randomized gaps scaled by the annoyance level, and a
+// chance roll on top. Never stacks with a roast, and SING=off turns it off.
+function scheduleSing() {
+  clearTimeout(singTimer);
+  if (!SING_ON) return;
+  singTimer = setTimeout(() => {
+    if (!paused && Math.random() < annoyance.settings().singChance) surpriseSong();
+    scheduleSing();
+  }, annoyance.delay('sing'));
+}
+
+async function surpriseSong({ session = false, manual = false } = {}) {
+  if (!SING_ON || paused || singing || busy) return;
+  singing = true;
+  clearTimeout(timer); // a song owns the mic; roasts resume afterwards
+  stats.count('songs');
+  console.log(`[song] ${session ? 'session' : 'spontaneous'}${manual ? ' (manual)' : ''}`);
+  win.webContents.send('singing', true);
+  win.webContents.send('filler');
+  let float = Promise.resolve();
+  try {
+    const lyrics = session ? await song(stats.summary()) : lines.sing();
+    float = singFloat(win, Math.max(6000, Math.min(12000, lyrics.length * 130)));
+    await sayFixed(lyrics, { wait: true, cache: false });
+  } catch (e) {
+    console.error('[song] failed:', e.message);
+  } finally {
+    stopFloat(win);
+    win.webContents.send('singing', false);
+    singing = false;
+    await float.catch(() => {});
+    schedule(manual ? 1000 : undefined);
+  }
 }
 
 function waitForAudio() {
@@ -216,9 +254,17 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+M', () => {
     paused = !paused;
     console.log(paused ? '[paused]' : '[resumed]');
-    if (paused) popups.closeAllPopups();
+    if (paused) {
+      popups.closeAllPopups();
+      clearTimeout(singTimer);
+      stopFloat(win);
+      win.webContents.send('singing', false);
+      singing = false;
+    } else {
+      schedule(1500);
+      scheduleSing();
+    }
     win.webContents.send('paused', paused);
-    if (!paused) schedule(1500);
   });
   // ⌃⌥R: roast right now (stage timing).
   globalShortcut.register('Control+Alt+R', () => {
@@ -260,15 +306,8 @@ function registerHotkeys() {
     schedule();
     sayFixed(stats.report(), { wait: true, cache: false });
   });
-  // ⌃⌥G: sing an original song about the session (the finale).
-  globalShortcut.register('Control+Alt+G', async () => {
-    clearTimeout(timer);
-    console.log('[song] writing...');
-    win.webContents.send('filler');
-    const lyrics = await song(stats.summary());
-    await sayFixed(lyrics, { wait: true, cache: false });
-    schedule();
-  });
+  // ⌃⌥G: sing an original song about the session, floating across the screen.
+  globalShortcut.register('Control+Alt+G', () => surpriseSong({ session: true, manual: true }));
   // ⌃⌥Q: quit.
   globalShortcut.register('Control+Alt+Q', () => app.quit());
 }
@@ -284,7 +323,7 @@ async function actionTest() {
   for (const name of (process.env.ACTION_TEST || '').split(',').filter(Boolean)) {
     if (name === 'help') await offerHelp('Terminal');
     else if (name === 'report') await sayFixed(stats.report(), { cache: false });
-    else if (name === 'song') await sayFixed(await song(stats.summary()), { cache: false, wait: true });
+    else if (name === 'song') await surpriseSong({ session: true, manual: true });
     else if (name === 'annoy') {
       for (let i = 0; i < 3; i++) {
         console.log(`[annoyance] ${annoyance.cycle()} ad delay ~${Math.round(annoyance.delay('ad') / 1000)} s`);
@@ -332,7 +371,7 @@ app.whenReady().then(() => {
     return void setTimeout(() => actionTest().catch((e) => console.log('[test] error', e.stack)), 1500);
   }
   // Opening hook: a fixed intro line once the window is up, then the roast loop.
-  win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
+  win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => { schedule(4000); scheduleSing(); }), 800));
   popups.setup({
     sfxChance,
     // Sometimes the pet comments on its own popup (only single popups; sayFixed skips if it's mid-sentence).
