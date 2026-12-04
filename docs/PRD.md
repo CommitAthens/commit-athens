@@ -16,6 +16,7 @@
 | D8 | Phones locking mid-game | **The session never dies.** Going back to the browser puts the player back in their room and phase (FR7). Keeping the screen on is a nice extra (FR20). |
 | D12 | Same emoji from several givers | **Allowed.** |
 | D13 | Late join | **Not allowed.** The game starts only once everybody has joined, and then the room locks. |
+| D15 | Starting the game | **The host presses Start** once they see everybody in the player list. |
 | D14 | Same room or remote | **Both.** Every player's own screen shows everything; no shared screen is needed. |
 | D9 | Wish length | **Strict 20-character limit.** |
 | D10 | Moderation and hurt feelings | **Deferred.** |
@@ -61,7 +62,7 @@ LOBBY ──host starts──▶ PHASE 1: WISH ──timer/all done──▶ PHA
 - The host creates a room and the system issues a **room code** (see 5.1).
 - Players enter the code and a display name.
 - Everyone sees a live list of who has joined.
-- The host presses **Start** once everybody is in the room and there are at least `MIN_PLAYERS` players. **[OPEN]** How does the game know "everybody" is in? Proposed: the host decides by looking at the player list, since the host knows who is invited.
+- The host presses **Start** once everybody is in the room and there are at least `MIN_PLAYERS` players. The host decides when everybody is in (D15).
 
 ### 4.2 Phase 1: Wish (optionally timed)
 - Each player privately types **a gift they would want**, up to **20 characters**.
@@ -166,7 +167,7 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 **H6. Phones locking mid-game (resolved, D7/D8).** A locked phone freezes the tab and drops its connection, and the page may reload on unlock. Because the session lives in the browser and picks are saved as they're made (FR7, FR7a), the player simply comes back to where they were. Only a host who stays away stalls the room (FR21).
 
-**H15. Knowing when "everybody" has joined (open).** The game has no list of invited people, so it can't tell on its own that everyone is in. Proposed: the host decides and presses **Start**.
+**H15. Knowing when "everybody" has joined (resolved, D15).** The host checks the player list and presses **Start**.
 
 **H11. Timing of the catalog dependency (pending, D11).** Until the contract is agreed, develop against a stub catalog of about 10 items that matches the section 7 shape, and swap it out once the contract is agreed.
 
@@ -176,7 +177,6 @@ Resolved or deferred items are in the decision log at the top. These are the ris
 
 ## 10. Open decisions (checklist)
 
-- [ ] How the game knows everybody has joined (H15); proposed: the host decides
 - [ ] Catalog contract (D11)
 - [ ] Later: what happens after Phase 2 (D1), group size (D4), moderation (D10)
 
