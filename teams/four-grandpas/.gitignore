@@ -1,0 +1,11 @@
+bin/
+obj/
+.env
+*.key
+# local scratch: API calls, generated configs and voice previews
+/*.json
+/*.sh
+/*.py
+agent/agent.json
+voices/
+.DS_Store

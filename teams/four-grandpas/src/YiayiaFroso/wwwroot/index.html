@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yiayia Froso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Noto+Serif:ital,wght@1,600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  :root {
+    --bg: #150c24; --panel: #24153d; --ink: #f6eeff; --muted: #b9a6d9;
+    --accent: #ff5fd2; --gold: #ffd166; --green: #7bd389; --line: #4b2f7a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Inter, system-ui, sans-serif;
+    background-image: radial-gradient(circle at 15% 10%, #4a1f7a 0, transparent 40%),
+                      radial-gradient(circle at 85% 90%, #3a1060 0, transparent 45%);
+    min-height: 100vh;
+  }
+  header { display: flex; align-items: center; gap: 24px; padding: 24px 40px 8px; }
+  .granny { font-size: 84px; line-height: 1; filter: drop-shadow(0 6px 12px #0008); animation: rock 3s ease-in-out infinite; }
+  @keyframes rock { 50% { transform: rotate(-6deg); } }
+  h1 { margin: 0; font-family: Caveat, cursive; font-size: 72px; color: var(--gold); letter-spacing: 1px; }
+  .sub { color: var(--muted); font-size: 20px; margin-top: 2px; }
+  main { display: grid; grid-template-columns: 1fr 360px; gap: 28px; padding: 16px 40px 40px; }
+  .hero { background: var(--panel); border: 2px solid var(--line); border-radius: 24px; padding: 28px 32px; }
+  .label { text-transform: uppercase; letter-spacing: 2px; font-size: 15px; color: var(--muted); font-weight: 600; }
+  .big { font-size: 120px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .stat { background: #00000030; border-radius: 16px; padding: 14px 18px; }
+  .stat b { display: block; font-size: 40px; font-variant-numeric: tabular-nums; }
+  .live { margin-top: 18px; padding: 16px 20px; border-radius: 16px; background: #ff5fd220; border: 2px solid var(--accent);
+          font-size: 26px; font-weight: 600; display: none; }
+  .live.on { display: block; animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { border-color: transparent; } }
+  aside { display: flex; flex-direction: column; gap: 20px; }
+  .card { background: var(--panel); border: 2px solid var(--line); border-radius: 24px; padding: 22px; }
+  .call-me { text-align: center; }
+  .call-me .num { font-size: 34px; font-weight: 800; color: var(--gold); margin: 8px 0 14px; }
+  #qr { display: inline-block; background: #fff; padding: 12px; border-radius: 16px; }
+  .hint { color: var(--muted); font-size: 15px; margin-top: 12px; }
+  h2 { font-family: 'Noto Serif', serif; font-style: italic; font-size: 36px; color: var(--gold); margin: 26px 0 10px; }
+  .calls { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px; }
+  .c { background: var(--panel); border: 2px solid var(--line); border-radius: 20px; padding: 18px 20px; position: relative; }
+  .c.new { animation: pop .8s ease-out; }
+  @keyframes pop { from { transform: scale(.9); opacity: 0; } }
+  .c .type { font-weight: 800; font-size: 22px; color: var(--accent); padding-right: 90px; }
+  .c .dur { position: absolute; top: 16px; right: 18px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
+  .c .who { color: var(--muted); margin: 4px 0 10px; }
+  .c .quote { font-family: 'Noto Serif', serif; font-style: italic; font-size: 22px; line-height: 1.15; margin: 8px 0; }
+  .c .row { font-size: 16px; margin-top: 6px; }
+  .c .row span { color: var(--muted); }
+  .meter { height: 10px; background: #00000040; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+  .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--accent)); }
+  .platform { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+  #map { height: 460px; border-radius: 20px; border: 2px solid var(--line); background: #111; }
+  .dark-tiles { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) hue-rotate(40deg) saturate(.8); }
+  .leaflet-container { background: #150c24; font-family: Inter, sans-serif; }
+  .bars .b { margin: 10px 0; font-size: 16px; }
+  .bars .b .t { display: flex; justify-content: space-between; }
+  .bars .b .bar { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--gold)); margin-top: 4px; }
+  .legend { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
+  @keyframes ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+  .live-pin { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #ff5fd255; position: relative; }
+  .live-pin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--accent); animation: ring 1.4s infinite; }
+  .empty { color: var(--muted); font-size: 22px; padding: 30px 0; }
+  .family { margin-top: 10px; font-size: 15px; color: var(--muted); }
+
+  /* ---------- silly effects ---------- */
+  h1 { display: inline-block; animation: wobble 2.4s ease-in-out infinite; }
+  @keyframes wobble { 0%,100% { transform: rotate(-2deg) scale(1); } 50% { transform: rotate(2deg) scale(1.04); } }
+  .big { display: inline-block; transition: transform .15s; }
+  .big.tick { transform: scale(1.06) rotate(-1deg); }
+  .units { margin-top: 10px; font-size: 22px; color: var(--gold); min-height: 30px; font-weight: 600; }
+  .units span { display: inline-block; animation: slidein .5s ease-out; }
+  @keyframes slidein { from { transform: translateY(20px); opacity: 0; } }
+  .rain { position: fixed; top: -60px; font-size: 42px; pointer-events: none; z-index: 9999; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+  #cat { position: fixed; bottom: 6px; left: -120px; font-size: 64px; z-index: 9998; pointer-events: none; }
+  #cat.walk { animation: walk 14s linear forwards; }
+  @keyframes walk { 0% { left: -120px; } 48% { left: 48vw; transform: translateY(0); } 50% { left: 48vw; transform: translateY(-40px) rotate(-15deg); } 52% { left: 48vw; transform: translateY(0); } 100% { left: 110vw; } }
+  #cat .meow { position: absolute; top: -40px; left: 50px; font-size: 22px; background: #fff; color: #222; padding: 4px 10px; border-radius: 14px; white-space: nowrap; font-weight: 700; opacity: 0; }
+  #cat.walk .meow { animation: meow 14s linear forwards; }
+  @keyframes meow { 45%, 55% { opacity: 1; } 0%, 44%, 56%, 100% { opacity: 0; } }
+  body.alarm { animation: shake .35s infinite; }
+  @keyframes shake { 25% { transform: translate(2px, -1px); } 75% { transform: translate(-2px, 1px); } }
+  #siren { position: fixed; inset: 0; pointer-events: none; z-index: 9990; display: none;
+           background: radial-gradient(circle at 50% 50%, transparent 55%, #ff2ad455 100%); animation: siren 1s infinite; }
+  body.alarm #siren { display: block; }
+  @keyframes siren { 50% { background: radial-gradient(circle at 50% 50%, transparent 55%, #7a2aff55 100%); } }
+  #banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9995; display: none; background: repeating-linear-gradient(45deg, #ffd166 0 30px, #150c24 30px 60px);
+            color: #150c24; font-size: 34px; font-weight: 800; text-align: center; padding: 10px; letter-spacing: 2px; }
+  #banner b { background: #ffd166; padding: 4px 22px; border-radius: 12px; box-shadow: 0 0 0 4px #150c24; }
+  body.alarm #banner { display: block; }
+  body.alarm { padding-top: 66px; }
+  .bubble { position: fixed; z-index: 9997; background: #fff; color: #222; font-family: 'Noto Serif', serif; font-style: italic;
+            font-size: 26px; padding: 12px 18px; border-radius: 22px; box-shadow: 0 10px 30px #0008; pointer-events: none;
+            animation: bub 3.2s ease-out forwards; max-width: 380px; }
+  .bubble::after { content: ''; position: absolute; bottom: -14px; left: 30px; border: 14px solid transparent; border-top-color: #fff; border-bottom: 0; }
+  @keyframes bub { 0% { transform: scale(0) rotate(-10deg); opacity: 0; } 12% { transform: scale(1.1) rotate(3deg); opacity: 1; } 20% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+  #stamp { position: fixed; top: 50%; left: 50%; z-index: 10000; pointer-events: none; display: none; text-align: center;
+           font-size: 110px; font-weight: 800; color: #ff3b3b; border: 12px solid #ff3b3b; border-radius: 30px; padding: 10px 40px;
+           transform: translate(-50%, -50%) rotate(-12deg); background: #150c24dd; line-height: 1; }
+  #stamp small { display: block; font-size: 34px; color: var(--gold); margin-top: 10px; }
+  #stamp.on { display: block; animation: stamp .9s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-12deg) scale(4); opacity: 0; } }
+  .granny { cursor: pointer; }
+  .granny.spin { animation: spin 1s ease-in-out; }
+  @keyframes spin { to { transform: rotate(720deg) scale(1.3); } }
+
+  .memebtn { margin-top: 12px; background: var(--gold); color: #150c24; border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 16px; cursor: pointer; }
+  #memeBox { position: fixed; inset: 0; background: #000c; z-index: 10001; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
+  #memeBox.on { display: flex; }
+  #memeBox canvas { max-width: 80vw; max-height: 75vh; border-radius: 12px; box-shadow: 0 20px 60px #000; }
+  #memeBox .row2 button { font-size: 20px; padding: 10px 20px; margin: 0 6px; border-radius: 12px; border: 0; font-weight: 800; cursor: pointer; }
+  .doge { position: fixed; z-index: 9996; pointer-events: none; font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-size: 34px; font-weight: 700;
+          text-shadow: 2px 2px 0 #000; animation: doge 2.6s ease-out forwards; }
+  @keyframes doge { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  #shades { position: absolute; font-size: 54px; left: 50%; top: -400px; transform: translateX(-50%); pointer-events: none; z-index: 5; }
+  #shades.drop { animation: shades 1.2s cubic-bezier(.3, 1.3, .5, 1) forwards; }
+  @keyframes shades { to { top: 6px; } }
+  .granny { position: relative; }
+</style>
+</head>
+<body>
+
+<div id="siren"></div>
+<div id="banner"><b>🚨 ΑΠΑΤΕΩΝΑΣ ΣΤΗ ΓΡΑΜΜΗ 🚨 Η Φρόσω τον έχει αναλάβει 👵☕</b></div>
+<div id="cat">🐈<div class="meow">Νιάου (Ζιζή)</div></div>
+<div id="memeBox"><canvas id="memeCanvas" width="1080" height="1080"></canvas><div class="row2"><button id="memeDl" style="background:#ffd166">⬇️ Κατέβασέ το</button><button id="memeClose" style="background:#b9a6d9">✖ Κλείσε</button></div></div>
+<div id="stamp">SCAMMER<br>DEFEATED<small id="stampSub"></small></div>
+<header>
+  <div class="granny">👵<div id="shades">🕶️</div></div>
+  <div>
+    <h1>Yiayia Froso</h1>
+    <div class="sub">Κάθε παππούς και κάθε γιαγιά παίρνει τη δική του Φρόσω: σηκώνει τους απατεώνες, δεν τους δίνει τίποτα και τους τρώει τον χρόνο.</div>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="hero">
+      <div class="label">Χρόνος που έχασαν οι απατεώνες</div>
+      <div><div class="big" id="wasted">0:00</div></div>
+      <div class="units" id="units"></div>
+      <div class="stats">
+        <div class="stat"><span class="label">Απατεώνες</span><b id="count">0</b></div>
+        <div class="stat"><span class="label">Μεγαλύτερη κλήση</span><b id="longest">0:00</b></div>
+        <div class="stat"><span class="label">Εκνευρισμός</span><b id="frust">–</b></div>
+      </div>
+      <div class="live" id="live">📞 Η Φρόσω μιλάει τώρα με απατεώνα… <span id="liveTime"></span></div>
+    </div>
+    <h2>Πού χτυπάνε οι απατεώνες</h2>
+    <div class="platform">
+      <div>
+        <div id="map"></div>
+        <div class="legend"><span class="dot" style="background:#ff5fd2"></span>Ζωντανά: οι κλήσεις στη Φρόσω (Περιστέρι) &nbsp; <span class="dot" style="background:#ffd166;opacity:.6"></span>Δείγμα αναφορών της πλατφόρμας</div>
+      </div>
+      <div class="card">
+        <div class="label">Τι δοκιμάζουν</div>
+        <div class="bars" id="types"></div>
+        <div class="label" style="margin-top:18px">Πού</div>
+        <div class="bars" id="areas"></div>
+      </div>
+    </div>
+    <h2>Scammer Hall of Shame</h2>
+    <div class="calls" id="calls"><div class="empty">Ακόμα κανένας απατεώνας. Πάρτε τηλέφωνο! ☎️</div></div>
+  </section>
+  <aside>
+    <div class="card call-me">
+      <div class="label">Κάνε τον απατεώνα</div>
+      <div class="num">210 014 0931</div>
+      <div id="qr"></div>
+      <div class="hint">Σκάναρε, πάρε τηλέφωνο και προσπάθησε να της πάρεις τον PIN.</div>
+    </div>
+    <div class="card">
+      <div class="label">Πώς δουλεύει</div>
+      <div class="family">👨‍👩‍👧 Η οικογένεια (whitelist) πάει κατευθείαν στη γιαγιά, πριν σηκώσει η Φρόσω.</div>
+      <div class="family">🔑 Όποιος πει τη μυστική λέξη μεταφέρεται στον αληθινό άνθρωπο.</div>
+      <div class="family">🕵️ Όλοι οι άλλοι γνωρίζουν τη Φρόσω, τη γάτα Ζιζή και την κάρτα του ΟΑΣΑ.</div>
+    </div>
+  </aside>
+</main>
+<script>
+  new QRCode(document.getElementById('qr'), { text: 'tel:+302100140931', width: 220, height: 220 });
+
+  const fmt = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), r = s % 60; return m + ':' + String(r).padStart(2, '0'); };
+  const esc = s => (s ?? '').toString().replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  let seen = new Set(), data = null, fetchedAt = 0;
+
+  async function load() {
+    try {
+      const r = await fetch('/api/calls', { cache: 'no-store' });
+      data = await r.json(); fetchedAt = Date.now() / 1000;
+      render();
+    } catch (e) { console.log('load failed', e); }
+  }
+
+  function render() {
+    if (!data) return;
+    const drift = Date.now() / 1000 - fetchedAt;
+    const live = data.calls.filter(c => c.status === 'in-progress');
+    const t = data.totals;
+    document.getElementById('wasted').textContent = fmt(t.secondsWasted + drift * live.length);
+    document.getElementById('count').textContent = t.calls;
+    document.getElementById('longest').textContent = fmt(t.longest);
+    document.getElementById('frust').textContent = t.avgFrustration ? t.avgFrustration.toFixed(1) + '/10' : '–';
+    const liveEl = document.getElementById('live');
+    liveEl.classList.toggle('on', live.length > 0);
+    if (live.length) document.getElementById('liveTime').textContent = fmt(data.now + drift - live[0].start);
+  }
+
+  function renderCalls() {
+    if (!data) return;
+    const done = data.calls.filter(c => c.status !== 'in-progress' && c.duration >= 10);
+    const box = document.getElementById('calls');
+    if (!done.length) return;
+    box.innerHTML = done.map(c => {
+      const isNew = !seen.has(c.id); seen.add(c.id);
+      const f = c.frustration ?? 0;
+      return `<div class="c ${isNew ? 'new' : ''}">
+        <div class="dur">${fmt(c.duration)}</div>
+        <div class="type">${esc(c.scamType || (c.analysed ? 'Απατεώνας' : 'Αναλύεται…'))}</div>
+        <div class="who">${esc(c.scammerName || '')}${c.wanted ? ' · ήθελε ' + esc(c.wanted) : ''}</div>
+        ${c.quote ? `<div class="quote">«${esc(c.quote)}»</div>` : ''}
+        ${c.fake ? `<div class="row"><span>Ψεύτικα στοιχεία:</span> ${esc(c.fake)}</div>` : ''}
+        ${c.frustration ? `<div class="row"><span>Εκνευρισμός απατεώνα:</span> ${f}/10</div><div class="meter"><i style="width:${f * 10}%"></i></div>` : ''}
+        <button class="memebtn" data-id="${esc(c.id)}">📸 Meme</button>
+      </div>`;
+    }).join('');
+  }
+
+  const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([38.3, 23.6], 6);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { attribution: '&copy; OpenStreetMap', maxZoom: 18, className: 'dark-tiles' }).addTo(map);
+  map.fitBounds([[34.9, 19.8], [41.6, 28.3]]);
+  const layer = L.layerGroup().addTo(map);
+  let lastMap = '';
+  async function loadMap() {
+    try {
+      const raw = await (await fetch('/api/map', { cache: 'no-store' })).text();
+      if (raw === lastMap) return; // redraw only on change, so labels don't flicker
+      lastMap = raw; const m = JSON.parse(raw);
+      layer.clearLayers();
+      for (const r of m.reports.filter(r => r.demo)) {
+        L.circleMarker([r.lat, r.lng], { radius: 6, color: '#ffd166', weight: 1, fillColor: '#ffd166', fillOpacity: .35 })
+          .bindTooltip(`${esc(r.area)}: ${esc(r.scamType)} (δείγμα)`).addTo(layer);
+      }
+      const live = m.reports.filter(r => !r.demo);
+      if (live.length) {
+        const anyLive = live.some(r => r.live);
+        L.marker([live[0].lat, live[0].lng], { icon: L.divIcon({ className: '', html: anyLive ? '<div class="live-pin"></div>' : '<div style="font-size:30px">👵</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) })
+          .bindTooltip(`Γιαγιά Φρόσω, ${esc(live[0].area)}: ${live.length} απατεώνες`, { permanent: true, direction: 'right' }).addTo(layer);
+      }
+      const bars = (el, rows, key) => {
+        const max = Math.max(...rows.map(r => r.count), 1);
+        document.getElementById(el).innerHTML = rows.slice(0, 6).map(r =>
+          `<div class="b"><div class="t"><span>${esc(r[key])}</span><b>${r.count}</b></div><div class="bar" style="width:${r.count / max * 100}%"></div></div>`).join('');
+      };
+      bars('types', m.byType, 'type'); bars('areas', m.byArea, 'area');
+    } catch (e) { console.log('map failed', e); }
+  }
+  loadMap(); setInterval(loadMap, 1000);
+
+  load(); setInterval(async () => { await load(); renderCalls(); }, 1000);
+  setTimeout(renderCalls, 1500);
+  setInterval(render, 250);
+</script>
+
+<script>
+  // ---------- silly effects ----------
+  const EMOJI = ['👵', '🧶', '🐈', '👓', '💊', '🫖', '📞', '🥘', '🍪', '🩴', '📺', '💸'];
+  function rain(n = 60, set = EMOJI) {
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const e = document.createElement('div'); e.className = 'rain';
+      e.textContent = set[Math.floor(Math.random() * set.length)];
+      e.style.left = Math.random() * 100 + 'vw'; e.style.fontSize = (28 + Math.random() * 40) + 'px';
+      e.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+      document.body.appendChild(e); setTimeout(() => e.remove(), 6000);
+    }, i * 40);
+  }
+  const LINES = ['Ε; Ποιος είναι;', 'Μίλα πιο δυνατά παιδάκι μου!', 'Περίμενε, χτυπάει το κουδούνι…', 'Πού έβαλα τα γυαλιά μου;',
+    'Ο Σταύρος μου, ο μακαρίτης…', 'ΙΒΑΝ; Ποιος Γιάννης;', 'Η κάρτα του ΟΑΣΑ κάνει;', 'Ζιζή, κατέβα από τον μπουφέ!',
+    'Έχω γεμιστά στον φούρνο!', 'Ποιο εγγόνι είσαι; Έχω εφτά!', 'Το PIN; Τα γενέθλια της Ζιζής…', 'Κάτσε να βρω τις παντόφλες…'];
+  function bubble(text) {
+    const b = document.createElement('div'); b.className = 'bubble';
+    b.textContent = text || LINES[Math.floor(Math.random() * LINES.length)];
+    b.style.left = (5 + Math.random() * 60) + 'vw'; b.style.top = (15 + Math.random() * 55) + 'vh';
+    document.body.appendChild(b); setTimeout(() => b.remove(), 3300);
+  }
+  function cat() { const c = document.getElementById('cat'); c.classList.remove('walk'); void c.offsetWidth; c.classList.add('walk'); }
+  function stamp(sub) {
+    const s = document.getElementById('stamp'); document.getElementById('stampSub').textContent = sub || '';
+    s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 3200);
+    rain(80); airhorn(); dealWithIt();
+  }
+  let actx;
+  function boing() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle';
+      o.frequency.setValueAtTime(220, actx.currentTime); o.frequency.exponentialRampToValueAtTime(880, actx.currentTime + .25);
+      o.frequency.exponentialRampToValueAtTime(110, actx.currentTime + .6);
+      g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .7);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .7);
+    } catch (e) {}
+  }
+  document.querySelector('.granny').addEventListener('click', e => {
+    e.currentTarget.classList.remove('spin'); void e.currentTarget.offsetWidth; e.currentTarget.classList.add('spin');
+    boing(); bubble(); rain(25);
+  });
+
+  // Wasted time in ridiculous units.
+  const UNITS = [[90, 'κουλουράκια ψήθηκαν 🍪'], [60, 'πλεκτά κασκόλ προχώρησαν μία σειρά 🧶'], [45, 'φορές ψάχτηκαν τα γυαλιά 👓'],
+    [1500, 'επεισόδια Τουρκικής σειράς 📺'], [30, 'χαπάκια πίεσης ξεχάστηκαν 💊'], [20, 'νιαουρίσματα της Ζιζής 🐈'], [600, 'τηλεφωνήματα στην Κούλα ☎️']];
+  let unitIdx = 0;
+  setInterval(() => {
+    if (!data) return;
+    const secs = data.totals.secondsWasted; const [per, label] = UNITS[unitIdx++ % UNITS.length];
+    const n = secs / per;
+    document.getElementById('units').innerHTML = `<span>= ${n < 10 ? n.toFixed(1).replace('.', ',') : Math.round(n)} ${label}</span>`;
+  }, 3500);
+  setInterval(() => { const b = document.getElementById('wasted'); b.classList.add('tick'); setTimeout(() => b.classList.remove('tick'), 150); }, 1000);
+
+  // React to the calls: alarm while live, stamp when one ends.
+  let wasLive = new Set(), firstSeen = null, manualAlarm = false;
+  setInterval(() => {
+    if (!data) return;
+    const live = data.calls.filter(c => c.status === 'in-progress');
+    document.body.classList.toggle('alarm', manualAlarm || live.length > 0);
+    const liveIds = new Set(live.map(c => c.id));
+    for (const id of liveIds) if (!wasLive.has(id)) { rain(40, ['🚨', '📞', '👵', '🦹']); bubble('Ναι;… Εμπρός;… Ποιος είναι;'); }
+    for (const id of wasLive) if (!liveIds.has(id)) {
+      const c = data.calls.find(x => x.id === id);
+      stamp(c ? `Έχασε ${fmt(c.duration)} από τη ζωή του` : '');
+    }
+    wasLive = liveIds;
+  }, 1000);
+  setInterval(() => { if (document.body.classList.contains('alarm')) bubble(); }, 4000);
+
+  // Idle silliness.
+  setInterval(cat, 30000); setTimeout(cat, 4000);
+  setInterval(() => { if (!document.body.classList.contains('alarm')) bubble(); }, 12000);
+
+  // ---------- meme machine ----------
+  function airhorn() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, .18, .36].forEach((t, i) => {
+        const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+        o.type = o2.type = 'sawtooth'; o.frequency.value = 466; o2.frequency.value = 470;
+        const st = actx.currentTime + t, len = i === 2 ? .7 : .14;
+        g.gain.setValueAtTime(.12, st); g.gain.exponentialRampToValueAtTime(.001, st + len);
+        o.connect(g); o2.connect(g); g.connect(actx.destination); o.start(st); o2.start(st); o.stop(st + len); o2.stop(st + len);
+      });
+    } catch (e) {}
+  }
+  function dealWithIt() {
+    const sh = document.getElementById('shades'); sh.classList.remove('drop'); void sh.offsetWidth; sh.classList.add('drop');
+    setTimeout(() => sh.classList.remove('drop'), 9000);
+    setTimeout(() => bubble('Deal with it, χρυσό μου 😎'), 1300);
+  }
+  const DOGE = ['wow', 'πολύ αναμονή', 'such scam', 'much γεμιστά', 'very ΟΑΣΑ', 'so PIN', 'πολύ κουδούνι', 'wow Ζιζή', 'many εγγόνια', 'such slow'];
+  const DOGE_COLORS = ['#ff4fd8', '#4fffb0', '#ffe14f', '#4fc3ff', '#ff5fd2', '#b44fff'];
+  function doge() {
+    const d = document.createElement('div'); d.className = 'doge';
+    d.textContent = DOGE[Math.floor(Math.random() * DOGE.length)];
+    d.style.color = DOGE_COLORS[Math.floor(Math.random() * DOGE_COLORS.length)];
+    d.style.left = (5 + Math.random() * 80) + 'vw'; d.style.top = (10 + Math.random() * 75) + 'vh';
+    d.style.transform = `rotate(${Math.random() * 30 - 15}deg)`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2700);
+  }
+  setInterval(() => { if (document.body.classList.contains('alarm')) { doge(); doge(); } }, 900);
+
+  const TOPS = ['ΟΤΑΝ ΠΑΣ ΝΑ ΚΛΕΨΕΙΣ ΤΗ ΓΙΑΓΙΑ', 'Ο ΑΠΑΤΕΩΝΑΣ: ΔΩΣΕ ΜΟΥ ΤΟ PIN', 'ΖΗΤΑΣ IBAN', 'ΛΕΣ ΟΤΙ ΕΙΣΑΙ Ο ΕΓΓΟΝΟΣ', 'ΤΗΛΕΦΩΝΕΙΣ ΑΠΟ ΤΗΝ «ΤΡΑΠΕΖΑ»'];
+  function wrap(ctx, text, maxW) {
+    const words = text.split(' '), lines = []; let line = '';
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+    if (line) lines.push(line); return lines;
+  }
+  function memeText(ctx, text, y, size, fromBottom) {
+    ctx.font = `900 ${size}px Impact, 'Anton', 'Arial Black', sans-serif`; ctx.textAlign = 'center';
+    ctx.lineWidth = size / 7; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff'; ctx.lineJoin = 'round';
+    let lines = wrap(ctx, text.toUpperCase(), 1000);
+    if (lines.length > 4) { lines = lines.slice(0, 4); lines[3] += '…'; }
+    const lh = size * 1.08, start = fromBottom ? y - (lines.length - 1) * lh : y;
+    lines.forEach((l, i) => { ctx.strokeText(l, 540, start + i * lh); ctx.fillText(l, 540, start + i * lh); });
+  }
+  function makeMeme(c) {
+    const cv = document.getElementById('memeCanvas'), ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(540, 540, 100, 540, 540, 760); g.addColorStop(0, '#6a2fb0'); g.addColorStop(1, '#12081f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.font = '420px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('👵', 540, 730);
+    ctx.font = '170px serif'; ctx.fillText('🕶️', 540, 585); ctx.font = '120px serif'; ctx.fillText('🐈', 880, 1000);
+    const top = c.scamType ? `ΟΤΑΝ ΚΑΝΕΙΣ «${c.scamType}»` : TOPS[Math.floor(Math.random() * TOPS.length)];
+    memeText(ctx, top, 105, 78, false);
+    memeText(ctx, c.quote ? `«${c.quote}»` : 'Η ΓΙΑΓΙΑ: ΠΟΙΟΣ ΕΙΝΑΙ;', 1010, c.quote && c.quote.length > 80 ? 52 : 66, true);
+    ctx.font = '700 30px Inter, sans-serif'; ctx.fillStyle = '#ffd166'; ctx.textAlign = 'left';
+    ctx.fillText(`⏱ ${fmt(c.duration)} χαμένα · Yiayia Froso`, 30, 1060);
+    cv.dataset.name = 'yiayia-froso-' + (c.id || 'meme').slice(-6) + '.png';
+    document.getElementById('memeBox').classList.add('on'); airhorn();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.memebtn'); if (!b || !data) return;
+    const c = data.calls.find(x => x.id === b.dataset.id); if (c) makeMeme(c);
+  });
+  document.getElementById('memeClose').onclick = () => document.getElementById('memeBox').classList.remove('on');
+  document.getElementById('memeDl').onclick = () => {
+    const cv = document.getElementById('memeCanvas'), a = document.createElement('a');
+    a.href = cv.toDataURL('image/png'); a.download = cv.dataset.name; a.click();
+  };
+  function latestMeme() {
+    const done = (data?.calls || []).filter(c => c.status !== 'in-progress' && c.duration >= 10);
+    makeMeme(done[0] || { id: 'demo', duration: 260, quote: 'Το PIN; Τα γενέθλια της Ζιζής… ποια χρονιά ήταν όμως;' });
+  }
+
+  // Stage controls: c = cat, r = rain, s = stamp, b = bubble, a = alarm on/off.
+  document.addEventListener('keydown', e => {
+    if (e.key === 'm') latestMeme(); if (e.key === 'd') dealWithIt(); if (e.key === 'h') airhorn(); if (e.key === 'Escape') document.getElementById('memeBox').classList.remove('on');
+    if (e.key === 'c') cat(); if (e.key === 'r') rain(); if (e.key === 'b') bubble();
+    if (e.key === 's') stamp('Έχασε 4:20 από τη ζωή του');
+    if (e.key === 'a') { manualAlarm = !manualAlarm; document.body.classList.toggle('alarm', manualAlarm); }
+  });
+</script>
+</body>
+</html>
