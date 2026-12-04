@@ -14,8 +14,8 @@ const lines = require('./src/lines');
 const ROAST_MIN = Number(process.env.ROAST_MIN || 8) * 1000;
 const ROAST_MAX = Number(process.env.ROAST_MAX || 15) * 1000;
 const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
-const WIN_W = 300;
-const WIN_H = 320;
+const WIN_W = 380;
+const WIN_H = 380;
 
 let win;
 let timer = null;

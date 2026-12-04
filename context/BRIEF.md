@@ -37,7 +37,7 @@ An AI-powered desktop nuisance. A character that lives on your computer purely a
 Never: click, close, delete, send, submit, key combos.
 
 ## Safety
-Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit.
+Hotkeys (Control+Option, because Cmd+Shift+Q is macOS log out): `⌃⌥M` mute + pause (again to resume), `⌃⌥R` roast now, `⌃⌥Q` quit, `⌃⌥1`–`⌃⌥6` fire an action now (1 drag, 2 shake, 3 scroll, 4 block view, 5 type-and-delete, 6 helpful search).
 
 ## Code layout and contracts (so 5 people don't collide)
 ```
@@ -72,7 +72,15 @@ demo/                                 Demo owner
 cd app && npm install && npm start            # the app
 npm run try-roast -- path/to/shot.png          # roast one screenshot, no Electron
 ```
-Status: app runs end-to-end on Philip's Mac (placeholder blob + `say` voice + placeholder fillers).
+`VOICE=eleven npm start` for the ElevenLabs voice (free tier ~80 roasts: rehearsal + demo only).
+
+Status (built and tested on Philip's Mac):
+- Spoken intro line on launch, then a roast every 8–15 s.
+- Reacts within ~2 s when the presenter switches app; sends app name + window title to the brain.
+- Escalates: composed for roasts 1–3, cracking 4–8, unhinged after.
+- Eyes follow the cursor, blinks, bubble types in sync with the voice. Click it and it complains.
+- Fillers per voice in `assets/fillers/{say,eleven}`; fixed lines cached in `app/.voice-cache/`.
+- Placeholder green blob until sprites land in `assets/sprites/`.
 
 ## Roles
 | # | Role | Prompt to paste into your agent |

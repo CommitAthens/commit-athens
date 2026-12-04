@@ -18,14 +18,15 @@ body {
 }
 
 #bubble {
-  max-width: 260px;
+  max-width: 340px;
   margin-bottom: 10px;
   padding: 10px 14px;
   border-radius: 16px 16px 4px 16px;
   background: #111;
   color: #f4f4f4;
-  font-size: 14px;
+  font-size: 17px;
   line-height: 1.35;
+  font-weight: 500;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   transition: opacity 200ms ease, transform 200ms ease;
 }
