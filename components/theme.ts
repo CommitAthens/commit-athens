@@ -3,12 +3,12 @@ import type { Ceremony } from "@/types";
 export const CEREMONIES: Ceremony[] = ["hatch", "match", "dispatch"];
 
 export const CEREMONY_COLORS: Record<Ceremony, string> = {
-  hatch: "#BFE3FF",
-  match: "#F7D6E0",
-  dispatch: "#D9CCF2",
+  hatch: "var(--color-hatch)",
+  match: "var(--color-match)",
+  dispatch: "var(--color-dispatch)",
 };
 
-export const CREAM = "#FFF9F2";
+export const CREAM = "var(--color-paper)";
 
 export type CeremonyCopy = {
   title: string;

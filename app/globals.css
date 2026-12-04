@@ -1,15 +1,209 @@
+/* Hallmark · v2.0.0 · theme: custom · idea: "a life is a three-level game and Polychronis is its five-star concierge" · vibe: "pastel arcade at a grand Greek hotel" · shape: app screen · posture: light/high-contrast-serif/chromatic-lavender · paper: cream #FFF9F2 (AGENTS.md, locked) · accents: hatch #BFE3FF, match #F7D6E0, dispatch #D9CCF2 (locked) with deep partners for ink and edges · faces: Gloock display, Hanken Grotesk body, Pixelify Sans outlier for the game HUD only · signature: the Forever Trunk coffin creator, a live hairline figure · hero: the life map, three levels on one path */
+/* critique: the palette and paper are locked by the brief, so contrast comes from the aubergine ink and hard offset shadows, not from a new hue; the game layer stays in one outlier face and one shadow recipe */
+/* waive 65: cream paper with a high-contrast serif is the client's locked palette (AGENTS.md tone rules), not a default */
+/* waive 80: the trunk is a hairline figure the user asked for by name */
 @import "tailwindcss";
 
-@theme {
-  --color-hatch: #BFE3FF;
-  --color-match: #F7D6E0;
-  --color-dispatch: #D9CCF2;
-  --color-cream: #FFF9F2;
+:root {
+  --color-paper: oklch(0.985 0.012 75);
+  --color-paper-deep: oklch(0.955 0.02 75);
+  --color-ink: oklch(0.26 0.06 305);
+  --color-ink-soft: oklch(0.44 0.05 305);
+  --color-ink-faint: oklch(0.62 0.035 305);
+  --color-hatch: oklch(0.89 0.06 240);
+  --color-hatch-deep: oklch(0.52 0.13 245);
+  --color-match: oklch(0.9 0.045 355);
+  --color-match-deep: oklch(0.55 0.14 0);
+  --color-dispatch: oklch(0.86 0.055 295);
+  --color-dispatch-deep: oklch(0.47 0.13 295);
+  --color-gold: oklch(0.83 0.13 85);
+  --color-gold-deep: oklch(0.58 0.12 70);
+  --color-white: oklch(1 0 0);
+  --color-shadow: oklch(0.26 0.06 305 / 0.16);
+
+  --font-display: var(--font-gloock), ui-serif, serif;
+  --font-body: var(--font-hanken), ui-sans-serif, sans-serif;
+  --font-hud: var(--font-pixel), ui-monospace, monospace;
+
+  --radius-s: 0.75rem;
+  --radius-m: 1.25rem;
+  --radius-l: 2rem;
+  --dur-micro: 140ms;
+  --dur-short: 260ms;
+  --dur-long: 700ms;
+  --ease-lift: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* the hairline figures draw in our ink */
+  --hairline-plate: var(--color-paper);
+  --hairline-hi: var(--color-dispatch-deep);
+  --hairline-edge: var(--color-ink-soft);
+  --hairline-mid: var(--color-ink-faint);
+  --hairline-lo: var(--color-dispatch);
+  --hairline-stroke: 1.15;
 }
 
-@layer base {
-  :focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
+@theme inline {
+  --color-paper: var(--color-paper);
+  --color-cream: var(--color-paper);
+  --color-paper-deep: var(--color-paper-deep);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-ink-faint: var(--color-ink-faint);
+  --color-hatch: var(--color-hatch);
+  --color-hatch-deep: var(--color-hatch-deep);
+  --color-match: var(--color-match);
+  --color-match-deep: var(--color-match-deep);
+  --color-dispatch: var(--color-dispatch);
+  --color-dispatch-deep: var(--color-dispatch-deep);
+  --color-gold: var(--color-gold);
+  --color-gold-deep: var(--color-gold-deep);
+  --color-white: var(--color-white);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-hud: var(--font-hud);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--color-dispatch-deep);
+  outline-offset: 3px;
+  transition: none;
+}
+
+/* ---------- the game layer: one shadow recipe, one press ---------- */
+.chunky {
+  border: 2px solid var(--color-ink);
+  box-shadow: 0 5px 0 var(--color-ink);
+  transition: transform var(--dur-micro) var(--ease-lift), box-shadow var(--dur-micro) var(--ease-lift);
+}
+.chunky:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--color-ink);
+}
+.chunky:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--color-ink);
+}
+.chunky[aria-disabled="true"],
+.chunky:disabled {
+  opacity: 0.45;
+  transform: none;
+  box-shadow: 0 5px 0 var(--color-ink);
+  cursor: not-allowed;
+}
+
+.hud {
+  font-family: var(--font-hud);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+
+/* ---------- motion ---------- */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-10px) rotate(calc(var(--tilt, 0deg) * -1)); }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.6) translateY(20px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes rise {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes toast {
+  0% { transform: translateY(-140%); }
+  12%, 82% { transform: translateY(0); }
+  100% { transform: translateY(-140%); }
+}
+@keyframes confetti {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes bar {
+  0%, 100% { transform: scaleY(0.18); }
+  50% { transform: scaleY(1); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes iris {
+  0% { clip-path: circle(0% at 50% 40%); }
+  100% { clip-path: circle(150% at 50% 40%); }
+}
+@keyframes scanline {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(var(--scan, 300px)); }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes drift-l {
+  to { transform: translateX(-50%); }
+}
+@keyframes drift-r {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes bob {
+  0%, 100% { transform: translate(var(--x, 0), var(--y, 0)) translateY(0); }
+  50% { transform: translate(var(--x, 0), var(--y, 0)) translateY(-8px); }
+}
+@keyframes stamp-in {
+  0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+}
+@keyframes march {
+  to { stroke-dashoffset: -40; }
+}
+
+.anim-float { animation: float 6s ease-in-out infinite; }
+.anim-pop { animation: pop-in var(--dur-long) var(--ease-pop) both; }
+.anim-rise { animation: rise var(--dur-long) var(--ease-lift) both; }
+.anim-iris { animation: iris 900ms var(--ease-lift) both; }
+.anim-spin { animation: spin-slow 24s linear infinite; }
+.anim-march { animation: march 1.6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
   }
+  .anim-float,
+  .anim-spin,
+  .anim-march { animation: none !important; }
+  .anim-iris { clip-path: none !important; }
 }
