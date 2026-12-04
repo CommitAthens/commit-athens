@@ -1,4 +1,4 @@
-import { respectful } from "@/lib/ai/audio";
+import { respectful } from "@/lib/ai/tags";
 import { audioRequestError, readAudioRequest, respondWithAudio } from "@/lib/ai/audio-route";
 import { textToSpeech, ttsModel } from "@/lib/ai/elevenlabs";
 

@@ -36,8 +36,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | D2 | `/demo` stage autopilot page: one button per demo step | integ | B9a | done |
 | C1 | Stub copy polish: offline verdicts, eulogies, speeches sound natural and funny | copy | B4, B10, B11 | done |
 | P1 | PWA: manifest, icons, offline app shell and demo cache | integ | I1–I3 | done |
-| V3 | Backup demo video: scripted recording of `/demo` with the real audio | integ | D2, B9 | doing |
-| B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
+| V3 | Backup demo video: scripted recording of `/demo` with the real audio | integ | D2, B9 | done |
+| B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | doing |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | done |
 | F2 | Polychronis panel: chat bubbles, mic button, text fallback, audio player | front | F1 | done |
@@ -374,3 +374,7 @@ The plan promises a backup video in case the camera or Wi-Fi fails on stage. Mak
 - Works against any running server: `BASE_URL` env (default `http://localhost:3000`). In `stub` mode the browser speaks via speechSynthesis, which cannot be captured: detect that (the step badges say stub) and print a clear warning that the video will be silent for those steps and should be re-recorded after B9 with `AI_MODE=cached`.
 - `docs/VIDEO.md`: how to record (start the server in cached mode, run the command), how long it takes, where the file lands, and how to re-record one step.
 Checks: 1) against `AI_MODE=stub npx next start` it produces a playable mp4 (ffprobe from ffmpeg-static shows a video stream, duration > 30 s) and prints the silent-steps warning; 2) the audio-offset muxing is verified with a fake: serve a known tone (e.g. generate a 1 s WAV) through a temporary local route or by routing `/api/tts` with Playwright's `page.route`, and show the mp4 has an audio stream with the tone at the expected offset; 3) build and lint pass. No `git commit`.
+
+### B9 status (2026-12-04)
+
+Recorded live into `public/cache/`: hook, Face-to-Voice (voice design + preview), both Hatch lines, aunt line, soil narration, reservation chime (8 of 16). Still missing: dialogue script + audio, verdicts, eulogy (need `ANTHROPIC_API_KEY`) and send-off music (key needs Music Generation permission). Re-run `npm run demo:record -- --record` once both are in; it skips what exists.
