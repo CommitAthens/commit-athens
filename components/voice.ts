@@ -1,8 +1,6 @@
 "use client";
 
-// Polychronis's voice. Tries the backend TTS route (ElevenLabs v4, B5); when it is not there yet
-// or AI_MODE is stub, falls back to the browser's own speech so the demo still talks offline.
-// TODO(B5): /api/tts lands on the backend track.
+import { api } from "@/lib/client/api";
 
 export type SpeakHandle = { stop: () => void; done: Promise<void> };
 export type SpeakEvents = { onWord?: (index: number) => void; onStart?: () => void; onEnd?: () => void };
@@ -17,18 +15,28 @@ export function tagsOf(text: string): string[] {
   return Array.from(text.matchAll(/\[([^\]]+)\]/g), (m) => m[1]);
 }
 
-export function speak(text: string, respectMode: boolean, events: SpeakEvents = {}): SpeakHandle {
-  let stopped = false;
+export function speak(
+  text: string,
+  respectMode: boolean,
+  events: SpeakEvents = {},
+  { voiceId }: { voiceId?: string } = {},
+): SpeakHandle {
+  let finished = false;
+  let url: string | null = null;
+  let utterance: SpeechSynthesisUtterance | null = null;
   let audio: HTMLAudioElement | null = null;
   let resolveDone: () => void = () => {};
   const done = new Promise<void>((r) => (resolveDone = r));
   const finish = () => {
-    events.onEnd?.();
+    if (finished) return;
+    finished = true;
+    if (url) URL.revokeObjectURL(url);
     resolveDone();
+    events.onEnd?.();
   };
 
   const fallback = () => {
-    if (stopped || typeof window === "undefined" || !("speechSynthesis" in window)) return finish();
+    if (finished || typeof window === "undefined" || !("speechSynthesis" in window)) return finish();
     const u = new SpeechSynthesisUtterance(untag(text));
     const voices = window.speechSynthesis.getVoices();
     u.voice = voices.find((v) => /el-GR/i.test(v.lang)) ?? voices.find((v) => /en-GB/i.test(v.lang)) ?? null;
@@ -42,18 +50,15 @@ export function speak(text: string, respectMode: boolean, events: SpeakEvents = 
     u.onend = finish;
     u.onerror = finish;
     window.speechSynthesis.cancel();
+    utterance = u;
     window.speechSynthesis.speak(u);
   };
 
-  fetch("/api/tts", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ text, respectMode }),
-  })
-    .then(async (r) => {
-      if (!r.ok || !(r.headers.get("content-type") ?? "").startsWith("audio")) throw new Error("no tts");
-      const url = URL.createObjectURL(await r.blob());
-      if (stopped) return finish();
+  api.tts({ text: respectMode ? untag(text) : text, respectMode, voiceId })
+    .then(async ({ blob, mode }) => {
+      if (finished) return;
+      if (mode === "stub" || !blob.type.startsWith("audio/")) return fallback();
+      url = URL.createObjectURL(blob);
       audio = new Audio(url);
       audio.onplay = () => events.onStart?.();
       audio.onended = finish;
@@ -68,10 +73,10 @@ export function speak(text: string, respectMode: boolean, events: SpeakEvents = 
 
   return {
     stop: () => {
-      stopped = true;
+      if (finished) return;
       audio?.pause();
-      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
       finish();
+      if (utterance) window.speechSynthesis.cancel();
     },
     done,
   };

@@ -46,7 +46,7 @@ export function Dialogue({ lines, tone = "dispatch", onDone, speaker = "Polychro
     return () => window.clearTimeout(t);
   }, [shown, typing, plain.length, lineKey]);
 
-  useEffect(() => () => handle.current?.stop(), []);
+  useEffect(() => () => handle.current?.stop(), [respectMode]);
 
   function play() {
     handle.current?.stop();

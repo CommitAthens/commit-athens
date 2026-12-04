@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppState } from "@/components/app-state";
+import { RespectSwitch } from "@/components/RespectSwitch";
 import { useGame } from "@/components/game";
 
 const LEVEL: Record<string, string> = { "/hatch": "World 1", "/match": "World 2", "/dispatch": "World 3" };
@@ -23,24 +24,7 @@ export function Header() {
           <span className="font-display text-2xl leading-none text-ink">Polychronis</span>
         </Link>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={on}
-          onClick={() => dispatch({ type: "toggleRespect" })}
-          className="group flex cursor-pointer items-center gap-2 rounded-full py-1 text-sm font-medium text-ink"
-        >
-          Respect Mode
-          <span
-            aria-hidden="true"
-            className={`chunky relative h-7 w-12 rounded-full ${on ? "bg-dispatch" : "bg-paper-deep"}`}
-          >
-            <span
-              className="absolute left-1 top-1 h-4 w-4 rounded-full bg-ink"
-              style={{ transform: on ? "translateX(1.25rem)" : "translateX(0)", transition: "transform var(--dur-short) var(--ease-pop)" }}
-            />
-          </span>
-        </button>
+        <RespectSwitch checked={on} onChange={(on) => dispatch({ type: "setRespect", on })} />
       </div>
 
       {!on && (
