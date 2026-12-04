@@ -34,8 +34,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | I3 | Integration: Face-to-Voice, Aunt Detector, best man speech, Hatch | integ | all B, V1 | done |
 | V2 | Vision fixes from browser test: elegance 0, double model load, SVG upload | vision | V1 | done |
 | D2 | `/demo` stage autopilot page: one button per demo step | integ | B9a | done |
-| C1 | Stub copy polish: offline verdicts, eulogies, speeches sound natural and funny | copy | B4, B10, B11 | doing |
-| P1 | PWA: manifest, icons, offline app shell and demo cache | integ | I1–I3 | doing |
+| C1 | Stub copy polish: offline verdicts, eulogies, speeches sound natural and funny | copy | B4, B10, B11 | done |
+| P1 | PWA: manifest, icons, offline app shell and demo cache | integ | I1–I3 | done |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | done |
