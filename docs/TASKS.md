@@ -32,6 +32,8 @@ T1 is shared: it makes the skeleton both tracks build on. After T1 merges, both 
 | I1 | Integration: Polychronis panel + ElevenLabs voice agent + shared voice | integ | all B | doing |
 | I2 | Integration: Dispatch flow on real data, verdicts, eulogy, clone, send-off | integ | all B | doing |
 | I3 | Integration: Face-to-Voice, Aunt Detector, best man speech, Hatch | integ | all B, V1 | doing |
+| V2 | Vision fixes from browser test: elegance 0, double model load, SVG upload | vision | V1 | doing |
+| D2 | `/demo` stage autopilot page: one button per demo step | integ | B9a | doing |
 | B9 | Demo cache: record every demo step's audio and verdicts into `public/cache/` | back | B4–B8 | todo |
 | **Frontend** | | | | |
 | F1 | Design system: pastel theme, header, ceremony cards, Respect Mode switch, phone layout | front | T1 | todo |
@@ -315,3 +317,23 @@ Files: `app/page.tsx`, `app/match/**`, `app/hatch/**`, `components/PhotoSlot.tsx
 - Aunt Detector (`/match`): live camera, boxes from the scanner for every face, `auntScore` per face, "asks in N minutes" from `auntMinutes`; the top aunt above a threshold triggers once: `api.voiceDesign({ persona, purpose: "aunt" })` then speaks a random `auntLines` line with that voice. A photo-upload fallback for the stage.
 - Best man speech (`/match`): 3 keywords + style → `api.dialogueJson` shown as lines, `api.dialogueAudio` played (stub → speak each line with speech synthesis, alternating pitch per speaker).
 - Hatch (`/hatch`): three photos (baby, two grandpas) scanned with `scanImage` → `resemblance` → a `grandpaVerdicts` line with `{winner}` → the baby-at-30 voice: `api.voiceDesign({ persona: babyPersona, purpose: "baby30" })` + a `babyAt30Lines` line.
+
+---
+
+## V2: Vision fixes from the coordinator's browser test (paths `lib/vision/persona.ts`, `lib/vision/browser.ts`, `app/dev/vision/`)
+
+Found in Chrome on `/dev/vision` with a frontal cartoon face: persona `{ smile: 0.53, elegance: 0, drama: 0.31, energy: 0.14 }`.
+1. `elegance` came out exactly 0: the face-proportion normalisation range is off. Re-derive it from MediaPipe landmark geometry (face height = landmark 10 to 152, width = 234 to 454, plus jaw and cheekbone ratios) so typical real faces land roughly in 0.2–0.8 and the value is never pinned at 0 or 1 for normal photos. Keep the function pure and deterministic; keep the B2 checks passing.
+2. The MediaPipe graph initialises twice per photo upload (two "Sets FaceBlendshapesGraph acceleration" logs). Cache one scanner per running mode (or switch modes on one instance) so a scan never creates a second graph; `createFaceScanner` may return a shared instance.
+3. SVG uploads fail with "The source image could not be decoded": decode images via an `HTMLImageElement` drawn to a canvas when `createImageBitmap` fails, so PNG, JPG, WebP and SVG all work.
+Do not change exported names or signatures in `browser.ts` (I3 uses them in parallel). Checks: 1) node script: elegance for a set of synthetic but plausible landmark sets falls in 0.15–0.85 and differs between a long and a wide face; 2) B2 checks still pass; 3) build and lint pass; 4) describe what a human should upload on `/dev/vision` to confirm 2 and 3.
+
+## D2: `/demo` stage autopilot (paths `app/demo/**`, `components/demo/*`)
+
+A backup for the stage when the voice agent, camera or Wi-Fi misbehaves. Not linked from the main navigation.
+- Lists `demoSteps` from `data/demo.ts` in order, one big button per step with its title; pressing it runs that step's calls through `lib/client/api.ts` (verdict cards rendered as cards, audio played in order with `playBlob`, dialogue lines shown as a script, eulogy text shown while its audio plays over the music at lower volume).
+- When a route answers `x-ai-mode: stub` with silent audio, speak the text with the browser's speech synthesis instead (strip `[tags]`).
+- A Respect Mode toggle on the page that uses the shared store (`useBusState` / `dispatchAction` from `lib/client/store.ts`) and re-runs steps with `respectMode: true`.
+- Shows a small badge per step with the mode that answered (live / cached / stub), so we can see before the pitch that everything is cached.
+- Phone-first, using the existing theme (Tailwind classes and colours from `app/globals.css`); keep it simple and big-buttoned.
+Rules: edit only those paths, no `git commit`, verify with `npx next build --webpack`, `npm run lint`, `npx next start` + curl `/demo`, and say what to click.
