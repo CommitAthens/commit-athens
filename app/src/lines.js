@@ -44,6 +44,27 @@ const FACTS = [
   "Fun fact: if you stack every abandoned side project end to end, it reaches your hard drive. Hello.",
 ];
 
+// The pet reacting to its own popups, pretending they're not its fault.
+const AD_REACTIONS = [
+  "Oh, an ad. Not mine. Probably.",
+  "Ooh, more RAM. You should click that. For science.",
+  "Don't look at me. I don't even have a marketing budget.",
+  "That ad is for you. It knows you so well. Almost as well as I do.",
+  "Ugh. Ads. Anyway, as I was saying, you're doing everything wrong.",
+];
+const DIALOG_REACTIONS = [
+  "An error. Finally, something on this screen that's honest.",
+  "Oh no. Anyway.",
+  "I'd fix that error, but watching you is more fun.",
+  "That one's not my fault. Most of them are, but not that one.",
+  "Another error. You two have so much in common.",
+];
+const CASCADE_REACTIONS = [
+  "Oh no. Oh no no no. Not mine. Definitely not mine.",
+  "Whoops. I may have leaned on something.",
+  "Behold. My masterpiece.",
+];
+
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 module.exports = {
@@ -52,4 +73,6 @@ module.exports = {
   refusal: () => pick(REFUSALS),
   ignored: () => pick(IGNORED),
   fact: () => pick(FACTS),
+  popupReaction: (kind) => pick(kind === 'ad' ? AD_REACTIONS : DIALOG_REACTIONS),
+  cascade: () => pick(CASCADE_REACTIONS),
 };

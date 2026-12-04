@@ -22,6 +22,7 @@ const DIALOG_MIN = Number(process.env.DIALOG_MIN || 60) * 1000;
 const DIALOG_MAX = Number(process.env.DIALOG_MAX || 110) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SFX_CHANCE = 0.6;
+const REACT_CHANCE = Number(process.env.REACT_CHANCE || 0.35); // pet comments on a popup it just spawned
 const WIN_W = 380;
 const WIN_H = 380;
 
@@ -230,6 +231,7 @@ function registerHotkeys() {
   globalShortcut.register('Control+Alt+P', () => {
     if (paused) return;
     popups.cascade({ sfx: SFX_ON ? 1 : 0 });
+    setTimeout(() => sayFixed(lines.cascade(), { wait: true }), 900);
   });
   // ⌃⌥8: pop a fake error dialog now.
   globalShortcut.register('Control+Alt+8', () => popups.spawnDialog({ sfx: sfxChance() }));
@@ -299,7 +301,13 @@ app.whenReady().then(() => {
   }
   // Opening hook: a fixed intro line once the window is up, then the roast loop.
   win.webContents.once('did-finish-load', () => setTimeout(() => sayFixed(lines.intro()).then(() => schedule(4000)), 800));
-  popups.setup({ sfxChance });
+  popups.setup({
+    sfxChance,
+    // Sometimes the pet comments on its own popup (only single popups; sayFixed skips if it's mid-sentence).
+    onPopup: (kind, opts) => {
+      if (!opts.autoClose && (opts.depth || 1) === 1 && Math.random() < REACT_CHANCE) setTimeout(() => sayFixed(lines.popupReaction(kind)), 700);
+    },
+  });
   // Fake ads and fake error dialogs, each on its own random timer.
   (function adLoop() {
     setTimeout(() => {
