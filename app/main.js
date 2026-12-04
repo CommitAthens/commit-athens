@@ -290,6 +290,13 @@ async function actionTest() {
         console.log(`[annoyance] ${annoyance.cycle()} ad delay ~${Math.round(annoyance.delay('ad') / 1000)} s`);
         await sayFixed(annoyance.announce(), { wait: true });
       }
+    } else if (name === 'cascadestop') {
+      // Pause 400 ms into a cascade: everything should close and nothing more should appear.
+      popups.cascade({ sfx: 0 });
+      await new Promise((r) => setTimeout(r, 400));
+      popups.closeAllPopups();
+      await new Promise((r) => setTimeout(r, 2000));
+      console.log(`[test] popups after stop: ${BrowserWindow.getAllWindows().filter((w) => w.kind).length}`);
     } else if (name === 'cascade') {
       popups.cascade({ sfx: SFX_ON ? 1 : 0 });
       await new Promise((r) => setTimeout(r, 3000));

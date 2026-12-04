@@ -10,6 +10,7 @@ const KINDS = {
 };
 
 const open = new Set();
+let pending = []; // queued cascade spawns, cancelled by closeAllPopups()
 const lastIndex = {};
 let onSpawn = () => {};
 
@@ -77,15 +78,17 @@ function cascade({ sfx = 0 } = {}) {
   const n = 6 + Math.floor(Math.random() * 3);
   const start = { x: area.x + 60 + Math.floor(Math.random() * 120), y: area.y + 50 };
   for (let i = 0; i < n; i++) {
-    setTimeout(() => {
+    pending.push(setTimeout(() => {
       const pos = { x: start.x + i * 70, y: Math.min(start.y + i * 55, area.y + area.height - 320) };
       spawn(i % 3 === 1 ? 'ad' : 'dialog', { sfx, force: true, autoClose: 10000 - i * 150, pos });
-    }, i * 160);
+    }, i * 160));
   }
   console.log(`[popup] cascade x${n}`);
 }
 
 function closeAllPopups() {
+  pending.forEach(clearTimeout);
+  pending = [];
   for (const p of open) if (!p.isDestroyed()) p.close();
 }
 
