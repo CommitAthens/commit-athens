@@ -32,7 +32,11 @@ Rooms and sessions live in Redis when these variables are set, and in memory oth
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis from the Vercel Marketplace |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | A direct Upstash setup |
 
-Memory is fine for local development, but **production needs Redis**: serverless instances don't share memory, so rooms would vanish between requests.
+A custom prefix from the Marketplace (for example `STORAGE_KV_REST_API_URL`) is picked up too. Memory is fine for local development, but **production needs Redis**: serverless instances don't share memory, so rooms would vanish between requests.
+
+**Check a deployment:** open `/api/health`. It returns `"store": "redis"` and `"reachable": true` when everything is wired up, and status 503 with a warning if production is running on memory or Redis can't be reached. It never shows secrets.
+
+**Run the tests against Redis:** set `SB_TEST_REDIS_URL` (and `SB_TEST_REDIS_TOKEN`) to an Upstash REST endpoint and run `npm test`; the lobby suite then runs against both memory and Redis. Use a throwaway database: tests leave short-lived `sb:*` keys behind.
 
 ## How sessions work
 

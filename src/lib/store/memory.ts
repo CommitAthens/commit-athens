@@ -8,6 +8,7 @@ type Entry<T> = { value: T; expiresAt: number };
  * Not for production: serverless instances don't share memory.
  */
 export class MemoryStore implements Store {
+  readonly kind = "memory" as const;
   private rooms = new Map<string, Entry<string>>();
   private sessions = new Map<string, Entry<string>>();
   private seen = new Map<string, Entry<Record<string, number>>>();
@@ -33,6 +34,8 @@ export class MemoryStore implements Store {
     const e = map.get(key);
     if (e && e.expiresAt > this.now()) e.expiresAt = this.now() + ttl * 1000;
   }
+
+  async ping() {}
 
   async getRoom(code: string) {
     const raw = this.read(this.rooms, code);

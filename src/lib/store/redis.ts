@@ -17,11 +17,16 @@ return 1
 `;
 
 export class RedisStore implements Store {
+  readonly kind = "redis" as const;
   private redis: Redis;
 
   constructor(url: string, token: string) {
     // Values are JSON strings we parse ourselves, so turn off the client's own parsing.
     this.redis = new Redis({ url, token, automaticDeserialization: false });
+  }
+
+  async ping() {
+    await this.redis.ping();
   }
 
   async getRoom(code: string) {
@@ -70,8 +75,15 @@ export class RedisStore implements Store {
   }
 
   async lastSeen(code: string) {
-    const raw = (await this.redis.hgetall<Record<string, string>>(seenKey(code))) ?? {};
-    return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Number(v)]));
+    // With automatic deserialization off, HGETALL comes back as a flat [field, value, ...] array.
+    const raw: unknown = await this.redis.hgetall(seenKey(code));
+    const seen: Record<string, number> = {};
+    if (Array.isArray(raw)) {
+      for (let i = 0; i + 1 < raw.length; i += 2) seen[String(raw[i])] = Number(raw[i + 1]);
+    } else if (raw && typeof raw === "object") {
+      for (const [k, v] of Object.entries(raw)) seen[k] = Number(v);
+    }
+    return seen;
   }
 
   async hit(key: string, windowSeconds: number) {

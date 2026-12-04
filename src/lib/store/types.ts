@@ -5,6 +5,10 @@ import type { Room, Session } from "../types";
  * Two implementations: Redis (Upstash) in production, memory for local dev and tests.
  */
 export interface Store {
+  readonly kind: "redis" | "memory";
+  /** Round-trips to the backing store; throws if it's unreachable. */
+  ping(): Promise<void>;
+
   getRoom(code: string): Promise<Room | null>;
   /** Writes the room only if the code is free. Returns false if it's taken. */
   createRoom(room: Room, ttlSeconds: number): Promise<boolean>;
