@@ -7,10 +7,7 @@ export default function SongCard({ song, line, t }) {
       <p className="mt-2 text-xl font-extrabold break-words short:mt-1 short:text-base">{song.title}</p>
       <p className="font-bold opacity-70 short:text-xs">{song.artist}</p>
 
-      <figure className="mt-3 lg:mt-2">
-        <blockquote className="font-bold whitespace-pre-line italic lg:text-sm">“{line}”</blockquote>
-        <figcaption className="mt-1 text-xs font-bold opacity-60">{t.originalLine}</figcaption>
-      </figure>
+      <p className="mt-3 font-bold whitespace-pre-line italic lg:mt-2 lg:text-sm">“{line}”</p>
 
       <iframe
         key={song.playerUrl}

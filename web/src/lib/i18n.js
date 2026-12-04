@@ -39,7 +39,6 @@ export const TEXTS = {
       song: '💿 Το breakup τραγούδι σου',
       listen: 'Άκου',
       lyrics: 'Στίχοι',
-      originalLine: 'Πρωτότυποι στίχοι OopSend (όχι από το τραγούδι)',
       reaction: '📱 Πώς θα αντιδράσει ο/η πρώην',
     },
     verdicts: {
@@ -153,7 +152,6 @@ export const TEXTS = {
       song: '💿 Your breakup song',
       listen: 'Listen',
       lyrics: 'Lyrics',
-      originalLine: 'OopSend original lines (not from the song)',
       reaction: '📱 How your ex will react',
     },
     verdicts: {
