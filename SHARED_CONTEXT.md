@@ -36,3 +36,4 @@ AI assistant that watches your screen, roasts you out loud, and really doesn't w
 Most recent first. When I change direction or finish a slice, I append here.
 
 - 2026-12-04 — Initialized repo basics: `README.md`, `.gitignore`, `.editorconfig`, `.gitattributes`, GitHub settings (private, squash merge, topics), and local `.kok/` agent workspace. Stack still TBD.
+- 2026-12-04 (@kok) — Ported NudgeBot keyframes onto the green blob (kept the blob look): idle/hyper + action→body-state map; real sprites still take priority. Claimed task 4 in `context/TASKS.md`.

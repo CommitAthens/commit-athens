@@ -63,7 +63,7 @@ demo/                                 Demo owner
 | `roast` | `(jpegBase64, recentLines: string[]) => Promise<{line, action}>` | Re-reads `prompts/personality.md` on every call so prompt edits apply live. `recentLines` = last 5 lines (avoid repeats). Never throws: on error returns a canned line, `action: null`. |
 | `speak` | `(line) => Promise<Buffer>` | MP3 bytes from ElevenLabs. |
 | `runAction` | `(name, win) => Promise<void>` | Ignores names not in the allowlist. |
-| IPC `say` | main → renderer `{ audioBase64, line }` | Renderer plays audio, sprite `talking`. |
+| IPC `say` | main → renderer `{ audioBase64, line, action? }` | Renderer plays audio, sprite `talking`; `action` drives a NudgeBot body state. |
 | IPC `filler` | main → renderer | Renderer plays a random filler. |
 | IPC `done` | renderer → main | Audio finished. |
 
