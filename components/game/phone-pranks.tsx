@@ -1,6 +1,6 @@
 "use client";
 
-// Trolls for the phone, after a player taps the trap button on a phone pop-up.
+// Pranks for the phone, after a player taps the trap button on a phone pop-up.
 // - FakeChat: a chat app "sends" silly messages to people. Nothing is really sent.
 // - FakeCall: an incoming call (iPhone or Android look). Answer it and a voice talks.
 // Both are only drawn on the screen. No real messages, no real calls.
@@ -156,7 +156,7 @@ function isIPhone() {
   return /iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
-// Phones only allow sound after a tap. Call this inside the tap that starts a troll.
+// Phones only allow sound after a tap. Call this inside the tap that starts a prank.
 // The shared phone AudioContext lives in lib/game/phone-sound.ts.
 export { unlockPhoneAudio };
 
@@ -258,7 +258,7 @@ export function FakeCall({ onDone }: { onDone: () => void }) {
 
   function decline() {
     if (declines === 0) {
-      // Troll: they call again right away.
+      // Prank: they call again right away.
       setDeclines(1);
       setState("ended");
       setTimeout(() => setState("ringing"), 1200);

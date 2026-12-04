@@ -22,7 +22,7 @@ import {
   type PlayerState,
 } from "@/lib/game/room";
 import { personalTitle, type AwardsEvent } from "@/lib/game/awards";
-import { FakeCall, FakeChat } from "@/components/game/phone-trolls";
+import { FakeCall, FakeChat } from "@/components/game/phone-pranks";
 import { phoneSfx, setPhoneMuted, unlockPhoneAudio } from "@/lib/game/phone-sound";
 
 // Fake pop-ups. The host sends one to ALL phones at the same time on some levels.
@@ -72,7 +72,7 @@ export default function PlayPage() {
   const [feedback, setFeedback] = useState<(ClickEvent & { id: number }) | null>(null);
   const [popup, setPopup] = useState<PhonePopup | null>(null);
   const [myAward, setMyAward] = useState<MyAward | null>(null);
-  const [troll, setTroll] = useState<"chat" | "call" | null>(null);
+  const [prank, setPrank] = useState<"chat" | "call" | null>(null);
   const [roomFull, setRoomFull] = useState(false);
   const [noRoom, setNoRoom] = useState(false); // no room code in the URL
   const [roomClosed, setRoomClosed] = useState(false); // host opened a newer room
@@ -87,7 +87,7 @@ export default function PlayPage() {
   const taps = useRef({ count: 0, lastAt: 0, pending: false }); // taps wait here for the next slot
   const sendNow = useRef<() => void>(() => {});
   const wakeLockAsked = useRef(false);
-  const busy = useRef(false); // pop-up or troll open: we do not count for the cursor or vote
+  const busy = useRef(false); // pop-up or prank open: we do not count for the cursor or vote
   const stopped = useRef(false); // room full: stop sending
   const playerId = useRef("");
   const lastPhase = useRef(""); // to play win / lose only once
@@ -126,10 +126,10 @@ export default function PlayPage() {
     }
 
     // Test switches: /play?test=popup (show a pop-up right away),
-    // /play?test=chat or /play?test=call (open a troll right away).
+    // /play?test=chat or /play?test=call (open a prank right away).
     const test = new URLSearchParams(window.location.search).get("test");
     if (test === "popup") showPopup(Math.floor(Math.random() * PHONE_POPUPS.length));
-    if (test === "chat" || test === "call") setTroll(test);
+    if (test === "chat" || test === "call") setPrank(test);
 
     const room =
       cleanRoomCode(new URLSearchParams(window.location.search).get("room")) || (test ? "TEST" : "");
@@ -162,7 +162,7 @@ export default function PlayPage() {
         if (next.phase === "lobby" || next.phase === "intro" || next.phase === "playing") setMyAward(null);
         if (next.phase !== "playing") {
           setPopup(null);
-          setTroll(null);
+          setPrank(null);
         }
         setInfo((old) => {
           // New banner? Give a small buzz.
@@ -248,7 +248,7 @@ export default function PlayPage() {
       if (now - lastSentAt < sendEveryMs.current) return;
 
       // Round, so tiny finger shakes do not count as a change.
-      // Busy (pop-up or troll open) = send zero input and busy: true.
+      // Busy (pop-up or prank open) = send zero input and busy: true.
       const isBusy = busy.current;
       const current = {
         x: isBusy ? 0 : Math.round(input.current.x * 10) / 10,
@@ -313,10 +313,10 @@ export default function PlayPage() {
     };
   }, []);
 
-  // Busy while a pop-up or troll is open.
+  // Busy while a pop-up or prank is open.
   useEffect(() => {
-    busy.current = popup !== null || troll !== null;
-  }, [popup, troll]);
+    busy.current = popup !== null || prank !== null;
+  }, [popup, prank]);
 
   // The pop-up closes by itself after a while, so nobody is stuck.
   const popupId = popup?.id;
@@ -554,10 +554,10 @@ export default function PlayPage() {
               onClick={() => {
                 vibrate(80);
                 setPopup((p) => (p ? { ...p, nope: p.nope + 1 } : p));
-                // First tap on the trap: troll time. A fake chat or a fake call.
+                // First tap on the trap: prank time. A fake chat or a fake call.
                 if (popup.nope === 0) {
                   unlockPhoneAudio();
-                  setTroll(Math.random() < 0.5 ? "chat" : "call");
+                  setPrank(Math.random() < 0.5 ? "chat" : "call");
                 }
               }}
             >
@@ -567,9 +567,9 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* ----- Trolls (fake chat / fake call) ----- */}
-      {troll === "chat" && <FakeChat onDone={() => setTroll(null)} />}
-      {troll === "call" && <FakeCall onDone={() => setTroll(null)} />}
+      {/* ----- Pranks (fake chat / fake call) ----- */}
+      {prank === "chat" && <FakeChat onDone={() => setPrank(null)} />}
+      {prank === "call" && <FakeCall onDone={() => setPrank(null)} />}
 
       {/* ----- Click feedback flash ----- */}
       {feedback && (

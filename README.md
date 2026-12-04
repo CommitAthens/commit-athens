@@ -16,7 +16,7 @@ A live game for a whole room, built for a hackathon with the theme "build the mo
 
 You have 3 minutes to read one article.
 
-| Lobby (big screen) | Phone (fake call troll) |
+| Lobby (big screen) | Phone (fake call prank) |
 | --- | --- |
 | ![The Daily Scroll lobby with QR code](docs/screenshots/lobby.png) | ![Fake iPhone call from Lord Cookie](docs/screenshots/phone.png) |
 
@@ -27,7 +27,7 @@ You have 3 minutes to read one article.
 - A magnet helps: a click that lands within 90 px of the right button still hits it.
 - 9 banners in 3 minutes, ending with a final boss (3 hits).
 - Shared phone pop-ups pause the game for 5 seconds ("Look at your phone").
-- Phone trolls: a fake chat and a fake phone call (iOS or Android look). A voice says "Hello? Can you hear me?". Nothing is really sent or called.
+- Phone pranks: a fake chat and a fake phone call (iOS or Android look). A voice says "Hello? Can you hear me?". Nothing is really sent or called.
 - A narrator voice and synth sounds on the big screen and on the phones. No sound files.
 - Wrong clicks have no penalty. You only get a funny toast.
 - Random room code for each host load. Only one host is active at a time.
@@ -94,7 +94,7 @@ A phone without a room code sees "Scan the QR code on the big screen".
 ### Test switches (phone)
 
 - `/play?test=popup` shows a pop-up right away.
-- `/play?test=chat` or `/play?test=call` opens a troll right away.
+- `/play?test=chat` or `/play?test=call` opens a prank right away.
 - Add `&os=ios` or `&os=android` to see the other call screen.
 
 ### Host keys
@@ -152,10 +152,10 @@ Key settings live in `lib/game/room.ts`:
 
 The levels live in `components/game/levels.tsx`. Add, remove or reorder them in the `LEVELS` array. A few spare levels wait in `EXTRA_LEVELS`.
 
-Other files: `app/host/page.tsx` (game screen), `app/play/page.tsx` (phone controller), `components/game/phone-trolls.tsx` (fake chat and call), `lib/game/sound.ts` (sounds and narrator), `lib/game/awards.ts` (blame awards).
+Other files: `app/host/page.tsx` (game screen), `app/play/page.tsx` (phone controller), `components/game/phone-pranks.tsx` (fake chat and call), `lib/game/sound.ts` (sounds and narrator), `lib/game/awards.ts` (blame awards).
 
 ## Credits
 
-Built at [hackathon name] by Thanos Sarafoglou.
+Built at [hackathon name] by Thanos Sarafoglou and Nick Delis.
 
 This project is a parody of cookie banners. No real cookies were harmed, and no real consent was given.

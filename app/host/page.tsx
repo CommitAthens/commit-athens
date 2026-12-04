@@ -10,7 +10,7 @@
 // - A wrong click has no penalty. Taps older than the last click or level change are ignored.
 // - On a phone pop-up level the whole game pauses for 5 s (PAUSE_MS).
 // - A click near a correct button (within MAGNET_PX) counts as a hit on it.
-// - Phones busy with a pop-up or troll do not count for the cursor or the vote.
+// - Phones busy with a pop-up or prank do not count for the cursor or the vote.
 // - At most MAX_PLAYERS phones. Phone number 91 gets "room full".
 // - On some levels, ALL phones get the same pop-up at the same time.
 // - Runs the game: lobby (looks like a calm live blog) -> intro (just reading)
@@ -531,7 +531,7 @@ export default function HostPage() {
       // click or level change (older taps are ignored).
       for (const p of all) p.a = p.tapAt > tapsFrom.current && time - p.tapRecv < TAP_WINDOW_MS;
 
-      // Players that count: not busy with a pop-up or troll on their phone.
+      // Players that count: not busy with a pop-up or prank on their phone.
       const active = all.filter((p) => !p.busy);
 
       // Move the cursor: average of the players who push (idle players do not slow it down).

@@ -38,7 +38,7 @@ export function cleanRoomCode(raw: string | null) {
 
 // What one phone sends: joystick direction (-1..1), how many times the player
 // tapped A so far (taps), how long ago the last tap was (tapAgo, in ms), and if
-// the phone is busy with a pop-up or troll (then it does not count).
+// the phone is busy with a pop-up or prank (then it does not count).
 // A tap rides on the next state message, so one phone never sends more often
 // than sendIntervalFor(players).
 export type PlayerState = {

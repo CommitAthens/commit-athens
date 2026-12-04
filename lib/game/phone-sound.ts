@@ -1,6 +1,6 @@
 // Small sound effects for the phone controller (Web Audio synth, no audio files).
 // Same style as lib/game/sound.ts, but quiet. There is ONE shared AudioContext for the
-// phone: the ringtone in phone-trolls.tsx uses it too.
+// phone: the ringtone in phone-pranks.tsx uses it too.
 // Phones only allow sound after a tap, so call unlockPhoneAudio() inside a tap.
 
 let ctx: AudioContext | null = null;
