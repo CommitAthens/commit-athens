@@ -1,5 +1,129 @@
-import { CeremonyPage } from "@/components/ceremony";
+"use client";
 
-export default function Page() {
-  return <CeremonyPage ceremony="hatch" />;
+import { useState } from "react";
+import type { Persona } from "@/types";
+import { resemblance } from "@/lib/vision/resemblance";
+import { babyAt30Lines, grandpaVerdicts } from "@/data/hatch";
+import { PhotoSlot } from "@/components/PhotoSlot";
+import { Dialogue } from "@/components/Dialogue";
+import { Confetti, useGame, useRespect } from "@/components/game";
+
+// TODO(F4): personas come from MediaPipe landmarks once FaceScan lands; until then each face is
+// read from its name, so the same family always gets the same verdict.
+function personaFrom(seed: string): Persona {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r = (k: number) => (((h >>> (k * 5)) & 1023) / 1023);
+  return { smile: r(0), elegance: r(1), drama: r(2), energy: r(3), ageBand: "70+" };
+}
+
+export default function HatchPage() {
+  const respect = useRespect();
+  const { unlock } = useGame();
+  const [names, setNames] = useState<[string, string]>(["Yiannis", "Kostas"]);
+  const [baby, setBaby] = useState("Baby");
+  const [result, setResult] = useState<ReturnType<typeof resemblance> | null>(null);
+  const [round, setRound] = useState(0);
+
+  function fight() {
+    const r = resemblance(personaFrom(baby + round), [personaFrom(names[0] + round), personaFrom(names[1] + round)]);
+    setResult(r);
+    setRound((n) => n + 1);
+    unlock({ id: "grandpa", title: "Name settled", detail: "Ended a forty-year family debate." });
+  }
+
+  const winner = result ? names[result.winner] : "";
+  const verdict = result ? grandpaVerdicts[round % grandpaVerdicts.length].replace("{winner}", `Pappou ${winner}`) : "";
+  const thanks = result ? babyAt30Lines[round % babyAt30Lines.length].replace(/Grandpa/g, `Pappou ${winner}`) : "";
+
+  return (
+    <main className="anim-iris flex flex-1 flex-col gap-6">
+      <section className="chunky rounded-[var(--radius-l)] bg-hatch px-5 pb-6 pt-5">
+        <p className="hud text-ink-soft">{respect ? "Baptism" : "World 1"}</p>
+        <h1 className="mt-1 text-[2.6rem] leading-[1.02] text-ink">{respect ? "Who does the baby resemble?" : "Grandpa versus grandpa."}</h1>
+        <p className="mt-2 text-ink-soft">{respect ? "A gentle family comparison." : "Winner names the baby. Loser gets first dibs on the sweets."}</p>
+      </section>
+
+      <section aria-label="The contenders" className="relative">
+        <div className="flex justify-center">
+          <PhotoSlot label={baby} fill="bg-paper-deep" size="lg" />
+        </div>
+        <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+          <Fighter name={names[0]} score={result?.scores[0]} won={result?.winner === 0} side="left" />
+          <span
+            key={round}
+            className="font-display text-6xl text-match-deep"
+            style={{ animation: "stamp-in 500ms var(--ease-pop) both" }}
+            aria-hidden="true"
+          >
+            {respect ? "&" : "VS"}
+          </span>
+          <Fighter name={names[1]} score={result?.scores[1]} won={result?.winner === 1} side="right" />
+        </div>
+        {result && !respect && <Confetti key={round} />}
+      </section>
+
+      <div className="grid grid-cols-3 gap-2">
+        {[0, 1].map((k) => (
+          <label key={k} className="flex flex-col gap-1">
+            <span className="hud text-ink-soft">Pappou {k + 1}</span>
+            <input
+              value={names[k]}
+              onChange={(e) => setNames((n) => (k === 0 ? [e.target.value, n[1]] : [n[0], e.target.value]))}
+              className="chunky w-full rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
+            />
+          </label>
+        ))}
+        <label className="flex flex-col gap-1">
+          <span className="hud text-ink-soft">Baby</span>
+          <input value={baby} onChange={(e) => setBaby(e.target.value)} className="chunky w-full rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink" />
+        </label>
+      </div>
+
+      <button type="button" onClick={fight} className="chunky rounded-full bg-gold px-6 py-4 text-lg font-medium text-ink">
+        {result ? (respect ? "Compare again" : "Rematch") : respect ? "Compare faces" : "Fight!"}
+      </button>
+
+      {result && (
+        <div key={round} className="anim-pop flex flex-col gap-8">
+          <Dialogue
+            tone="hatch"
+            lines={[
+              { text: `[gasps] ${verdict}`, respect: `The baby most resembles Pappou ${winner}. A lovely family likeness.` },
+            ]}
+          />
+          <Dialogue
+            tone="gold"
+            speaker={`${baby}, age 30`}
+            lines={[{ text: `[laughs] ${thanks}`, respect: `Thank you, Pappou ${winner}, for the name.` }]}
+          />
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Fighter({ name, score, won, side }: { name: string; score?: number; won?: boolean; side: "left" | "right" }) {
+  return (
+    <div className={`flex flex-col gap-2 ${side === "right" ? "items-end text-right" : ""}`}>
+      <PhotoSlot label={`Pappou ${name}`} fill={side === "left" ? "bg-hatch" : "bg-match"} />
+      <div className="w-full">
+        <div className="hud flex justify-between text-ink-soft">
+          <span>Likeness</span>
+          <span className="tabular-nums">{score === undefined ? "?" : Math.round(score * 100)}</span>
+        </div>
+        <div className="mt-1 h-4 overflow-hidden rounded-full border-2 border-ink bg-white">
+          <span
+            className={`block h-full w-full ${won ? "bg-gold" : "bg-hatch-deep"} ${side === "right" ? "origin-right" : "origin-left"}`}
+            style={{ transform: `scaleX(${score ?? 0})`, transition: "transform 900ms var(--ease-pop)" }}
+          />
+        </div>
+        {won && (
+          <p className="mt-1 font-display text-lg text-ink" style={{ animation: "stamp-in 500ms var(--ease-pop) 400ms both" }}>
+            Wins the name
+          </p>
+        )}
+      </div>
+    </div>
+  );
 }

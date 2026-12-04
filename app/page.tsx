@@ -1,24 +1,45 @@
-import Link from "next/link";
-import { ceremonies } from "@/components/ceremony";
+"use client";
+
+import { LifeMap } from "@/components/LifeMap";
+import { Dialogue } from "@/components/Dialogue";
+import { LifeLine } from "@/components/LifeLine";
+import { useGame, useRespect } from "@/components/game";
+
+const INTRO = [
+  {
+    text: "[warmly] Kalimera! I am Polychronis. [proudly] Baptisms, weddings, send-offs: I plan every ceremony of your life.",
+    respect: "Welcome. I am Polychronis, and I will help you plan each ceremony of your life with care.",
+  },
+  {
+    text: "[mischievously] Three worlds, one road. Pick a world, darling. [whispers] I recommend the one with the ocean views.",
+    respect: "Choose a ceremony below whenever you are ready.",
+  },
+];
 
 export default function Home() {
+  const respect = useRespect();
+  const { unlock } = useGame();
+
   return (
-    <main className="mx-auto max-w-5xl px-6 py-12 sm:py-20">
-      <h1 className="font-serif text-5xl sm:text-7xl">Polychronis</h1>
-      <p className="mt-4 text-lg text-stone-600">Plan your baptism, wedding or send-off.</p>
-      <nav aria-label="Ceremonies" className="mt-10 grid gap-4 sm:grid-cols-3">
-        {Object.entries(ceremonies).map(([route, { name, description, color }]) => (
-          <Link
-            key={route}
-            href={`/${route}`}
-            aria-label={name}
-            className={`flex min-h-32 flex-col justify-end rounded-3xl px-6 py-5 hover:underline sm:min-h-48 ${color}`}
-          >
-            <span className="font-serif text-3xl">{name}</span>
-            <span className="mt-1 text-sm">{description}</span>
-          </Link>
-        ))}
-      </nav>
+    <main className="flex flex-1 flex-col gap-6">
+      <section className="anim-rise">
+        <h1 className="text-[2.75rem] leading-[1.02] text-ink">
+          {respect ? "Every ceremony, planned with care." : "Your life has three levels."}
+        </h1>
+        <p className="mt-3 max-w-[22rem] text-lg text-ink-soft">
+          {respect ? "Baptism, wedding and farewell, with one concierge." : "Polychronis is the concierge for all of them. Many years."}
+        </p>
+      </section>
+
+      <LifeMap />
+
+      <Dialogue
+        lines={INTRO}
+        tone="gold"
+        onDone={() => unlock({ id: "met", title: "Met the concierge", detail: "Said kalimera back." })}
+      />
+
+      <LifeLine />
     </main>
   );
 }

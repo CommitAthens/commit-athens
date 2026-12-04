@@ -1,5 +1,5 @@
-import { CeremonyPage } from "@/components/ceremony";
+import { DispatchLevel } from "@/components/DispatchLevel";
 
 export default function Page() {
-  return <CeremonyPage ceremony="dispatch" />;
+  return <DispatchLevel />;
 }
