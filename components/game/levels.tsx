@@ -14,6 +14,8 @@ export type LevelProps = {
   onHit: (text: string) => void; // right click, but stay on this level (boss)
   onWrong: (text: string) => void;
   cursor: RefObject<{ x: number; y: number }>;
+  secondsLeft: () => number; // seconds until the room loses (only the boss uses it)
+  announce: (text: string) => void; // host narrator says a line (only the boss uses it)
 };
 
 type Level = {
@@ -526,22 +528,76 @@ function CookieWallReturns({ onCorrect, onWrong, cursor }: LevelProps) {
 
 // ---------- 12. Final boss ----------
 
-const BOSS_HP = 2;
+const BOSS_HP = 3;
+const SHIELD_END = 15; // the shield breaks when this many seconds are left
 const MINION_TEXTS = ["Are you sure?", "Really sure?", "Cookies miss you", "Wait, one more thing", "Are you SURE sure?"];
+const SHIELD_LINES = [
+  "HA! My shield is made of terms and conditions",
+  "Your click bounced off my privacy policy",
+  "Shield up! I read the fine print, you did not",
+  "Nice try. My shield is GDPR certified",
+];
 
-function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
+// Between a (start) and b (peak), by progress 0..1.
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
+
+function FinalBoss({ onCorrect, onHit, onWrong, secondsLeft, announce }: LevelProps) {
   const [hp, setHp] = useState(BOSS_HP);
-  // Where the weak spot (the small reject button) is, in % of its own strip.
+  // Where the weak spot (the reject button) is, in % of its own strip.
   // The strip is below the trap buttons, so the spot never lands on a trap.
   const [spot, setSpot] = useState({ x: 50, y: 50 });
   const [minions, setMinions] = useState<{ id: number; x: number; y: number; text: string }[]>([]);
   const [hurt, setHurt] = useState(0);
+  const [shaking, setShaking] = useState(false);
+  const [boast, setBoast] = useState(""); // the angry shield line
+  const [flash, setFlash] = useState(false); // big effect when the shield breaks
+  const [left, setLeft] = useState(() => secondsLeft());
+  const shielded = left > SHIELD_END;
 
-  // The boss fights back: a new "Are you sure?" pop-up every 7 seconds.
-  // Minions stay in the top part of the box, away from the weak spot strip.
+  // Difficulty 0..1: grows from the start of the fight until the shield breaks, then stays at 1.
+  const startLeft = useRef(secondsLeft());
+  const progress = useRef(0);
+  const wasShielded = useRef(startLeft.current > SHIELD_END);
+
+  // Every 0.25 s: read the clock, update difficulty, break the shield at 15 s.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = secondsLeft();
+      setLeft(now);
+      const span = Math.max(1, startLeft.current - SHIELD_END);
+      progress.current = Math.min(1, Math.max(0, (startLeft.current - now) / span));
+      if (wasShielded.current && now <= SHIELD_END) {
+        wasShielded.current = false;
+        setBoast("NO! MY SHIELD!");
+        setFlash(true);
+        setShaking(true);
+        setTimeout(() => setFlash(false), 900);
+        setTimeout(() => setShaking(false), 500);
+        announce("The shield is down! Hit it now!");
+      }
+    }, 250);
+    return () => clearInterval(timer);
+  }, [secondsLeft, announce]);
+
+  // The weak spot jumps by itself. Gets faster: every 3.5 s at first, every 1.2 s at the peak.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function jump() {
+      setSpot({ x: 12 + Math.random() * 76, y: 30 + Math.random() * 40 });
+      timer = setTimeout(jump, lerp(3500, 1200, progress.current));
+    }
+    timer = setTimeout(jump, 3500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // The boss fights back: "Are you sure?" pop-ups. Every 7 s at first, every 3 s at the peak.
+  // Never more than 2 at once. Minions stay in the top part of the box, away from the weak spot strip.
   useEffect(() => {
     let id = 0;
-    const timer = setInterval(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function spawn() {
       id += 1;
       const minion = {
         id,
@@ -549,37 +605,69 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
         y: 10 + Math.random() * 25,
         text: MINION_TEXTS[Math.floor(Math.random() * MINION_TEXTS.length)],
       };
-      setMinions((old) => [...old.slice(-3), minion]);
+      setMinions((old) => [...old.slice(-1), minion]); // keep at most 2
       setTimeout(() => setMinions((old) => old.filter((m) => m.id !== minion.id)), 6000);
-    }, 7000);
-    return () => clearInterval(timer);
+      timer = setTimeout(spawn, lerp(7000, 3000, progress.current));
+    }
+    timer = setTimeout(spawn, 7000);
+    return () => clearTimeout(timer);
   }, []);
 
   function hit() {
-    const left = hp - 1;
-    if (left <= 0) {
+    // The weak spot moves after every hit, shield or not.
+    const x = spot.x < 50 ? 55 + Math.random() * 33 : 12 + Math.random() * 33;
+    setSpot({ x, y: 30 + Math.random() * 40 });
+
+    // Shield up: no damage, the boss just gets angry.
+    if (shielded) {
+      const line = SHIELD_LINES[Math.floor(Math.random() * SHIELD_LINES.length)];
+      setBoast(line);
+      setShaking(true);
+      setTimeout(() => setShaking(false), 450);
+      onHit(line);
+      return;
+    }
+
+    const hpLeft = hp - 1;
+    if (hpLeft <= 0) {
       onCorrect("LORD COOKIE IS DEFEATED");
       return;
     }
-    setHp(left);
+    setHp(hpLeft);
     setHurt((h) => h + 1);
-    // Jump to the other side of the strip.
-    const x = spot.x < 50 ? 55 + Math.random() * 33 : 12 + Math.random() * 33;
-    setSpot({ x, y: 35 + Math.random() * 30 });
-    onHit(`Direct hit! Lord Cookie has ${left} HP left`);
+    setBoast("");
+    onHit(`Direct hit! Lord Cookie has ${hpLeft} HP left`);
   }
+
+  // Weak spot gets smaller with difficulty, but stays at least 80 px wide.
+  const spotWidth = Math.round(lerp(150, 80, progress.current));
+  const mm = Math.floor(Math.max(0, left - SHIELD_END) / 60);
+  const ss = String(Math.ceil(Math.max(0, left - SHIELD_END)) % 60).padStart(2, "0");
+  const countdown = `${mm}:${ss}`;
 
   return (
     <div className="absolute inset-0 flex items-start justify-center pt-[190px]">
       <div
         key={hurt}
-        className="animate-pop-in relative h-[min(600px,calc(100dvh-200px))] w-[1000px] rounded-3xl border-8 border-amber-900 bg-gradient-to-b from-amber-200 to-amber-400 p-6 text-center text-amber-950 shadow-[0_30px_120px_rgba(0,0,0,0.6)]"
+        className={`animate-pop-in relative h-[min(600px,calc(100dvh-200px))] w-[1000px] rounded-3xl border-8 border-amber-900 bg-gradient-to-b from-amber-200 to-amber-400 p-6 text-center text-amber-950 shadow-[0_30px_120px_rgba(0,0,0,0.6)] ${shaking ? "animate-shake" : ""}`}
       >
+        {flash && <div className="pointer-events-none absolute inset-0 z-20 animate-pop-in rounded-2xl bg-white/80" />}
         <p className="text-sm font-black uppercase tracking-[0.4em]">Final boss</p>
         <h3 className="text-4xl font-black">LORD COOKIE, KEEPER OF CONSENT</h3>
 
+        {/* Shield bar with countdown, or the broken shield */}
+        {shielded ? (
+          <p className="mx-auto mt-2 w-[600px] rounded-full border-4 border-sky-800 bg-sky-300 py-1 text-lg font-black text-sky-950">
+            🛡️ SHIELD BREAKS IN {countdown}
+          </p>
+        ) : (
+          <p className="mx-auto mt-2 w-[600px] rounded-full border-4 border-red-800 bg-red-200 py-1 text-lg font-black text-red-800">
+            💥 SHIELD BROKEN! HIT IT NOW!
+          </p>
+        )}
+
         {/* Health bar */}
-        <div className="mx-auto mt-3 h-7 w-[600px] overflow-hidden rounded-full border-4 border-amber-950 bg-amber-950/30">
+        <div className="mx-auto mt-2 h-7 w-[600px] overflow-hidden rounded-full border-4 border-amber-950 bg-amber-950/30">
           <div
             className="h-full bg-red-600 transition-[width] duration-300"
             style={{ width: `${(hp / BOSS_HP) * 100}%` }}
@@ -588,7 +676,7 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
         <p className="mt-1 font-bold">HP {hp} / {BOSS_HP}</p>
 
         <p className="animate-wobble mt-1 text-7xl leading-none">🍪</p>
-        <p className="font-serif text-xl italic">&quot;ACCEPT ME. ACCEPT ALL OF ME.&quot;</p>
+        <p className="font-serif text-xl italic">{boast ? `"${boast}"` : "\"ACCEPT ME. ACCEPT ALL OF ME.\""}</p>
 
         {/* Big trap buttons */}
         <div className="mt-3 flex justify-center gap-4">
@@ -607,8 +695,8 @@ function FinalBoss({ onCorrect, onHit, onWrong }: LevelProps) {
         <div className="relative mt-3 h-20">
           <button
             data-target
-            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-red-700 bg-white px-5 py-2 text-lg font-black text-red-700 shadow"
-            style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+            className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-red-700 bg-white py-2 text-lg font-black text-red-700 shadow transition-[left,top] duration-200"
+            style={{ left: `${spot.x}%`, top: `${spot.y}%`, width: spotWidth }}
             onClick={hit}
           >
             reject 🗡️
@@ -656,7 +744,7 @@ export const LEVELS: Level[] = [
   { key: "paywall", title: "The paywall", hint: "Read the small print.", Component: Paywall },
   { key: "rate", title: "Rate us", hint: "Only one answer is right.", Component: RateUs },
   { key: "cookies-again", title: "The cookies are back", hint: "IT IS BACK. Same trick again!", Component: CookieWallReturns },
-  { key: "boss", title: "Final boss. Lord Cookie", hint: "BOSS! Hit its weak spot 2 times. It moves!", Component: FinalBoss },
+  { key: "boss", title: "Final boss. Lord Cookie", hint: "BOSS! Wait for the shield to break, then hit its weak spot 3 times!", Component: FinalBoss },
 ];
 
 // Extra levels, not used now. Move one into LEVELS to add it back (adds about 15 s).

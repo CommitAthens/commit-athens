@@ -260,6 +260,14 @@ export default function HostPage() {
     clickResult.current = { result: "correct", text };
   }, []);
 
+  // Boss only: seconds left on the clock (frozen while paused).
+  const getSecondsLeft = useCallback(
+    () => Math.max(0, (endsAt.current - Math.max(Date.now(), pausedUntil.current)) / 1000),
+    [],
+  );
+  // Boss only: the narrator says a line.
+  const announce = useCallback((text: string) => say(text, true), []);
+
   // Wrong click: only a funny toast and a sound. No time penalty.
   const onWrong = useCallback((text: string) => {
     if (phaseRef.current !== "playing") return;
@@ -672,7 +680,7 @@ export default function HostPage() {
       {phase === "playing" && CurrentLevel && (
         <>
           <div className="absolute inset-0 bg-black/30" />
-          <CurrentLevel key={level} onCorrect={onCorrect} onHit={onHit} onWrong={onWrong} cursor={cursor} />
+          <CurrentLevel key={level} onCorrect={onCorrect} onHit={onHit} onWrong={onWrong} cursor={cursor} secondsLeft={getSecondsLeft} announce={announce} />
 
           {/* Top HUD */}
           <div className="pointer-events-none absolute left-1/2 top-12 flex -translate-x-1/2 items-center gap-4">

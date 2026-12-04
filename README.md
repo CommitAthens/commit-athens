@@ -62,7 +62,9 @@ Host keys: SPACE start / play again, ESC lobby, D debug stats (off by default), 
 arrows + ENTER test without phones.
 
 Extras:
-- 9 levels. The last one is a boss (Lord Cookie, 2 HP, the weak spot moves, minion pop-ups).
+- 9 levels. The last one is a boss (Lord Cookie, 3 HP, the weak spot moves, minion pop-ups).
+- The boss has a shield until 15 s are left: hits do no damage and only make it angry. Then it needs 3 hits.
+- The boss gets harder over time: the weak spot jumps faster and shrinks (min 80 px), minions come every 7 s down to 3 s.
   3 more levels wait in `EXTRA_LEVELS` (each adds about 15 s).
 - Sound effects and a narrator voice on the big screen (browser built-in, no files).
 - Blame awards at the end (most helpful, biggest traitor, trigger happy, wrong-click champion,
