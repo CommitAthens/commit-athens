@@ -57,7 +57,8 @@ export function speak(text: string, respectMode: boolean, events: SpeakEvents = 
     body: JSON.stringify({ text, respectMode }),
   })
     .then(async (r) => {
-      if (!r.ok || !(r.headers.get("content-type") ?? "").startsWith("audio")) throw new Error("no tts");
+      // stub mode answers with a silent clip; speak with the browser instead so the demo is never mute
+      if (!r.ok || r.headers.get("x-ai-mode") === "stub" || !(r.headers.get("content-type") ?? "").startsWith("audio")) throw new Error("no tts");
       blobUrl = URL.createObjectURL(await r.blob());
       if (stopped) return finish();
       audio = new Audio(blobUrl);

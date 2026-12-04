@@ -75,7 +75,8 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
   const figureVars = { "--hairline-hi": finish.hi, "--hairline-lo": finish.lo } as CSSProperties;
 
   return (
-    <section aria-labelledby="creator-title" className="flex flex-col gap-5">
+    <section aria-labelledby="creator-title" className="grid gap-6 md:grid-cols-2 md:items-start md:gap-10">
+      <div className="flex flex-col gap-5 md:sticky md:top-24">
       <div>
         <h2 id="creator-title" className="text-4xl leading-tight text-ink">
           {respect ? "Choose the casket" : "Build your forever trunk"}
@@ -113,6 +114,8 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
         ))}
       </dl>
 
+      </div>
+      <div className="flex flex-col gap-5">
       <fieldset>
         <legend className="mb-2 font-display text-xl text-ink">Finish</legend>
         <div className="grid grid-cols-4 gap-3">
@@ -201,6 +204,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
         <button type="button" onClick={book} className="chunky rounded-full bg-gold px-5 py-3 font-medium text-ink">
           {respect ? "Reserve" : "Book this trunk"}
         </button>
+      </div>
       </div>
     </section>
   );

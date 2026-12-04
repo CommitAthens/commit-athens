@@ -34,16 +34,16 @@ export function DispatchLevel() {
   const book = (item: Item) => dispatch({ type: "addToCart", item });
 
   return (
-    <main className="anim-iris flex flex-1 flex-col gap-6">
+    <main className="anim-rise mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6">
       <section className="holo chunky rounded-[var(--radius-l)] bg-white px-5 pb-6 pt-5">
-        <p className="hud text-ink-soft">{respect ? "Farewell planning" : "World 3"}</p>
+        <p className="hud text-ink-soft">Dispatch, the send-off</p>
         <h1 className="shine mt-1 text-[2.6rem] leading-[1.02]">
           {respect ? "A farewell, on your terms." : "Your final vacation."}
         </h1>
         <p className="mt-2 text-ink-soft">{respect ? "Planned by you, for you, with care." : "All inclusive. Ocean views. Checkout: never."}</p>
       </section>
 
-      <nav aria-label="Stages" className="grid grid-cols-4 gap-2">
+      <nav aria-label="Stages" className="grid grid-cols-4 gap-2 md:max-w-2xl">
         {STAGES.map((s, i) => (
           <button
             key={s.id}
@@ -52,7 +52,7 @@ export function DispatchLevel() {
             onClick={() => setStage(s.id)}
             className={`chunky flex flex-col items-center rounded-[var(--radius-s)] px-1 py-2 ${stage === s.id ? "bg-ink text-paper" : "bg-white text-ink"}`}
           >
-            <span className="hud">3-{i + 1}</span>
+            <span className="hud opacity-70">Step {i + 1}</span>
             <span className="text-sm">{respect ? s.calm : s.label}</span>
           </button>
         ))}
