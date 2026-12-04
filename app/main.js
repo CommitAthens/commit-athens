@@ -20,7 +20,7 @@ const ACTION_COOLDOWN = Number(process.env.ACTION_COOLDOWN || 90) * 1000;
 const SFX_ON = process.env.SFX !== 'off';
 const SING_ON = process.env.SING !== 'off';
 const WIN_W = 380;
-const WIN_H = 380;
+const WIN_H = 560; // tall enough for a full song in the bubble; the empty part is transparent and click-through
 
 let win;
 let timer = null;
@@ -134,16 +134,17 @@ async function surpriseSong({ session = false, manual = false } = {}) {
   }
 }
 
-function waitForAudio() {
+// Safety net in case the renderer never reports 'done'. Scales with the line, so a long song isn't cut off mid-verse.
+function waitForAudio(line = '') {
   return new Promise((resolve) => {
     resolveDone = resolve;
-    setTimeout(resolve, 20000);
+    setTimeout(resolve, Math.max(20000, line.length * 100 + 5000));
   });
 }
 
 // One roast: filler -> screenshot -> brain -> voice -> speak -> maybe an action.
 async function turn() {
-  if (paused || busy) return schedule();
+  if (paused || busy || singing) return schedule();
   // Now and then, a fake CS fact instead of a roast (no brain call, cached voice).
   if (!switchedTo && Math.random() < Number(process.env.FACT_CHANCE || 0.12)) {
     await sayFixed(lines.fact());
@@ -168,7 +169,7 @@ async function turn() {
     console.log(`[say] ${line}${action ? `  [${action}]` : ''}`);
     // `action` rides along so the renderer can play a matching NudgeBot body state.
     win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime, action });
-    await waitForAudio();
+    await waitForAudio(line);
     if (action && !paused && Date.now() - lastAction > ACTION_COOLDOWN) {
       lastAction = Date.now();
       await doAction(action);
@@ -193,7 +194,7 @@ async function sayFixed(line, { wait = false, cache = true } = {}) {
     const voice = await speak(line, { cache });
     console.log(`[say] ${line}`);
     win.webContents.send('say', { line, audio: voice ? voice.audio.toString('base64') : null, mime: voice?.mime });
-    await waitForAudio();
+    await waitForAudio(line);
   } finally {
     busy = false;
     lastTurnEnd = Date.now();
@@ -203,7 +204,7 @@ async function sayFixed(line, { wait = false, cache = true } = {}) {
 // "Looks like you're trying to do something. Want help?" Any answer is no.
 let helpTimer = null;
 async function offerHelp(appName) {
-  if (paused || busy) return;
+  if (paused || busy || singing) return;
   const line = appName ? `Looks like you're trying to do something in ${appName}. Want help?` : "Looks like you're trying to do something. Want help?";
   win.webContents.send('help', { show: true });
   await sayFixed(line);
