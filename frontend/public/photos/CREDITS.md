@@ -62,6 +62,7 @@ All photos are from Wikimedia Commons, resized to 500px wide and saved as WebP. 
 | gorilla-phone.webp | [Monkeyphone At The Office (499050773).jpg](https://commons.wikimedia.org/wiki/File:Monkeyphone_At_The_Office_(499050773).jpg) | CC BY 2.0 |
 | gorilla-fryer.webp | [Air Fryer 2020.jpg](https://commons.wikimedia.org/wiki/File:Air_Fryer_2020.jpg) | CC BY 2.0 |
 | gorilla-linkedin.webp | [Monkey-typing.jpg](https://commons.wikimedia.org/wiki/File:Monkey-typing.jpg) | Public domain |
-| sedan-driver.webp | [British Columbia L Plate.png](https://commons.wikimedia.org/wiki/File:British_Columbia_L_Plate.png) | Public domain |
-| sedan-racer.webp | [Aston Martin DBR4 cockpit Donington.jpg](https://commons.wikimedia.org/wiki/File:Aston_Martin_DBR4_cockpit_Donington.jpg) | CC BY-SA 3.0 |
 | sedan-air.webp | [Dapper Dan Tire Inflation-Sealer.JPG](https://commons.wikimedia.org/wiki/File:Dapper_Dan_Tire_Inflation-Sealer.JPG) | Public domain |
+| sedan-driver.webp | [Public transport share taxi in Maracaibo city, Zulia, Venezuela.jpg](https://commons.wikimedia.org/wiki/File:Public_transport_share_taxi_in_Maracaibo_city,_Zulia,_Venezuela.jpg) | CC0 |
+| sedan-racer.webp | [Dan Ticktum racing in 2014.jpg](https://commons.wikimedia.org/wiki/File:Dan_Ticktum_racing_in_2014.jpg) | CC BY-SA 4.0 |
+| hercules-rock.webp | [Balancing rock, Appukal, Vellore, Tamil Nadu.jpg](https://commons.wikimedia.org/wiki/File:Balancing_rock,_Appukal,_Vellore,_Tamil_Nadu.jpg) | CC BY-SA 4.0 |

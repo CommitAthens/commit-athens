@@ -239,7 +239,7 @@ const kinds: Kind[] = [
       chip: 'Certified Demigod Supplier',
       title: 'From Zero To Hero. Shop Accordingly.',
       subtitle: 'Heroic equipment for labours you really should have delegated.',
-      cta: 'Browse 6 Heroic Supplies',
+      cta: 'Browse 7 Heroic Supplies',
       note: 'Pegasus Air Available',
       caption: 'Hercules · Mount Olympus',
     },
@@ -426,6 +426,7 @@ const products: Product[] = [
   p('hercules', 'Lion Skin Cloak', 'Labour No. 1', 'hercules-lion', 40, 'The lion had it coming.'),
   p('hercules', 'Fan Vase', 'Fan Favourite', 'hercules-vase', 30, 'Your greatest hits, painted on pottery.'),
   p('hercules', 'Thunderbolt', 'From Dad', 'hercules-bolt', 60, 'A little gift from Dad.'),
+  p('hercules', 'Very Big Rock', 'Uphill Only', 'hercules-rock', 35, 'For pushing up the mountain. Rolls back down by itself, free of charge.'),
 
   p('ant', 'Deluxe Bread Crumb', 'Fresh Today', 'ant-crumb', 2, 'Hand-picked from under the toaster.'),
   p('ant', 'Sugar Cube', 'Bulk Buy', 'ant-sugar', 8, 'A lifetime supply. Bring forty friends to carry it.'),
