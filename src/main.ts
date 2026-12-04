@@ -292,6 +292,7 @@ function startRun(withIntro: boolean): void {
 
   audio.unlock();
   resetEnding();
+  cine.prime();                         // μέσα στο click: ξεκλειδώνει το βίντεο σε Safari
   sim.reset(Math.floor(Math.random() * 1e9));
   renderer.reset();
   hintIndex = 0; hintUntil = 0;

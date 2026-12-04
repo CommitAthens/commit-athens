@@ -15,7 +15,9 @@
  * ξαναπαίζει σε κάθε game over χωρίς να διπλασιάζονται.
  */
 
-const VIDEO_SRC = './assets/gameover.mp4';
+// Import μέσω Vite: στο κανονικό build γίνεται αρχείο με hash, στο αυτόνομο
+// build (SINGLE=1) ενσωματώνεται στο HTML, ώστε να παίζει και με διπλό κλικ.
+import VIDEO_SRC from '../assets/gameover.mp4';
 
 /** ease-in-out (cubic) */
 const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -115,6 +117,8 @@ export class Cutscene {
     // --- listeners, μία φορά για όλη τη ζωή της σελίδας ---
     this.video.addEventListener('loadeddata', () => { if (this.load === 'loading') this.load = 'ready'; });
     this.video.addEventListener('error', () => {
+      const err = this.video.error;
+      console.warn(`[cutscene] το βίντεο δεν φόρτωσε (code ${err?.code ?? '?'}): ${err?.message ?? ''}`);
       this.load = 'failed';
       if (this.phase === 'intro' || this.phase === 'video') this.videoBroken = true;
     });
@@ -143,6 +147,25 @@ export class Cutscene {
     this.load = 'loading';
     this.video.src = VIDEO_SRC;
     this.video.load();
+  }
+
+  /**
+   * Καλείται μέσα στο click/πλήκτρο που ξεκινά την παρτίδα. Ένα σύντομο
+   * βουβό play/pause «ξεκλειδώνει» το στοιχείο σε Safari/iOS, ώστε το
+   * play() με ήχο στο game over να επιτρέπεται, παρότι δεν είναι πια
+   * άμεση απάντηση σε πράξη του παίκτη.
+   */
+  prime(): void {
+    this.preload();
+    if (this.load === 'failed' || this.phase !== 'idle') return;
+    const v = this.video, run = this.run;
+    v.muted = true;
+    v.play().then(() => {
+      if (run !== this.run || this.phase !== 'idle') return;
+      v.pause();
+      try { v.currentTime = 0; } catch { /* αδιάφορο */ }
+      v.muted = false;
+    }, () => { if (run === this.run && this.phase === 'idle') v.muted = false; });
   }
 
   get active(): boolean { return this.phase !== 'idle'; }
@@ -270,10 +293,15 @@ export class Cutscene {
       if (name === 'NotAllowedError' && !v.muted) {
         // ο browser δεν άφησε ήχο: παίζουμε βουβά και ζητάμε ένα άγγιγμα
         v.muted = true;
+        console.warn('[cutscene] ο browser δεν επέτρεψε ήχο· παίζει βουβό με κουμπί ήχου');
         v.play().then(
           () => { if (run === this.run && this.phase !== 'exit') this.soundBtn.classList.remove('hidden'); },
-          () => { if (run === this.run) this.videoBroken = true; });
+          (e2: unknown) => {
+            console.warn('[cutscene] ούτε βουβό play δεν επιτράπηκε:', e2);
+            if (run === this.run) this.videoBroken = true;
+          });
       } else if (name !== 'AbortError') {
+        console.warn('[cutscene] play() απέτυχε:', err);
         this.videoBroken = true;
       }
     });

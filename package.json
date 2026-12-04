@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
+    "build:single": "SINGLE=1 vite build",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },
