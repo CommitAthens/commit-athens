@@ -54,6 +54,20 @@ export function saveDemo(data: Snapshot) {
   return AsyncStorage.setItem(demoStorage, JSON.stringify(data));
 }
 
+export function demoArrivalNotice(data: Snapshot, meetings: Meeting[], userId: string, now: number) {
+  for (const meeting of meetings) {
+    if (!meeting.first_arrival_at || meeting.closed_at || now >= Date.parse(meeting.starts_at) + 2 * 60 * 60 * 1000) continue;
+    const recipient = data.entries.find((entry) => entry.meeting_id === meeting.id && entry.user_id === userId);
+    if (recipient?.rsvp !== 'going' || recipient.arrived_at || recipient.muted) continue;
+    const arrival = data.entries.find((entry) => entry.meeting_id === meeting.id && entry.arrival_position === 1);
+    const name = data.profiles.find((profile) => profile.id === arrival?.user_id)?.name;
+    return {
+      meetingId: meeting.id,
+      body: `${name ?? 'Κάποιος από την παρέα'} έφτασε στο σημείο «${meeting.place}». Πού είστε ρε;`,
+    };
+  }
+}
+
 export function demoUpdate(data: Snapshot, meetingId: string, userId: string,
   action: 'arrive' | 'rsvp' | 'mute' | 'close' | 'interval', value?: string | number | boolean): Snapshot {
   const target = data.meetings.find((meeting) => meeting.id === meetingId);

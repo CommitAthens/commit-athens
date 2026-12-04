@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import * as Clipboard from 'expo-clipboard';
 import { authReturn, errorLabel, rpc, supabase } from './backend';
-import { demoMeeting, demoProfiles, demoUpdate, makeDemo, makeEntry } from './demo';
+import { demoArrivalNotice, demoMeeting, demoProfiles, demoUpdate, makeDemo, makeEntry } from './demo';
 import { AuthForm, IntervalForm, MeetingForm, ProfileForm } from './Forms';
 import { MeetingScreen, PersonStack } from './MeetingScreen';
 import { dateLabel, ranking, timeLabel, type AvatarColor, type Group, type Meeting, type NewMeeting } from './model';
@@ -14,7 +14,7 @@ import { useStore } from './store';
 import { Avatar, Button, Icon, Input, Sheet, Txt, color, type IconName } from './ui';
 
 type Tab = 'meeting' | 'groups' | 'history';
-type ModalName = 'profile' | 'group' | 'join' | 'meeting' | 'interval' | 'close' | 'invite' | 'reset';
+type ModalName = 'profile' | 'group' | 'join' | 'meeting' | 'interval' | 'close' | 'invite' | 'reset' | 'notifications';
 const navItems: { key: Tab; text: string; icon: IconName; active: IconName }[] = [
   { key: 'meeting', text: 'Συνάντηση', icon: 'location-outline', active: 'location' },
   { key: 'groups', text: 'Παρέες', icon: 'people-outline', active: 'people' },
@@ -23,6 +23,7 @@ const navItems: { key: Tab; text: string; icon: IconName; active: IconName }[] =
 const sheetTitles: Record<ModalName, string> = {
   profile: 'Το προφίλ σου', group: 'Νέα παρέα', join: 'Μπες σε παρέα', meeting: 'Νέα συνάντηση',
   interval: 'Διάστημα υπενθυμίσεων', close: 'Λήξη συνάντησης', invite: 'Πρόσκληση στην παρέα', reset: 'Επαναφορά επίδειξης',
+  notifications: 'Ειδοποιήσεις επίδειξης',
 };
 const uniqueId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const codeFrom = (text: string) => {
@@ -72,6 +73,7 @@ function Root() {
   const modalGroup = groups.find((group) => group.id === groupId);
   const currentEntries = data.entries.filter((item) => item.meeting_id === current?.id);
   const ownEntry = currentEntries.find((item) => item.user_id === userId);
+  const notice = !supabase ? demoArrivalNotice(data, openMeetings, userId, now) : undefined;
 
   useEffect(() => {
     if (tab === 'meeting' && displayed !== currentId) setDisplayed(currentId);
@@ -291,12 +293,20 @@ function Root() {
           <Txt style={styles.wordmark}>Πού είσαι <Txt style={styles.wordmarkAccent}>ρε;</Txt></Txt>
         </Pressable>
         {!!userId && desktop && nav(false)}
-        {!!userId && <Pressable accessibilityRole="button" accessibilityLabel="Το προφίλ σου" onPress={() => showModal('profile')}
-          style={({ pressed }) => [styles.profileButton, pressed && { backgroundColor: color.raised }]}>
-          <Avatar profile={profile} size={31} />
-          {desktop && <Txt style={styles.profileName} numberOfLines={1}>{profile?.name ?? 'Προφίλ'}</Txt>}
-          <Icon name="chevron-down" size={13} tint={color.muted} />
-        </Pressable>}
+        {!!userId && <View style={styles.headerActions}>
+          {!supabase && <Pressable accessibilityRole="button" accessibilityLabel="Ειδοποιήσεις επίδειξης"
+            onPress={() => showModal('notifications')} style={({ pressed }) => [
+              styles.bell, notice && styles.bellActive, pressed && { opacity: .8 },
+            ]}>
+            <Icon name={notice ? 'notifications' : 'notifications-outline'} size={19} tint={notice ? color.lime : color.muted} />
+          </Pressable>}
+          <Pressable accessibilityRole="button" accessibilityLabel="Το προφίλ σου" onPress={() => showModal('profile')}
+            style={({ pressed }) => [styles.profileButton, pressed && { backgroundColor: color.raised }]}>
+            <Avatar profile={profile} size={31} />
+            {desktop && <Txt style={styles.profileName} numberOfLines={1}>{profile?.name ?? 'Προφίλ'}</Txt>}
+            <Icon name="chevron-down" size={13} tint={color.muted} />
+          </Pressable>
+        </View>}
       </View>
     </View>
     <ScrollView ref={scroll} style={styles.scroller} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -308,6 +318,15 @@ function Root() {
         </View>}
         {!app.loading && !userId && <AuthForm />}
         {!!userId && tab === 'meeting' && <>
+          {notice && !compact && <Pressable accessibilityRole="button" accessibilityHint="Ανοίγει τη συνάντηση"
+            onPress={() => showMeeting(notice.meetingId)} style={styles.notice}>
+            <Icon name="notifications" size={19} tint={color.lime} />
+            <View style={styles.titleColumn}>
+              <Txt style={styles.noticeLabel}>Ειδοποίηση επίδειξης</Txt>
+              <Txt accessibilityLiveRegion="polite">{notice.body}</Txt>
+            </View>
+            <Icon name="chevron-forward" size={16} tint={color.muted} />
+          </Pressable>}
           <View style={styles.pageHead}>
             <View style={styles.headingText}>
               {currentGroup && <View style={styles.context}>
@@ -435,6 +454,15 @@ function Root() {
             setModal(undefined);
           }, true)} />
       </>}
+      {modal === 'notifications' && (notice ? <>
+        <Txt accessibilityLiveRegion="polite" style={styles.noticeLabel}>{notice.body}</Txt>
+        <Button label="Άνοιγμα συνάντησης" icon="location-outline" variant="main"
+          onPress={() => { showMeeting(notice.meetingId); setModal(undefined); }} />
+      </> : <>
+        <Txt style={styles.secondary}>Δεν υπάρχει ενεργή ειδοποίηση για το προφίλ σου.</Txt>
+        <Txt style={styles.secondary}>Για δοκιμή, κάνε επαναφορά, πάτησε «Έφτασα!» ως Μιχάλης και μετά διάλεξε την Ελένη.</Txt>
+        <Button label="Επαναφορά επίδειξης" icon="refresh-outline" onPress={() => showModal('reset')} />
+      </>)}
       {(modal === 'group' || modal === 'join') && <>
         <Input label={modal === 'group' ? 'Όνομα παρέας' : 'Κωδικός ή σύνδεσμος πρόσκλησης'}
           autoCapitalize={modal === 'join' ? 'characters' : 'sentences'} value={formValue} onChangeText={setFormValue}
@@ -498,6 +526,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8, minHeight: 37, borderRadius: 8 },
   navActive: { backgroundColor: '#2A2633' },
   navText: { color: color.muted, fontWeight: '800', fontSize: 13 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  bell: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: color.lineStrong },
+  bellActive: { backgroundColor: '#293021', borderColor: '#58643A' },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, paddingHorizontal: 13,
+    backgroundColor: '#232921', borderRadius: 13, borderWidth: 1, borderColor: '#58643A' },
+  noticeLabel: { color: color.lime, fontWeight: '800', fontSize: 13 },
   profileButton: { minHeight: 42, borderRadius: 24, borderWidth: 1, borderColor: color.lineStrong, paddingHorizontal: 5,
     paddingRight: 9, flexDirection: 'row', alignItems: 'center', gap: 7 },
   profileName: { fontWeight: '800', maxWidth: 106, fontSize: 13 },

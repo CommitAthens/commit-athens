@@ -16,6 +16,7 @@ async function visible(locator) {
 const tab = (page, name) => page.getByRole('tab', { name });
 const arrival = (page) => page.getByRole('button').filter({ hasText: 'Έφτασα!' });
 const mute = (page) => page.getByRole('switch', { name: 'Υπενθυμίσεις για αυτή τη συνάντηση' });
+const firstNotice = (page) => page.getByText('Μιχάλης έφτασε στο σημείο «Μοναστηράκι». Πού είστε ρε;', { exact: true });
 
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'el-GR' });
@@ -25,6 +26,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(base);
   await visible(page.getByRole('heading', { name: 'Μοναστηράκι' }));
+  await visible(firstNotice(page));
   assert.ok(await arrival(page).isEnabled());
   await page.getByRole('button', { name: 'Το προφίλ σου' }).click();
   await page.getByText('Επαναφορά επίδειξης', { exact: true }).click();
@@ -34,13 +36,18 @@ try {
   await visible(page.getByText('Έφτασες στις 20:55', { exact: true }));
   await visible(page.getByText('5′ νωρίτερα', { exact: true }));
   await visible(page.getByText('1/3 έφτασαν'));
+  assert.equal(await firstNotice(page).count(), 0);
 
   const secondView = await desktop.newPage();
   await secondView.goto(base);
   await visible(secondView.getByText('1/3 έφτασαν'));
+  await visible(firstNotice(secondView));
+  await secondView.getByRole('button', { name: 'Ειδοποιήσεις επίδειξης' }).click();
+  await secondView.getByRole('button', { name: 'Άνοιγμα συνάντησης' }).click();
   await secondView.bringToFront();
   await arrival(secondView).click();
   await visible(secondView.getByText('Έφτασες στις 21:04', { exact: true }));
+  assert.equal(await firstNotice(secondView).count(), 0);
   await visible(page.getByText('2/3 έφτασαν'));
   const spectator = await desktop.newPage();
   await spectator.goto(base);
@@ -48,8 +55,10 @@ try {
   await page.bringToFront();
   await visible(page.getByText('+9′ από την πρώτη άφιξη', { exact: true }));
   await profile(page, 'Νίκος');
+  await visible(firstNotice(page));
   await mute(page).click();
   await visible(page.getByText('Σε σίγαση για εσένα', { exact: true }));
+  assert.equal(await firstNotice(page).count(), 0);
   await profile(page, 'Ελένη');
   assert.equal(await mute(page).getAttribute('aria-checked'), 'true');
   await profile(page, 'Νίκος');
@@ -107,6 +116,9 @@ try {
   compact.setDefaultTimeout(10000);
   await compact.goto(base);
   await visible(compact.getByRole('heading', { name: 'Μοναστηράκι' }));
+  await compact.getByRole('button', { name: 'Ειδοποιήσεις επίδειξης' }).click();
+  await visible(firstNotice(compact));
+  await compact.getByRole('button', { name: 'Άνοιγμα συνάντησης' }).click();
   const compactCTA = await arrival(compact).boundingBox();
   assert.ok(compactCTA && compactCTA.y + compactCTA.height < 500);
   await arrival(compact).click({ timeout: 5000 });
