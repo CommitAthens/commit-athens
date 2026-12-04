@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
+import { itemsBy } from "@/data";
+import { topMatches } from "@/lib/match";
 import type { Item } from "@/types";
 import { HairlineFigure } from "./HairlineFigure";
 import { useRespect } from "./game";
@@ -60,16 +62,14 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
   const toggle = (id: string) => setExtras((x) => (x.includes(id) ? x.filter((i) => i !== id) : [...x, id]));
 
   function book() {
-    onBook({
-      id: `custom-${finish.id}-${lining.id}-${[...extras].sort().join("-")}`,
-      category: "dispatch",
-      kind: "coffin",
-      name: respect ? `Casket, ${finish.name.toLowerCase()}` : `Forever Suite, ${finish.name.toLowerCase()}`,
-      tags: { elegance: stats.elegance / 10, drama: stats.drama / 10, smile: stats.comfort / 10, energy: stats.legroom / 10 },
-      image: "",
-      blurb: `${lining.name} lining${extras.length ? `, ${extras.length} extras` : ""}. Engraved: ${engraving || (respect ? "none" : "nothing, very modern")}.`,
-      price,
-    });
+    const [match] = topMatches({
+      elegance: Math.min(stats.elegance, 10) / 10,
+      drama: Math.min(stats.drama, 10) / 10,
+      smile: Math.min(stats.comfort, 10) / 10,
+      energy: Math.min(stats.legroom, 10) / 10,
+      ageBand: "adult",
+    }, itemsBy("dispatch", "coffin"), 1);
+    if (match) onBook(match);
   }
 
   const figureVars = { "--hairline-hi": finish.hi, "--hairline-lo": finish.lo } as CSSProperties;
@@ -202,7 +202,7 @@ export function CoffinCreator({ onBook }: { onBook: (item: Item) => void }) {
           <span className="font-display text-2xl tabular-nums">€{price.toLocaleString("en-US")}</span>
         </span>
         <button type="button" onClick={book} className="chunky rounded-full bg-gold px-5 py-3 font-medium text-ink">
-          {respect ? "Reserve" : "Book this suite"}
+          {respect ? "Find a casket" : "Match this suite"}
         </button>
       </div>
       </div>

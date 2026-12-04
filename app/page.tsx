@@ -1,5 +1,6 @@
 "use client";
 
+import { FaceStage } from "@/components/face/FaceStage";
 import Link from "next/link";
 import { useState } from "react";
 import { CeremonyCards } from "@/components/CeremonyCards";
@@ -76,6 +77,8 @@ export default function Home() {
           onDone={() => unlock({ id: "met", title: "Met the concierge", detail: "Said kalimera back." })}
         />
       </section>
+
+      <FaceStage />
 
       <LifeLine />
 

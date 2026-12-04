@@ -13,10 +13,17 @@ const palettes = { hatch: "#BFE3FF", match: "#F7D6E0", dispatch: "#D9CCF2" };
 function loadItems() {
   const output = mkdtempSync(join(tmpdir(), "polychronis-images-"));
   try {
-    execFileSync(process.execPath, [
-      require.resolve("typescript/bin/tsc"), "data/index.ts",
-      "--module", "commonjs", "--outDir", output, "--skipLibCheck",
-    ], { cwd: root, stdio: "inherit" });
+    // A temporary config that extends the project's, so the `@/types` path alias resolves.
+    const config = join(output, "tsconfig.json");
+    writeFileSync(config, JSON.stringify({
+      extends: join(root, "tsconfig.json"),
+      compilerOptions: {
+        module: "commonjs", moduleResolution: "node", outDir: output, rootDir: root,
+        noEmit: false, incremental: false, skipLibCheck: true, plugins: [],
+      },
+      include: [], files: [join(root, "data/index.ts")],
+    }));
+    execFileSync(process.execPath, [require.resolve("typescript/bin/tsc"), "-p", config], { cwd: root, stdio: "inherit" });
     return require(join(output, "data/index.js")).allItems;
   } finally {
     rmSync(output, { recursive: true, force: true });

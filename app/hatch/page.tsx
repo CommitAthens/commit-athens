@@ -1,21 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { Persona } from "@/types";
+import { api } from "@/lib/client/api";
+import { getBus } from "@/lib/client/store";
+import { loadPhoto, playVoice, usePlayback } from "@/components/face/media";
+import { useScanner } from "@/components/face/useScanner";
 import { resemblance } from "@/lib/vision/resemblance";
 import { babyAt30Lines, grandpaVerdicts } from "@/data/hatch";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Dialogue } from "@/components/Dialogue";
 import { Confetti, useGame, useRespect } from "@/components/game";
-
-// TODO(F4): personas come from MediaPipe landmarks once FaceScan lands; until then each face is
-// read from its name and the round, so a rematch can go the other way.
-function personaFrom(seed: string): Persona {
-  let h = 2166136261;
-  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  const r = (k: number) => (((h >>> (k * 5)) & 1023) / 1023);
-  return { smile: r(0), elegance: r(1), drama: r(2), energy: r(3), ageBand: "70+" };
-}
 
 export default function HatchPage() {
   const respect = useRespect();
@@ -25,11 +19,74 @@ export default function HatchPage() {
   const [result, setResult] = useState<ReturnType<typeof resemblance> | null>(null);
   const [round, setRound] = useState(0);
 
-  function fight() {
-    const r = resemblance(personaFrom(baby + round), [personaFrom(names[0] + round), personaFrom(names[1] + round)]);
-    setResult(r);
-    setRound((n) => n + 1);
-    unlock({ id: "grandpa", title: "Name settled", detail: "Ended a forty-year family debate." });
+  const [photos, setPhotos] = useState<[string | null, string | null, string | null]>([null, null, null]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [voiceId, setVoiceId] = useState<string>();
+  const getScanner = useScanner();
+  const { begin, stop } = usePlayback();
+
+  function clearResult() {
+    stop();
+    setResult(null);
+    setVoiceId(undefined);
+    setError("");
+  }
+
+  function setPhoto(index: number, url: string | null) {
+    clearResult();
+    setPhotos((previous) => {
+      const next = [...previous] as typeof photos;
+      next[index] = url;
+      return next;
+    });
+  }
+
+  async function fight() {
+    const [babyPhoto, firstPhoto, secondPhoto] = photos;
+    if (!babyPhoto || !firstPhoto || !secondPhoto) return;
+    const signal = begin();
+    const clearBusy = () => setBusy(false);
+    signal.addEventListener("abort", clearBusy, { once: true });
+    setBusy(true);
+    setError("");
+    setResult(null);
+    setVoiceId(undefined);
+
+    try {
+      const [scanner, ...images] = await Promise.all([
+        getScanner(), loadPhoto(babyPhoto), loadPhoto(firstPhoto), loadPhoto(secondPhoto),
+      ]);
+      if (signal.aborted) return;
+      const [child, first, second] = images.map((image) => scanner.scanImage(image)[0]?.persona);
+      if (!child || !first || !second) {
+        setError(`No face found in ${!child ? "the baby photo" : !first ? "the first grandpa photo" : "the second grandpa photo"}. Try a clear portrait.`);
+        return;
+      }
+
+      const comparison = resemblance(child, [first, second]);
+      const nextRound = round + 1;
+      const winner = names[comparison.winner];
+      setResult(comparison);
+      setRound(nextRound);
+      if (!getBus().getState().respectMode) {
+        unlock({ id: "grandpa", title: "Name settled", detail: "Ended a forty-year family debate." });
+      }
+      const voice = await api.voiceDesign({ persona: child, purpose: "baby30" });
+      if (signal.aborted) return;
+      setVoiceId(voice.voiceId);
+      const calm = getBus().getState().respectMode;
+      const verdict = grandpaVerdicts[nextRound % grandpaVerdicts.length].replace("{winner}", `Pappou ${winner}`);
+      const thanks = babyAt30Lines[nextRound % babyAt30Lines.length].replace(/Grandpa/g, `Pappou ${winner}`);
+      setBusy(false);
+      await playVoice(calm ? `The baby most resembles Pappou ${winner}.` : verdict, undefined, 1, signal);
+      await playVoice(calm ? `Thank you, Pappou ${winner}, for the name.` : thanks, voice.voiceId, 1.12, signal);
+    } catch {
+      if (!signal.aborted) setError("The photos or voice could not be processed. Please try again.");
+    } finally {
+      signal.removeEventListener("abort", clearBusy);
+      if (!signal.aborted) setBusy(false);
+    }
   }
 
   const winner = result ? names[result.winner] : "";
@@ -46,10 +103,10 @@ export default function HatchPage() {
 
       <section aria-label="The contenders" className="relative">
         <div className="flex justify-center">
-          <PhotoSlot label={baby} fill="bg-paper-deep" size="lg" />
+          <PhotoSlot label={baby} fill="bg-paper-deep" size="lg" disabled={busy} onPhoto={(url) => setPhoto(0, url)} />
         </div>
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <Fighter name={names[0]} score={result?.scores[0]} won={result?.winner === 0} side="left" />
+          <Fighter name={names[0]} score={result?.scores[0]} won={result?.winner === 0} side="left" disabled={busy} onPhoto={(url) => setPhoto(1, url)} />
           <span
             key={round}
             className="font-display text-6xl text-match-deep"
@@ -58,7 +115,7 @@ export default function HatchPage() {
           >
             {respect ? "&" : "VS"}
           </span>
-          <Fighter name={names[1]} score={result?.scores[1]} won={result?.winner === 1} side="right" />
+          <Fighter name={names[1]} score={result?.scores[1]} won={result?.winner === 1} side="right" disabled={busy} onPhoto={(url) => setPhoto(2, url)} />
         </div>
         {result && !respect && <Confetti key={round} />}
       </section>
@@ -68,22 +125,28 @@ export default function HatchPage() {
           <label key={k} className="flex flex-col gap-1">
             <span className="hud text-ink-soft">Pappou {k + 1}</span>
             <input
+              disabled={busy}
               value={names[k]}
-              onChange={(e) => setNames((n) => (k === 0 ? [e.target.value, n[1]] : [n[0], e.target.value]))}
+              onChange={(e) => {
+                clearResult();
+                const name = e.target.value;
+                setNames((n) => k === 0 ? [name, n[1]] : [n[0], name]);
+              }}
               className="chunky w-full rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink"
             />
           </label>
         ))}
         <label className="flex flex-col gap-1">
           <span className="hud text-ink-soft">Baby</span>
-          <input value={baby} onChange={(e) => setBaby(e.target.value)} className="chunky w-full rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink" />
+          <input disabled={busy} value={baby} onChange={(e) => { clearResult(); setBaby(e.target.value); }} className="chunky w-full rounded-[var(--radius-s)] bg-white px-3 py-2 text-ink" />
         </label>
       </div>
 
-      <button type="button" onClick={fight} className="chunky rounded-full bg-gold px-6 py-4 text-lg font-medium text-ink">
-        {result ? (respect ? "Compare again" : "Rematch") : respect ? "Compare faces" : "Fight!"}
+      <button type="button" onClick={() => void fight()} disabled={busy || photos.some((photo) => !photo)} className="chunky rounded-full bg-gold px-6 py-4 text-lg font-medium text-ink disabled:opacity-50">
+        {busy ? "Comparing photos" : result ? (respect ? "Compare again" : "Rematch") : respect ? "Compare faces" : "Fight!"}
       </button>
 
+      {error && <p role="alert" className="text-ink">{error}</p>}
       {result && (
         <div key={round} className="anim-pop flex flex-col gap-8">
           <Dialogue
@@ -92,22 +155,32 @@ export default function HatchPage() {
               { text: `[gasps] ${verdict}`, respect: `The baby most resembles Pappou ${winner}. A lovely family likeness.` },
             ]}
           />
-          <Dialogue
-            tone="gold"
-            speaker={`${baby}, age 30`}
-            lines={[{ text: `[laughs] ${thanks}`, respect: `Thank you, Pappou ${winner}, for the name.` }]}
-          />
+          <section className="chunky relative rounded-[var(--radius-m)] bg-white p-4 pt-5 text-ink">
+            <h2 className="hud chunky absolute -top-4 left-4 rounded-full bg-gold px-3 py-1">{baby}, age 30</h2>
+            <p>{respect ? `Thank you, Pappou ${winner}, for the name.` : thanks}</p>
+            <button type="button" disabled={!voiceId} className="chunky mt-3 rounded-full bg-paper px-4 py-2 disabled:opacity-50" onClick={() => {
+              const line = respect ? `Thank you, Pappou ${winner}, for the name.` : thanks;
+              void playVoice(line, voiceId, 1.12, begin()).catch(() => setError("The voice preview could not play."));
+            }}>Hear {baby} at 30</button>
+          </section>
         </div>
       )}
     </main>
   );
 }
 
-function Fighter({ name, score, won, side }: { name: string; score?: number; won?: boolean; side: "left" | "right" }) {
+function Fighter({ name, score, won, side, disabled, onPhoto }: {
+  name: string;
+  score?: number;
+  won?: boolean;
+  side: "left" | "right";
+  disabled: boolean;
+  onPhoto: (url: string | null) => void;
+}) {
   const respect = useRespect();
   return (
     <div className={`flex flex-col gap-2 ${side === "right" ? "items-end text-right" : ""}`}>
-      <PhotoSlot label={`Pappou ${name}`} fill={side === "left" ? "bg-hatch" : "bg-match"} />
+      <PhotoSlot label={`Pappou ${name}`} fill={side === "left" ? "bg-hatch" : "bg-match"} disabled={disabled} onPhoto={onPhoto} />
       <div className="w-full">
         <div className="hud flex justify-between text-ink-soft">
           <span>Likeness</span>
@@ -121,7 +194,7 @@ function Fighter({ name, score, won, side }: { name: string; score?: number; won
         </div>
         {won && !respect && (
           <p className="mt-1 font-display text-lg text-ink" style={{ animation: "stamp-in 500ms var(--ease-pop) 400ms both" }}>
-            Wins the name
+            {respect ? "Closest resemblance" : "Wins the name"}
           </p>
         )}
       </div>

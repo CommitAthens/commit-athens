@@ -6,11 +6,12 @@ type Props = {
   label: string;
   fill: string;
   size?: "sm" | "lg";
+  disabled?: boolean;
   onPhoto?: (url: string | null) => void;
 };
 
 /** A photo you pick stays in the browser: it is shown from an object URL and never uploaded. */
-export function PhotoSlot({ label, fill, size = "sm", onPhoto }: Props) {
+export function PhotoSlot({ label, fill, size = "sm", disabled, onPhoto }: Props) {
   const id = useId();
   const [url, setUrl] = useState<string | null>(null);
 
@@ -36,12 +37,14 @@ export function PhotoSlot({ label, fill, size = "sm", onPhoto }: Props) {
         id={id}
         type="file"
         accept="image/*"
+        disabled={disabled}
         className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
           const next = f ? URL.createObjectURL(f) : null;
           setUrl(next);
           onPhoto?.(next);
+          e.currentTarget.value = "";
         }}
       />
     </label>

@@ -10,22 +10,18 @@ export function RespectSwitch({ checked, onChange }: Props) {
     <button
       type="button"
       role="switch"
-      aria-label="Respect Mode"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex items-center gap-2 rounded-full px-2 py-1 text-sm text-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-dispatch-deep"
+      className="group flex cursor-pointer items-center gap-2 rounded-full py-1 text-sm font-medium text-ink"
     >
-      <span aria-hidden="true">Respect</span>
+      Respect Mode
       <span
         aria-hidden="true"
-        className={`relative inline-block h-6 w-11 rounded-full transition-colors ${
-          checked ? "bg-dispatch" : "bg-paper-deep"
-        }`}
+        className={`chunky relative h-7 w-12 rounded-full ${checked ? "bg-dispatch" : "bg-paper-deep"}`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-            checked ? "translate-x-5" : "translate-x-0.5"
-          }`}
+          className="absolute left-1 top-1 h-4 w-4 rounded-full bg-ink"
+          style={{ transform: checked ? "translateX(1.25rem)" : "translateX(0)", transition: "transform var(--dur-short) var(--ease-pop)" }}
         />
       </span>
     </button>

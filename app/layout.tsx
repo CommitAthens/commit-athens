@@ -4,6 +4,7 @@ import { Gloock, Hanken_Grotesk, UnifrakturCook } from "next/font/google";
 import { AppStateProvider } from "@/components/app-state";
 import { GameProvider } from "@/components/game";
 import { Header } from "@/components/header";
+import { ConciergeDock } from "@/components/concierge/ConciergeDock";
 import { Backdrop } from "@/components/Backdrop";
 import "./globals.css";
 
@@ -25,10 +26,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AppStateProvider>
           <GameProvider>
             <Backdrop />
-            <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-16 sm:px-6">
+            <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-24 sm:px-6">
               <Header />
               {children}
             </div>
+            <ConciergeDock />
           </GameProvider>
         </AppStateProvider>
       </body>

@@ -4,6 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import { auntScore } from "@/lib/vision/aunt";
 import { createFaceScanner, startCamera, type FaceResult } from "@/lib/vision/browser";
 
+async function decodePhoto(file: File): Promise<ImageBitmap | HTMLCanvasElement> {
+  try {
+    return await createImageBitmap(file);
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+
+      const canvas = document.createElement("canvas");
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Could not draw the uploaded photo.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+
 function draw(canvas: HTMLCanvasElement, source: CanvasImageSource, width: number, height: number, faces: FaceResult[]) {
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
@@ -27,12 +50,28 @@ function draw(canvas: HTMLCanvasElement, source: CanvasImageSource, width: numbe
 export default function VisionDemo() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stopRef = useRef<() => void>(() => {});
+  const scannerRef = useRef<ReturnType<typeof createFaceScanner> | null>(null);
   const [camera, setCamera] = useState(false);
   const [preview, setPreview] = useState(false);
   const [faces, setFaces] = useState<FaceResult[]>([]);
   const [status, setStatus] = useState("");
 
-  useEffect(() => () => stopRef.current(), []);
+  useEffect(() => () => {
+    stopRef.current();
+    const pending = scannerRef.current;
+    scannerRef.current = null;
+    void pending?.then((scanner) => scanner.close(), () => {});
+  }, []);
+
+  function getScanner() {
+    if (scannerRef.current) return scannerRef.current;
+    const pending = createFaceScanner({ maxFaces: 4 }).catch((error: unknown) => {
+      if (scannerRef.current === pending) scannerRef.current = null;
+      throw error;
+    });
+    scannerRef.current = pending;
+    return pending;
+  }
 
   function begin() {
     stopRef.current();
@@ -64,12 +103,10 @@ export default function VisionDemo() {
     let stopped = false;
     let frameId = 0;
     let stopCamera: (() => void) | undefined;
-    let closeScanner: (() => void) | undefined;
     const stop = () => {
       stopped = true;
       cancelAnimationFrame(frameId);
       stopCamera?.();
-      closeScanner?.();
     };
     stopRef.current = stop;
 
@@ -87,12 +124,8 @@ export default function VisionDemo() {
         return;
       }
 
-      const scanner = await createFaceScanner({ maxFaces: 4 });
-      closeScanner = scanner.close;
-      if (stopped) {
-        closeScanner();
-        return;
-      }
+      const scanner = await getScanner();
+      if (stopped) return;
 
       let lastTime = -1;
       function scan(timestamp: number) {
@@ -125,20 +158,16 @@ export default function VisionDemo() {
     stopRef.current = () => { stopped = true; };
 
     try {
-      const photo = await createImageBitmap(file);
+      const photo = await decodePhoto(file);
       try {
         if (stopped) return;
-        const scanner = await createFaceScanner({ maxFaces: 4 });
-        try {
-          if (stopped) return;
-          const found = scanner.scanImage(photo);
-          draw(canvas, photo, photo.width, photo.height, found);
-          showFaces(found);
-        } finally {
-          scanner.close();
-        }
+        const scanner = await getScanner();
+        if (stopped) return;
+        const found = scanner.scanImage(photo);
+        draw(canvas, photo, photo.width, photo.height, found);
+        showFaces(found);
       } finally {
-        photo.close();
+        if ("close" in photo) photo.close();
       }
     } catch (error) {
       if (!stopped) setStatus(error instanceof Error ? error.message : "Photo scan failed.");

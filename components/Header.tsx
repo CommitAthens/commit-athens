@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAppState } from "@/components/app-state";
+import { RespectSwitch } from "@/components/RespectSwitch";
 import { FairyLights, SantaHat } from "@/components/Festive";
 
 const NAV = [
@@ -10,9 +12,10 @@ const NAV = [
   { href: "/dispatch", label: "Send-off" },
 ];
 
-// Respect Mode stays in lib/state (AGENTS.md, demo script); its switch is hidden from the header for now.
+// Respect Mode switch stays in the header: the demo flips it live on stage (docs/PLAN.md).
 export function Header() {
   const path = usePathname();
+  const { state, dispatch } = useAppState();
 
   return (
     <header className="sticky top-0 z-30 -mx-4 mb-6 border-b border-edge bg-paper/95 px-4 py-3 sm:-mx-6 sm:px-6">
@@ -25,6 +28,7 @@ export function Header() {
           <span className="wordmark text-[1.65rem] leading-none text-ink">Polychronis</span>
         </Link>
 
+<div className="flex items-center gap-3">
         <nav aria-label="Ceremonies" className="flex items-center gap-1">
           {NAV.map((n) => {
             const on = path === n.href;
@@ -40,6 +44,8 @@ export function Header() {
             );
           })}
         </nav>
+          <RespectSwitch checked={state.respectMode} onChange={(on) => dispatch({ type: "setRespect", on })} />
+        </div>
       </div>
       <FairyLights />
     </header>
