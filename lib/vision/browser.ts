@@ -21,7 +21,7 @@ function clamp(value: number): number {
   return Math.max(0, Math.min(1, value));
 }
 
-function parseFaces(result: FaceLandmarkerResult): FaceResult[] {
+function parseFaces(result: FaceLandmarkerResult, width: number, height: number): FaceResult[] {
   return result.faceLandmarks.map((landmarks, index) => {
     const blendshapes = Object.fromEntries(
       (result.faceBlendshapes[index]?.categories ?? []).map(
@@ -34,7 +34,10 @@ function parseFaces(result: FaceLandmarkerResult): FaceResult[] {
     const y = clamp(Math.min(...ys));
 
     return {
-      persona: personaFromLandmarks(landmarks, blendshapes),
+      persona: personaFromLandmarks(
+        landmarks.map(({ x, y, z }) => ({ x: x * width, y: y * height, z })),
+        blendshapes,
+      ),
       box: { x, y, w: clamp(Math.max(...xs)) - x, h: clamp(Math.max(...ys)) - y },
       landmarks,
       blendshapes,
@@ -45,32 +48,27 @@ function parseFaces(result: FaceLandmarkerResult): FaceResult[] {
 export async function createFaceScanner(opts?: { maxFaces?: number }): Promise<FaceScanner> {
   const { FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
   const files = await FilesetResolver.forVisionTasks("/models/wasm");
-  const options = {
+  // Both entry points scan independent snapshots and can share one graph.
+  const scanner = await FaceLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: "/models/face_landmarker.task" },
     numFaces: opts?.maxFaces ?? 1,
     outputFaceBlendshapes: true,
+    runningMode: "IMAGE",
+  });
+  let closed = false;
+  return {
+    scanImage: (img) => {
+      const width = img instanceof HTMLImageElement ? img.naturalWidth : img.width;
+      const height = img instanceof HTMLImageElement ? img.naturalHeight : img.height;
+      return parseFaces(scanner.detect(img), width, height);
+    },
+    scanVideoFrame: (frame) => parseFaces(scanner.detect(frame), frame.videoWidth, frame.videoHeight),
+    close: () => {
+      if (closed) return;
+      closed = true;
+      scanner.close();
+    },
   };
-
-  // MediaPipe changes running mode asynchronously, so keep one instance per
-  // mode to support synchronous scans even when callers alternate inputs.
-  const image = await FaceLandmarker.createFromOptions(files, { ...options, runningMode: "IMAGE" });
-  try {
-    const video = await FaceLandmarker.createFromOptions(files, { ...options, runningMode: "VIDEO" });
-    let closed = false;
-    return {
-      scanImage: (img) => parseFaces(image.detect(img)),
-      scanVideoFrame: (frame, timestampMs) => parseFaces(video.detectForVideo(frame, timestampMs)),
-      close: () => {
-        if (closed) return;
-        closed = true;
-        image.close();
-        video.close();
-      },
-    };
-  } catch (error) {
-    image.close();
-    throw error;
-  }
 }
 
 export async function startCamera(video: HTMLVideoElement): Promise<() => void> {
