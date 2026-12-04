@@ -21,19 +21,26 @@ export function stubSpeech(keywords: string[], style: SpeechStyle, respectMode =
     ];
   }
 
-  const topics: Line[] = keywords
-    .map((word) => word.replace(/[\[\]]/g, "").trim())
-    .filter(Boolean)
-    .map((topic) => ({ speaker: "bestman", text: `[smiles] Next on the couple's approved list: ${topic}.` }));
+  const topics = keywords.slice(0, 3)
+    .map((word) => word.replace(/\[[^\]]*\]|[\[\]]/g, "").trim().replace(/[.!?]+$/, ""))
+    .filter(Boolean);
+  const firstStory = topics.length
+    ? `[smiles] Ask them about ${topics[0]}. You'll get two versions of the same story.`
+    : "[smiles] My favorite stories about these two always have two versions, and both of them are worth hearing.";
+  const otherStories: Line[] = topics.slice(1).map((topic, index) => ({
+    speaker: "bestman",
+    text: index === 0
+      ? `[fondly] When ${topic} comes up, they tell that story together, complete with corrections.`
+      : `[laughs] I'll leave the story about ${topic} for tomorrow, when there aren't any microphones.`,
+  }));
   return [
     { speaker: "bestman", text: openings[style] },
-    { speaker: "aunt", text: "[whispers] I hope there's time to ask who's getting married next." },
-    ...(topics.length ? topics : [
-      { speaker: "bestman" as const, text: "[smiles] I promised the couple I'd stick to the approved talking points." },
-    ]),
-    { speaker: "uncle", text: "[gasps] Did the committee approve the envelopes too?" },
-    { speaker: "bestman", text: "[laughs] Uncle, the envelopes are the only part of tonight with its own treasurer." },
-    { speaker: "bestman", text: "[warmly] To the couple, and to many years of making each other laugh." },
+    { speaker: "bestman", text: firstStory },
+    { speaker: "aunt", text: "[whispers] There are three versions. I was there, and nobody has asked me." },
+    ...otherStories,
+    { speaker: "uncle", text: "[calls out] Can we do the toast now? I've been holding this glass since the photographs." },
+    { speaker: "bestman", text: "[laughs] Of course, Uncle. The photographer said to hold it up. He went home an hour ago." },
+    { speaker: "bestman", text: "[warmly] To the couple. May you always have another story to tell over dinner." },
   ];
 }
 

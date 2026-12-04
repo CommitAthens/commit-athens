@@ -144,7 +144,9 @@ function Dock() {
     }
     if (/\b(funerals?|dispatch|send[ -]off)\b/.test(request)) {
       runTool("setCeremony", { ceremony: "dispatch" });
-      return "Welcome to Dispatch. Your arrangements are here whenever you are ready.";
+      return respectMode
+        ? "I've opened the send-off section. Take all the time you need."
+        : "[warmly] Welcome to Dispatch, your final vacation. All inclusive, ocean views, checkout: never.";
     }
     if (/\b(baptisms?|hatch)\b/.test(request)) {
       runTool("setCeremony", { ceremony: "hatch" });

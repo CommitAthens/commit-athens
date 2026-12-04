@@ -42,6 +42,8 @@ Commit `public/cache/`, then run the pitch with `AI_MODE=cached`. See `public/ca
 | `/demo` | Stage autopilot: one button per demo step (backup) |
 | `/dev/vision` | Face scanner test page for developers |
 
+Deploying or running the pitch offline: see [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ## API routes
 
 `/api/verdict`, `/api/tts`, `/api/sfx`, `/api/music`, `/api/voice-design`, `/api/clone` (opt-in, needs consent), `/api/dialogue`, `/api/eulogy`, `/api/agent-token`. Every response says which source answered in the `x-ai-mode` header (`live`, `cached` or `stub`).

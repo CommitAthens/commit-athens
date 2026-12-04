@@ -8,6 +8,7 @@
     "images": "node scripts/gen-images.mjs",
     "demo:record": "node scripts/record-demo.mjs",
     "build": "next build --webpack",
+    "start": "next start",
     "lint": "eslint . --ignore-pattern 'public/models/wasm/**'",
     "vision:assets": "node scripts/copy-mediapipe.mjs",
     "predev": "node scripts/copy-mediapipe.mjs",
