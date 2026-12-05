@@ -226,7 +226,33 @@ export function createDirector({ bridge }) {
     const before = new Set(stage.entities);
     try {
       d.log(`scene ${name}`);
-      await SCENES[name](d);
+      // A scene that never returns would freeze the whole loop and leave a
+      // character stuck mid-stride for the rest of the session. Cut it loose
+      // exactly the way the panic key does, so every pending wait and tween
+      // inside it rejects and it cannot touch the stage again.
+      let watchdog;
+      const timeout = new Promise((_, reject) => {
+        watchdog = setTimeout(() => {
+          // A stopped scene may have been superseded while awaiting work that
+          // does not use stage timers. Its watchdog must never cancel the new run.
+          if (my !== gen || running !== name) {
+            reject(new Aborted());
+            return;
+          }
+          d.log(`scene ${name} watchdog`);
+          stage.abortAll();
+          rogue.cancel();
+          good.cancel();
+          reject(new Aborted());
+        }, 70_000);
+      });
+      try {
+        await Promise.race([SCENES[name](d), timeout]);
+      } finally {
+        // A completed scene must not leave a timer behind that can abort a
+        // later scene after 70 seconds.
+        clearTimeout(watchdog);
+      }
       // They stay on stage afterwards; hangout() finds them somewhere to sit.
       for (const s of [rogue, good]) {
         s.shutUp();
