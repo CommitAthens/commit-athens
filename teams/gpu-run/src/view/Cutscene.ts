@@ -17,7 +17,7 @@
 
 // Import μέσω Vite: στο κανονικό build γίνεται αρχείο με hash, στο αυτόνομο
 // build (SINGLE=1) ενσωματώνεται στο HTML, ώστε να παίζει και με διπλό κλικ.
-import VIDEO_SRC from '../assets/gameover.mp4';
+const VIDEO_SRC = '';
 
 /** ease-in-out (cubic) */
 export const ease = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);

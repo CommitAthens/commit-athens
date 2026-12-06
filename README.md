@@ -38,7 +38,7 @@ Friday 4 December 2026, at SuiHub Athens. One evening, 75 people, 18 teams. Rank
       <a href="teams/gpu-run"><img src=".github/readme/works/gpu-run.webp" alt="GPU RUN"></a>
       <h3><a href="teams/gpu-run">GPU RUN</a></h3>
       <sub>by Θάνος Ράφτης, George Tzelepis, Aggelos Emiris</sub><br>
-      <b>1st place and best ElevenLabs build, 24 votes.</b> An endless runner in the style of Subway Surfers, NVIDIA edition.
+      <b>1st place and best ElevenLabs build, 24 votes.</b> An endless runner where a cartoon tech boss runs off with a graphics card. A parody, not linked to NVIDIA.
     </td>
     <td width="50%" valign="top">
       <a href="teams/liar-liar-price-on-fire"><img src=".github/readme/works/liar-liar-price-on-fire.webp" alt="Liar Liar, Price on Fire"></a>

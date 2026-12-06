@@ -50,13 +50,8 @@ const screens = {
 };
 const hud = $('hud');
 const introVideo = $<HTMLVideoElement>('intro-video');
-introVideo.src = new URL('./media/intro.mp4', import.meta.url).href;
+introVideo.src = new URL('./assets/intro.mp4', import.meta.url).href;
 const epilogueVideo = $<HTMLVideoElement>('epilogue-video');
-epilogueVideo.src = new URL('./media/courtroom.mp4', import.meta.url).href;
-epilogueVideo.poster = new URL('./media/courtroom.jpg', import.meta.url).href;
-const epilogueSubtitles = $<HTMLTrackElement>('epilogue-subtitles');
-epilogueSubtitles.src = new URL('./media/courtroom.en.vtt', import.meta.url).href;
-epilogueSubtitles.track.mode = 'showing';
 
 function show(name: keyof typeof screens | null, announce?: string): void {
   for (const [k, el] of Object.entries(screens)) el.classList.toggle('hidden', k !== name);
@@ -379,12 +374,9 @@ function finishRun(): void {
   $('over-cause').textContent = sim.causeText();
   $('over-line').textContent = sim.endingLine();
   $('screen-over').querySelector('h2')!.textContent = isBest ? 'ΝΕΟ ΡΕΚΟΡ' : 'ΣΕ ΠΡΟΛΑΒΑΝ';
-  epilogueVideo.currentTime = 0;
-  epilogueVideo.muted = !save.sound;
-  screens.epilogue.inert = true;
-  screens.epilogue.classList.toggle('reduced-motion', save.motion);
-  screens.epilogue.classList.add('transforming');
-  show('epilogue');
+  // The courtroom epilogue was a realistic video of a real person; it is gone, so the run goes straight to the results.
+  state = 'epilogue';
+  endEpilogue();
 }
 
 function endEpilogue(): void {
