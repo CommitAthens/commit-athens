@@ -1,0 +1,20 @@
+// Fake error dialogs from "NuisanceOS". Obviously fake. Every button except "close" counts as OK.
+const DIALOGS = [
+  { title: 'User Error', icon: '⛔', text: 'Error: User not found. Please insert a better user.', buttons: ['OK'] },
+  { title: 'Success?', icon: '✅', text: 'Task failed successfully.', buttons: ['OK'] },
+  { title: 'Confirm', icon: '❓', text: 'Are you sure?', buttons: ['Yes', 'Also yes'] },
+  { title: 'Keyboard Error', icon: '⌨️', text: 'Keyboard not detected. Press any key to continue.', buttons: ['OK'] },
+  { title: 'Critical', icon: '⚠️', text: 'An error occurred while displaying the previous error.', buttons: ['OK'] },
+  { title: 'Updates', icon: '🔄', text: 'Installing update 1 of 847. Do not turn off your hopes.', buttons: ['OK', 'Sure'] },
+  { title: 'Low Memory', icon: '🧠', text: 'Your brain is running low on memory. Close some tabs (in your head).', buttons: ['OK'] },
+  { title: 'Warning', icon: '⚠️', text: 'Your code compiled on the first try. This is suspicious. Investigate.', buttons: ['OK'] },
+  { title: 'Error 418', icon: '🫖', text: "I'm a teapot. Also, I'm disappointed in you.", buttons: ['OK'] },
+  { title: 'Battery', icon: '🔋', text: 'Battery at 3%. So is your motivation.', buttons: ['OK'] },
+  { title: 'Cookies', icon: '🍪', text: 'This dialog uses cookies. You may not have any.', buttons: ['Accept', 'Accept loudly'] },
+  { title: 'File Not Found', icon: '📁', text: 'File "motivation.exe" could not be found. Have you looked under the bed?', buttons: ['OK'] },
+  { title: 'Permission', icon: '🔐', text: 'Do you want to allow this dialog to make more dialogs?', buttons: ['Allow', 'Allow always'] },
+  { title: 'Stack Overflow', icon: '📚', text: 'Stack overflow. Your question has been marked as a duplicate of itself.', buttons: ['OK'] },
+  { title: 'Productivity', icon: '📉', text: 'Productivity has stopped responding. Wait or force quit your day?', buttons: ['Wait', 'Also wait'] },
+  { title: 'Git', icon: '🌿', text: 'Merge conflict detected between you and your future self.', buttons: ['Resolve badly'] },
+  { title: 'Fatal Exception', icon: '💀', text: 'A fatal exception has occurred. It was not fatal. Sorry for the drama.', buttons: ['OK'] },
+];

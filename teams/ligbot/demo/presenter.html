@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ligbot Presenter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0f0c;
+    --panel: #161a14;
+    --line: #2a3226;
+    --ink: #f1f4ee;
+    --muted: #9aa596;
+    --green: #7bd63a;
+    --green-hi: #d9ff7a;
+    --green-lo: #3f8f1e;
+    --pink: #e0137f;
+    --purple: #7a0a8a;
+    --grey: #c3c3c3;
+    --yellow: #ffef00;
+    --magenta: #ff00c8;
+    --warn: #ffb020;
+    --late: #ff4d4d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+  }
+
+  /* Top bar: slide counter, timer, controls */
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  .brand { font-weight: 800; letter-spacing: .02em; color: var(--green); }
+  .counter { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  .timer {
+    font: 700 28px/1 ui-monospace, "SF Mono", monospace; font-variant-numeric: tabular-nums;
+    padding: 6px 12px; border-radius: 8px; background: #000; min-width: 112px; text-align: center;
+  }
+  .timer.ok { color: var(--green); }
+  .timer.warn { color: var(--warn); }
+  .timer.late { color: var(--late); }
+  .window { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pace { font-weight: 600; }
+  button {
+    font: 600 14px system-ui, sans-serif; color: var(--ink); background: #222a1f;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--green-lo); }
+  button:active { transform: translateY(1px); }
+
+  main {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px;
+    padding: 20px; min-height: 0;
+  }
+
+  /* Slide stage */
+  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .slide {
+    position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 12px; overflow: hidden;
+    background: #111; border: 1px solid var(--line);
+    container-type: inline-size;
+  }
+  .slide img.real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .mock { position: absolute; inset: 0; padding: 6cqw 7cqw; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; }
+  .mock h1 { margin: 0; font: 800 9cqw/1 "Baloo 2", "SF Pro Rounded", system-ui, sans-serif; color: var(--green); }
+  .mock h2 { margin: 0; font: 800 5.4cqw/1.05 "Baloo 2", "SF Pro Rounded", system-ui, sans-serif; color: #f4f4f4; }
+  .mock p { margin: 0; font-size: 2.6cqw; color: #d8ded4; max-width: 56%; }
+  .mock .small { font-size: 1.8cqw; color: var(--muted); }
+  .mock .green { color: var(--green); }
+  .orb {
+    position: absolute; right: 6cqw; bottom: 6cqw; width: 15cqw; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--green-hi), var(--green) 55%, var(--green-lo));
+    box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,.5);
+  }
+  .orb::before, .orb::after {
+    content: ""; position: absolute; top: 38%; width: 18%; height: 18%; border-radius: 50%;
+    background: linear-gradient(#5bb52a 50%, #fff 50%);
+  }
+  .orb::before { left: 26%; } .orb::after { right: 26%; }
+  .bubble {
+    position: absolute; right: 7cqw; bottom: 23cqw; max-width: 30cqw; padding: 1.4cqw 2cqw;
+    background: #111; color: #f4f4f4; border: .25cqw solid var(--green-lo);
+    border-radius: 2cqw 2cqw .5cqw 2cqw; font-size: 2.1cqw; font-weight: 600;
+  }
+  .dialog {
+    width: 52cqw; background: var(--grey); color: #000; border: .3cqw solid; border-color: #fff #404040 #404040 #fff;
+    box-shadow: .4cqw .4cqw 0 #000; font: 2.2cqw Tahoma, Verdana, sans-serif; margin-top: 1cqw;
+  }
+  .dialog .tb { background: linear-gradient(90deg, var(--purple), var(--pink)); color: #fff; font-weight: 700; padding: .6cqw 1.2cqw; display: flex; justify-content: space-between; }
+  .dialog .tb span:last-child { font-weight: 400; font-size: 1.6cqw; opacity: .85; }
+  .dialog .body { padding: 2cqw; display: flex; gap: 1.6cqw; align-items: center; }
+  .dialog .btns { display: flex; justify-content: center; gap: 1.6cqw; padding: 0 0 1.6cqw; }
+  .dialog .btns span { border: .25cqw solid; border-color: #fff #404040 #404040 #fff; padding: .4cqw 2cqw; }
+  .ad {
+    align-self: center; text-align: center; padding: 4cqw 6cqw; border-radius: 1cqw;
+    background: repeating-linear-gradient(45deg, var(--yellow), var(--yellow) 1.6cqw, #ffd400 1.6cqw, #ffd400 3.2cqw);
+    border: .6cqw solid var(--magenta); box-shadow: 0 0 0 .4cqw #00e5ff;
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive; color: #e00000;
+  }
+  .ad b { display: block; font-size: 8cqw; line-height: 1; animation: blink .8s steps(2) infinite; }
+  .ad span { color: #111; font-size: 2.4cqw; }
+  @keyframes blink { 50% { color: #0a14ff; } }
+  .flow { display: flex; align-items: center; gap: 1.2cqw; margin-top: 1.5cqw; }
+  .flow div { flex: 1; background: #1b2118; border: .2cqw solid var(--green-lo); border-radius: 1.2cqw; padding: 1.6cqw; font-size: 1.9cqw; }
+  .flow div b { display: block; color: var(--green); font-size: 2.3cqw; margin-bottom: .4cqw; }
+  .flow i { color: var(--green); font-style: normal; font-size: 3cqw; }
+  .quote { background: #111; border-left: .6cqw solid var(--green); padding: 1.6cqw 2.2cqw; font-size: 2.5cqw; font-weight: 600; border-radius: .8cqw; max-width: 80%; }
+  .kicker { font: 700 1.6cqw/1 ui-monospace, "SF Mono", monospace; letter-spacing: .25em; color: var(--green); }
+  .sub { font-size: 2.2cqw !important; color: #a8a8a8 !important; max-width: 80% !important; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6cqw; margin-top: 1cqw; }
+  .steps div { background: #1d1d1d; border-radius: 1.4cqw; padding: 1.8cqw; font: 600 2cqw/1.25 system-ui, sans-serif; color: #f4f4f4; }
+  .steps b { display: grid; place-items: center; width: 4cqw; height: 4cqw; border-radius: 50%; background: var(--green); color: #111; font: 800 2.2cqw "Baloo 2", system-ui; margin-bottom: 1cqw; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; }
+  .cards div { background: #1d1d1d; border-left: .6cqw solid var(--green); border-radius: 1cqw; padding: 2cqw; font: 600 2.1cqw/1.35 system-ui, sans-serif; }
+  .cards i { display: block; margin-top: 1cqw; color: var(--green); font-style: normal; font-size: 1.7cqw; }
+  .adslide { position: absolute; inset: 0; background: #ffef00; color: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqw; text-align: center; font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+  .adslide .bar { position: absolute; top: 0; left: 0; right: 0; background: #ff00c8; color: #fff; font: 800 2.2cqw/4.4cqw system-ui, sans-serif; letter-spacing: .1em; }
+  .adslide .big { font: 800 13cqw/1 "Baloo 2", system-ui; color: #0a14ff; animation: blink .8s steps(2) infinite; }
+  .adslide .tag { font: 800 3cqw/1 system-ui, sans-serif; }
+  .adslide .timer2 { font-size: 2cqw; color: #333; }
+  .adslide .sticker { position: absolute; right: 4cqw; top: 7.5cqw; width: 12cqw; aspect-ratio: 1; border-radius: 50%; background: #ff00c8; color: #fff; display: grid; place-items: center; font: 800 2.8cqw/1 "Baloo 2", system-ui; transform: rotate(14deg); text-align: center; }
+  .adslide .x { position: absolute; left: 6cqw; top: 9cqw; background: #fff; border: .3cqw solid #111; font: 800 2.4cqw/1 system-ui; padding: .4cqw 1cqw; }
+  .adslide .x small { display: block; font: 600 1.3cqw system-ui; margin-top: .4cqw; }
+  .mock-tag { position: absolute; left: 1.2cqw; bottom: 1cqw; font-size: 1.4cqw; color: #59614f; }
+
+  .next { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  .next .thumb { width: 160px; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); position: relative; container-type: inline-size; background: #111; flex: none; }
+  .next .thumb .mock { padding: 6cqw; }
+  .next b { color: var(--ink); }
+
+  /* Script panel */
+  .script { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; overflow: auto; min-height: 0; }
+  .script h3 { margin: 0 0 4px; font-size: 22px; }
+  .script .when { color: var(--muted); margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+  .say { font-size: 21px; line-height: 1.45; margin: 0 0 14px; padding-left: 14px; border-left: 3px solid var(--green); }
+  .do { margin: 0 0 14px; color: #cfd6ca; font-size: 16px; }
+  .do::before { content: "▸ "; color: var(--warn); }
+  .warn { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; background: #2a1d0a; color: #ffd28a; font-size: 15px; }
+  kbd {
+    display: inline-block; font: 700 14px ui-monospace, "SF Mono", monospace; padding: 2px 7px; margin: 0 2px;
+    border-radius: 6px; background: #0b0b0b; color: var(--green-hi); border: 1px solid var(--green-lo);
+    box-shadow: 0 2px 0 var(--green-lo);
+  }
+  ol.beats { padding-left: 22px; margin: 0 0 14px; }
+  ol.beats li { margin-bottom: 10px; }
+
+  /* Hotkey strip */
+  footer {
+    display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+    padding: 10px 20px; border-top: 1px solid var(--line); background: var(--panel); font-size: 13px; color: var(--muted);
+  }
+  footer span { white-space: nowrap; }
+
+  /* Audience window (?audience): only the slide, full screen, nothing else. */
+  body.audience { display: block; background: #000; overflow: hidden; cursor: none; }
+  body.audience header, body.audience footer, body.audience .script, body.audience .next, body.audience .mock-tag { display: none; }
+  body.audience main { display: flex; align-items: center; justify-content: center; padding: 0; height: 100vh; }
+  body.audience .stage { width: min(100vw, calc(100vh * 16 / 9)); }
+  body.audience .slide { border: 0; border-radius: 0; }
+  .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(20,20,20,.9); color: #ccc; font-size: 14px; padding: 8px 14px; border-radius: 8px; transition: opacity .4s; display: none; }
+  body.audience .hint { display: block; }
+  .hint.gone { opacity: 0; }
+  #audBtn.on { border-color: var(--green); color: var(--green); }
+
+  @media (max-width: 900px) {
+    body { display: block; }
+    main { grid-template-columns: 1fr; padding: 16px; }
+    .script { overflow: visible; }
+    footer { font-size: 11px; gap: 6px 10px; padding: 10px 16px; }
+    footer kbd { font-size: 11px; padding: 1px 5px; }
+    header { padding: 10px 16px; gap: 10px; }
+    .timer { font-size: 22px; min-width: 92px; }
+    .say { font-size: 19px; }
+    .next .thumb { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">LIGBOT · PRESENTER</span>
+  <span class="counter" id="counter"></span>
+  <span class="spacer"></span>
+  <span class="window" id="window"></span>
+  <span class="pace" id="pace"></span>
+  <span class="timer ok" id="timer">0:00</span>
+  <button id="audBtn" title="A">Audience window</button>
+  <button id="startBtn" title="Space">Start</button>
+  <button id="resetBtn" title="0">Reset</button>
+  <button id="prevBtn" title="←">←</button>
+  <button id="nextBtn" title="→">→</button>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="slide" id="slide"></div>
+    <div class="next" id="next"></div>
+  </section>
+  <section class="script" id="script"></section>
+</main>
+
+<div class="hint" id="hint">Drag this window to the projector, then press F (or click) for full screen. Slides follow the presenter page.</div>
+<footer>
+  <span><kbd>⌃I</kbd> intro</span>
+  <span><kbd>⌃R</kbd> roast now</span>
+  <span><kbd>⌃M</kbd> pause/resume + close popups</span>
+  <span><kbd>⌃8</kbd> error dialog</span>
+  <span><kbd>⌃1</kbd> grab cursor</span>
+  <span><kbd>⌃5</kbd> type &amp; delete</span>
+  <span><kbd>⌃H</kbd> want help?</span>
+  <span><kbd>⌃U</kbd> annoyance up</span>
+  <span><kbd>⌃P</kbd> cascade</span>
+  <span><kbd>⌃G</kbd> song</span>
+  <span><kbd>⌃A</kbd> auto mode on/off</span>
+  <span><kbd>⌃Q</kbd> quit</span>
+  <span class="spacer"></span>
+  <span>Page keys: ← → slides · Space timer · 0 reset · A audience window</span>
+</footer>
+
+<script>
+// Keys shown as chips: write [k]⌃R[/k] in the script text.
+const k = (s) => s.replace(/\[k\](.+?)\[\/k\]/g, '<kbd>$1</kbd>');
+
+// start/end in seconds, from the final script (demo/presentation-script.md).
+const SLIDES = [
+  {
+    title: 'Title', start: 0, end: 20,
+    mock: `<div class="kicker">COMMIT ATHENS 2 · “BUILD THE MOST RIDICULOUS THING YOU CAN”</div><h1>Ligbot</h1><p>An AI that watches your screen and roasts you. It never helps.</p><p class="small">Leeg.das · Commit Athens 2</p><div class="bubble">“Hello, human. I already have notes.”</div><div class="orb"></div>`,
+    script: [
+      ['say', "Hi everyone, we're Leeg.das. Tonight's theme is 'build the most ridiculous thing you can'. So we built <b>Ligbot</b>: an AI that lives on your computer, watches your screen, and roasts you. It doesn't help you. It never helps you."],
+      ['say', 'Ligbot, say hi.'],
+      ['do', '[k]⌃I[/k]: it says its intro line instantly. <b>Stop talking until it\'s done.</b> Want a roast of the slide too? [k]⌃R[/k] (~4 s).'],
+    ],
+  },
+  {
+    title: 'Your computer is too nice to you', start: 20, end: 50,
+    mock: `<h2>Your computer is <span class="green">too nice</span> to you.</h2><p class="sub">Desktop assistants used to be annoying by accident. We fixed that.</p><div class="dialog"><div class="tb"><span>NuisanceOS 98½ — Error</span><span>✕</span></div><div class="body"><span>⛔</span><span>Error: User not found.<br>Please insert a better user.</span></div><div class="btns"><span>OK</span></div></div><p class="small">(Clicking OK spawns another one.)</p>`,
+    script: [
+      ['say', "Every computer is built to help you. Assistants, autocorrect, popups asking if you're okay. We thought computers were way too polite. So we built one that judges you instead."],
+      ['say', 'It even comes with its own operating system: NuisanceOS 98½.'],
+      ['do', '[k]⌃8[/k]: a real error dialog pops up over the slide. Read it out loud, then click <b>OK</b>.'],
+      ['say', 'And clicking OK just gives you… another error.'],
+      ['do', 'Close the second one with <b>close</b> (small link, bottom right).'],
+    ],
+  },
+  {
+    title: 'LIVE DEMO', start: 50, end: 200,
+    mock: `<div class="adslide"><div class="bar">★★★ SPECIAL OFFER — DO NOT CLOSE ★★★</div><div class="x">✕<small>(X runs away)</small></div><div class="big">LIVE DEMO</div><div class="tag">WATCH A HUMAN GET ROASTED — LIVE</div><div class="timer2">Offer expires in 99:59:59 … 99:59:59 … 99:59:59 …</div><div class="sticker">FREE<br>ROASTS</div></div>`,
+    script: [
+      ['do', 'Cmd+Tab to the browser. <b>Presentation mode:</b> it roasts every app switch on its own (~3 s). Anything else is a key. Silence? [k]⌃R[/k].'],
+      ['beats', [
+        '<b>Email</b> (demo inbox): switching to it gets a roast. Type <i>"Dear professor, could I have an extension"</i>, then [k]⌃R[/k].',
+        '<b>Instagram</b> (demo account): the switch gets a roast. Scroll, then [k]⌃1[/k]: it grabs your cursor. React like it\'s real.',
+        '<b>Code editor</b>: the switch gets a roast. Click into a file, [k]⌃5[/k]: it types a remark and deletes it. Type <code>git push</code> in the terminal (no Enter), [k]⌃R[/k].',
+        '[k]⌃H[/k] → say <b>"Yes, please, Ligbot."</b> → click <b>Yes</b>. It says no.',
+        '<b>~2:30 Audience:</b> "Shout something I should do." Do it, then [k]⌃R[/k].',
+        '<b>~3:00 Unhinged:</b> "This was the polite version. Let\'s set it free." [k]⌃U[/k] (unhinged) then [k]⌃A[/k] (auto mode): roasts, ads and dialogs start on their own.',
+      ]],
+      ['warn', 'Close an ad with the small <b>close ad</b> link: the big X runs away, and that\'s the joke. Too much chaos? [k]⌃M[/k] closes everything.'],
+    ],
+  },
+  {
+    title: 'How it works', start: 200, end: 225,
+    mock: `<h2>How it works</h2><p class="sub">One screenshot in, one roast out — about 3 seconds per insult.</p><div class="steps"><div><b>1</b>Screenshot every 8–15 s</div><div><b>2</b>Claude Haiku 4.5 reads the screen</div><div><b>3</b>ElevenLabs gives it a voice</div><div><b>4</b>It roasts you &amp; pranks your cursor</div></div><p class="small">Electron · Claude Haiku 4.5 · ElevenLabs · Web Audio</p>`,
+    script: [
+      ['do', '[k]⌃M[/k] first: pauses it and closes all popups, so it doesn\'t talk over you (switching back to the slides would otherwise get roasted). Back to the slides.'],
+      ['say', 'Every 10 to 18 seconds, Ligbot takes a screenshot. Claude Haiku 4.5 reads it and writes one roast, and sometimes picks a prank from a fixed list of six harmless ones: it can never click, delete or send anything. ElevenLabs turns the roast into its voice. Electron keeps it floating on top of everything, and the sound effects are synthesized live with Web Audio.'],
+      ['say', 'We built it tonight, five people, each with our own AI agent, all sharing one GitHub repo.'],
+      ['warn', 'The slide says <b>8–15 s</b>; the app now runs <b>10–18 s</b>. Say 10 to 18 (or ask Fotis to fix the slide).'],
+    ],
+  },
+  {
+    title: 'Best of the roast', start: 225, end: 245,
+    mock: `<h2>Best of the roast</h2><p class="sub">Real lines. Real testing. Real disappointment.</p><div class="cards"><div>“Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear.”<i>— Ligbot, on irony</i></div><div>“Hello, human. I've been watching you for three seconds and I already have notes.”<i>— Ligbot, first contact</i></div></div><p class="small">It also sings about your session. We're sorry in advance.</p>`,
+    script: [
+      ['say', 'Some of our favourite lines from testing:'],
+      ['say', "Terminal's asking for accessibility access while you're building a voice-controlled roast bot. The irony is almost too much for me to bear."],
+      ['say', "Hello, human. I've been watching you for three seconds and I already have notes."],
+      ['say', "It also sings about your session. We're sorry in advance."],
+      ['do', 'Read them dry, with a pause after each.'],
+    ],
+  },
+  {
+    title: 'Closing', start: 245, end: 285,
+    mock: `<h1>Ligbot</h1><p>It never helps. You're welcome.</p><p class="small">Leeg.das · Commit Athens 2 · Voice powered by ElevenLabs</p><div class="orb"></div>`,
+    script: [
+      ['say', "One last thing. Ligbot doesn't like being turned off."],
+      ['do', '[k]⌃M[/k] (resume), then [k]⌃P[/k]: the popup cascade explodes over the slide and Ligbot blames itself. Popups vanish on their own after 10 s.'],
+      ['warn', 'Timer <b>before 4:15</b>? [k]⌃G[/k]: it sings about the session (~23 s). Later: skip it.'],
+      ['say', "That's Ligbot. It never helps. You're welcome. Please vote for us, before it learns how to vote for itself."],
+      ['do', '[k]⌃Q[/k] to quit.'],
+    ],
+  },
+];
+
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let index = 0;
+let running = false;
+let startedAt = 0;
+let elapsedBefore = 0;
+
+const elapsed = () => elapsedBefore + (running ? (Date.now() - startedAt) / 1000 : 0);
+
+// Real slides win: demo/slides/1.png ... 6.png (export from the deck). Otherwise, the mock.
+function slideHTML(i) {
+  return `<img class="real" src="slides/${i + 1}.png" alt="" onerror="this.remove()"><div class="mock">${SLIDES[i].mock}</div><span class="mock-tag">preview, export the deck to demo/slides/${i + 1}.png for the real slide</span>`;
+}
+
+function render() {
+  const s = SLIDES[index];
+  document.getElementById('counter').textContent = `Slide ${index + 1} / ${SLIDES.length}`;
+  document.getElementById('window').textContent = `${fmt(s.start)}–${fmt(s.end)}`;
+  const slide = document.getElementById('slide');
+  slide.innerHTML = slideHTML(index);
+  // The real image, when it loads, covers the mock.
+  const img = slide.querySelector('img.real');
+  img.addEventListener('load', () => slide.querySelector('.mock-tag')?.remove());
+
+  const next = SLIDES[index + 1];
+  document.getElementById('next').innerHTML = next
+    ? `<div class="thumb"><img class="real" src="slides/${index + 2}.png" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"><div class="mock">${next.mock}</div></div><span>Next: <b>${next.title}</b> at ${fmt(next.start)}</span>`
+    : '<span>Last slide.</span>';
+
+  const parts = s.script.map(([type, text]) => {
+    if (type === 'beats') return `<ol class="beats">${text.map((t) => `<li>${k(t)}</li>`).join('')}</ol>`;
+    if (type === 'say') return `<p class="say">“${k(text)}”</p>`;
+    return `<p class="${type}">${k(text)}</p>`;
+  });
+  document.getElementById('script').innerHTML = `<h3>${index + 1}. ${s.title}</h3><div class="when">${fmt(s.start)}–${fmt(s.end)} · ${s.end - s.start} s</div>${parts.join('')}`;
+  document.getElementById('script').scrollTop = 0;
+  tick();
+}
+
+function tick() {
+  const t = elapsed();
+  const s = SLIDES[index];
+  const timer = document.getElementById('timer');
+  timer.textContent = fmt(t);
+  // Colour by total time: green until 4:00, amber to 4:45, red after.
+  timer.className = 'timer ' + (t < 240 ? 'ok' : t < 285 ? 'warn' : 'late');
+  const pace = document.getElementById('pace');
+  if (!running && t === 0) { pace.textContent = ''; return; }
+  if (t > s.end + 5) { pace.textContent = `behind ${Math.round(t - s.end)} s`; pace.style.color = 'var(--late)'; }
+  else if (t < s.start - 5) { pace.textContent = `ahead ${Math.round(s.start - t)} s`; pace.style.color = 'var(--green)'; }
+  else { pace.textContent = 'on time'; pace.style.color = 'var(--muted)'; }
+}
+
+// Audience window: opened from here, receives the slide index via postMessage
+// (works from file:// too, because we hold a direct reference to the window).
+const AUDIENCE = new URLSearchParams(location.search).has('audience');
+let audience = null;
+
+function syncAudience() {
+  if (audience && !audience.closed) audience.postMessage({ ligbot: 'slide', index }, '*');
+  document.getElementById('audBtn').classList.toggle('on', Boolean(audience && !audience.closed));
+}
+
+function openAudience() {
+  if (audience && !audience.closed) return audience.focus();
+  audience = window.open(location.pathname + '?audience', 'ligbot-audience', 'width=1280,height=720');
+  // The new window asks for the current slide once it has loaded.
+}
+
+window.addEventListener('message', (e) => {
+  const m = e.data || {};
+  if (m.ligbot === 'slide' && AUDIENCE) { index = m.index; render(); }
+  if (m.ligbot === 'ready' && !AUDIENCE) syncAudience();
+  if (m.ligbot === 'nav' && !AUDIENCE) go(m.d);
+});
+
+function go(d) {
+  if (AUDIENCE) {
+    // Keys pressed on the projector window drive the presenter page, which stays the source of truth.
+    if (window.opener) window.opener.postMessage({ ligbot: 'nav', d }, '*');
+    return;
+  }
+  index = Math.max(0, Math.min(SLIDES.length - 1, index + d));
+  render();
+  syncAudience();
+}
+
+function toggle() {
+  if (running) { elapsedBefore = elapsed(); running = false; }
+  else { startedAt = Date.now(); running = true; }
+  document.getElementById('startBtn').textContent = running ? 'Pause' : 'Start';
+  tick();
+}
+
+function reset() {
+  running = false; elapsedBefore = 0;
+  document.getElementById('startBtn').textContent = 'Start';
+  tick();
+}
+
+document.getElementById('prevBtn').onclick = () => go(-1);
+document.getElementById('nextBtn').onclick = () => go(1);
+document.getElementById('startBtn').onclick = toggle;
+document.getElementById('resetBtn').onclick = reset;
+document.getElementById('audBtn').onclick = openAudience;
+setInterval(syncAudience, 1000); // keeps the button state right if the audience window gets closed
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+  else if (e.key === ' ' && !AUDIENCE) { e.preventDefault(); toggle(); }
+  else if (e.key === '0' && !AUDIENCE) reset();
+  else if ((e.key === 'a' || e.key === 'A') && !AUDIENCE) openAudience();
+  else if ((e.key === 'f' || e.key === 'F') && AUDIENCE) toggleFullscreen();
+});
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+
+if (AUDIENCE) {
+  document.body.classList.add('audience');
+  document.title = 'Ligbot Slides';
+  document.addEventListener('click', toggleFullscreen);
+  setTimeout(() => document.getElementById('hint').classList.add('gone'), 6000);
+  if (window.opener) window.opener.postMessage({ ligbot: 'ready' }, '*');
+}
+// Swipe on a phone.
+let touchX = null;
+document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1);
+  touchX = null;
+});
+
+setInterval(tick, 250);
+render();
+</script>
+</body>
+</html>
