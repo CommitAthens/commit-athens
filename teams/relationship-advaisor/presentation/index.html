@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RelationshipAdvAIsor · Pitch</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d0408; --surface: #1a0910; --surface-2: #241019; --line: #3b1726;
+    --ink: #fff3f0; --muted: #c29aa3; --accent: #ff2d55; --pink: #ff7ab6; --tape: #ffd23f; --ok: #2fd07a;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--display); background: var(--bg); color: var(--ink); overflow: hidden; }
+
+  /* atmosphere: glow + film grain */
+  body::before { content: ""; position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(40% 35% at 85% 10%, #ff2d5530, transparent 70%),
+      radial-gradient(35% 30% at 5% 95%, #ff7ab622, transparent 70%);
+    animation: drift 18s ease-in-out infinite alternate; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  section { position: absolute; inset: 0; z-index: 1; display: none; padding: 9vh 7vw 13vh; overflow: auto; }
+  section.on { display: grid; align-content: safe center; gap: 4vh; }
+  section.on > * { animation: enter .6s cubic-bezier(.2,.8,.2,1) both; }
+  section.on > :nth-child(2) { animation-delay: .12s; }
+  section.on > :nth-child(3) { animation-delay: .24s; }
+
+  h1, h2 { font-weight: 800; letter-spacing: -.035em; line-height: .95; }
+  h1 { font-size: clamp(48px, 9.5vw, 160px); }
+  h2 { font-size: clamp(36px, 5.2vw, 84px); margin-bottom: 3.5vh; }
+  h1 em, h2 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -.01em; color: var(--accent); }
+  p, li { font-size: clamp(17px, 1.7vw, 27px); line-height: 1.45; color: var(--muted); font-weight: 500; }
+  strong { color: var(--ink); font-weight: 800; }
+
+  .tag { font-family: var(--mono); font-size: clamp(12px, 1vw, 16px); font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 2vh; }
+  .tag::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+  .num { font-family: var(--mono); color: var(--muted); }
+
+  ul { list-style: none; padding: 0; display: grid; gap: 1.6vh; }
+  li { position: relative; padding-left: 1.6em; }
+  li::before { content: "🚩"; position: absolute; left: 0; top: .05em; font-size: .85em; }
+
+  .split { grid-template-columns: 1.1fr 1fr; align-items: center; column-gap: 6vw; }
+
+  /* --- title slide --- */
+  .title { align-content: center; }
+  .title h1 { position: relative; }
+  .title h1 .ai { color: var(--accent); text-shadow: 0 0 60px #ff2d5580; }
+  .sub { font-size: clamp(20px, 2.4vw, 38px); color: var(--ink); max-width: 22ch; }
+  .sub em { font-family: var(--serif); font-style: italic; color: var(--pink); }
+  .tape { position: absolute; left: -10vw; right: -10vw; height: 46px; display: flex; align-items: center; overflow: hidden;
+    background: repeating-linear-gradient(-45deg, var(--tape) 0 22px, #111 22px 44px); transform: rotate(-4deg); box-shadow: 0 10px 30px #0008; }
+  .tape span { white-space: nowrap; font-family: var(--mono); font-weight: 700; font-size: 18px; letter-spacing: .2em; color: #111;
+    background: var(--tape); padding: 4px 18px; margin: 0 12px; animation: scroll 22s linear infinite; }
+  .tape.top { top: 7vh; } .tape.bot { bottom: 17vh; transform: rotate(3deg); }
+  .tape.bot span { animation-direction: reverse; }
+  .sticker { position: absolute; right: 8vw; top: 22vh; width: clamp(120px, 13vw, 200px); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center; text-align: center; background: var(--accent); color: #1c0208; font-weight: 800;
+    font-size: clamp(14px, 1.3vw, 20px); line-height: 1.1; transform: rotate(12deg); box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--accent), 0 20px 50px #ff2d5550;
+    animation: wobble 4s ease-in-out infinite; }
+  .sticker b { display: block; font-size: 2.2em; }
+
+  /* --- tool cards --- */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; }
+  .card { position: relative; background: linear-gradient(160deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+    border-radius: 26px; padding: clamp(20px, 2.2vw, 34px); overflow: hidden; transition: transform .3s, border-color .3s; }
+  .card:hover { transform: translateY(-6px) rotate(-.6deg); border-color: var(--accent); }
+  .card .no { position: absolute; right: 18px; top: 8px; font-size: clamp(60px, 7vw, 110px); font-weight: 800; color: #ffffff08; letter-spacing: -.05em; }
+  .card .icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; font-size: 34px;
+    background: #ff2d551a; border: 1px solid #ff2d5540; margin-bottom: 22px; }
+  .card b { display: block; font-size: clamp(22px, 2.1vw, 34px); margin-bottom: 10px; letter-spacing: -.02em; color: var(--ink); }
+
+  /* --- phone frame --- */
+  .phone { justify-self: center; position: relative; width: min(375px, 100%); height: min(760px, 74vh); padding: 12px;
+    border-radius: 52px; background: linear-gradient(145deg, #3a1a26, #12060b); box-shadow: 0 0 0 1px #ffffff14, 0 40px 80px #000a, 0 0 120px #ff2d5525; }
+  .phone::before { content: ""; position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 34%; height: 26px; border-radius: 20px; background: #000; z-index: 2; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 40px; background: var(--bg); display: block; }
+
+  /* --- chat example --- */
+  .chat { display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 30px;
+    padding: 28px; box-shadow: 0 30px 70px #0009; }
+  .chat small { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .chat p { background: var(--surface-2); color: var(--ink); border-radius: 22px 22px 22px 6px; padding: 12px 20px; max-width: 85%; }
+  .chat p.me { align-self: flex-end; border-radius: 22px 22px 6px 22px; background: linear-gradient(135deg, var(--accent), #ff5c8a); color: #1c0208; font-weight: 700; }
+  .chat p.verdict { align-self: center; max-width: 100%; text-align: center; border-radius: 14px; background: #fff3f0; color: #1c0208; font-weight: 700;
+    border: 3px solid var(--accent); transform: rotate(-1.5deg); box-shadow: 6px 6px 0 var(--accent); }
+  .chat p.tip { font-family: var(--mono); font-size: clamp(13px, 1.1vw, 17px); background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+
+  /* --- pipeline --- */
+  .steps { display: grid; gap: 0; counter-reset: s; }
+  .step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; align-items: center; padding: 18px 22px; border-radius: 22px;
+    background: var(--surface); border: 1px solid var(--line); position: relative; }
+  .step + .step { margin-top: 26px; }
+  .step + .step::before { content: ""; position: absolute; left: 53px; top: -27px; height: 26px; border-left: 2px dashed var(--accent); }
+  .step .n { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 26px;
+    background: var(--accent); color: #1c0208; }
+  .step:last-child .n { background: var(--tape); }
+  .step b { display: block; font-size: clamp(20px, 1.8vw, 28px); color: var(--ink); }
+  .step p { font-size: clamp(15px, 1.3vw, 20px); }
+
+  /* --- before / after --- */
+  .ba-title { text-align: center; margin: 0; }
+  .shots { display: flex; justify-content: center; align-items: center; gap: 3vw; }
+  figure { margin: 0; display: grid; justify-items: center; gap: 2vh; }
+  figure img { height: min(58vh, 768px); max-width: 100%; object-fit: contain; border-radius: 30px; background: #000;
+    padding: 8px; border: 1px solid #ffffff14; box-shadow: 0 30px 70px #000b; }
+  figure.after img { box-shadow: 0 30px 70px #000b, 0 0 0 3px var(--accent), 0 0 90px #ff2d5560; }
+  figure.before { transform: rotate(-2deg); } figure.after { transform: rotate(2deg); }
+  figcaption { font-family: var(--mono); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: clamp(13px, 1.2vw, 18px); }
+  figure.after figcaption { color: var(--accent); }
+  .arrow { font-size: clamp(40px, 5vw, 80px); color: var(--accent); font-family: var(--serif); font-style: italic; }
+
+  /* --- nav --- */
+  .progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--pink)); z-index: 6; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .brand { position: fixed; left: 3vw; bottom: 3vh; z-index: 2; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .brand b { color: var(--accent); }
+  nav { position: fixed; bottom: 2.5vh; right: 3vw; display: flex; align-items: center; gap: 12px; color: var(--muted); z-index: 2; font-family: var(--mono); font-size: 14px; }
+  button { font: 800 20px var(--display); width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); cursor: pointer; transition: transform .15s, background .2s, border-color .2s; }
+  button:hover { transform: translateY(-2px); background: var(--accent); border-color: var(--accent); color: #1c0208; }
+  button:active { transform: scale(.95); }
+  button:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+  @keyframes enter { from { opacity: 0; transform: translateY(24px); filter: blur(6px); } }
+  @keyframes drift { to { transform: translate(-4%, 3%) scale(1.08); } }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+  @keyframes wobble { 50% { transform: rotate(6deg) scale(1.04); } }
+  @media (max-width: 800px) {
+    .split, .cards { grid-template-columns: 1fr; }
+    .sticker { display: none; }
+    .shots { flex-direction: column; } .arrow { transform: rotate(90deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<section class="title">
+  <div class="tape top" aria-hidden="true"><span>⚠ WARNING: CONTAINS RED FLAGS ⚠ WARNING: CONTAINS RED FLAGS ⚠ WARNING: CONTAINS RED FLAGS ⚠ WARNING: CONTAINS RED FLAGS ⚠</span></div>
+  <div>
+    <p class="tag">😈 Commit Athens Jokeathon · Sui Hub</p>
+    <h1>Relationship<br>Adv<span class="ai">AI</span>sor</h1>
+  </div>
+  <p class="sub">Your relationship has a problem. <em>AI makes it worse.</em></p>
+  <div class="sticker" aria-hidden="true"><div><b>100%</b>your fault<br>(not yours)</div></div>
+  <div class="tape bot" aria-hidden="true"><span>NOT A REAL THERAPIST ✦ NOT A REAL THERAPIST ✦ NOT A REAL THERAPIST ✦ NOT A REAL THERAPIST ✦ NOT A REAL THERAPIST ✦</span></div>
+</section>
+
+<section>
+  <div>
+    <p class="tag">The product suite</p>
+    <h2>Three tools, <em>zero maturity</em></h2>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="no">01</span><span class="icon">📞</span><b>Alibi</b><p>Takes the call in your voice.</p></div>
+    <div class="card"><span class="no">02</span><span class="icon">⚖️</span><b>GaslAIght Coach</b><p>Settles every fight. Always in your favour.</p></div>
+    <div class="card"><span class="no">03</span><span class="icon">🕵️</span><b>Instagram Gaslighter</b><p>Remembers every message so you don't have to.</p></div>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag"><span class="num">01</span> Alibi</p>
+    <h2>Bae is calling. <em>The AI picks up.</em></h2>
+    <ul>
+      <li><strong>You pick</strong> where you "supposedly" are and how you sound</li>
+      <li><strong>It talks</strong> with a clone of your own voice (ElevenLabs)</li>
+      <li><strong>In the background:</strong> silence or a club</li>
+      <li><strong>Transcript,</strong> so you remember which lie you told</li>
+    </ul>
+  </div>
+  <div class="phone"><iframe data-src="../" title="The Alibi app" allow="microphone; autoplay"></iframe></div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag"><span class="num">02</span> GaslAIght Coach</p>
+    <h2>Unbiased? <em>Not even slightly.</em></h2>
+    <ul>
+      <li><strong>Reads</strong> the conversation (Claude)</li>
+      <li><strong>Delivers a verdict:</strong> you're right</li>
+      <li><strong>Three tactics,</strong> all useless</li>
+      <li><strong>Suggests</strong> what your partner "should" admit</li>
+    </ul>
+  </div>
+  <div class="chat">
+    <small>Made-up example</small>
+    <p>You forgot the souvlaki again.</p>
+    <p class="me">Coach, who's right?</p>
+    <p class="verdict">⚖️ You. Unanimously. The souvlaki forgot you first.</p>
+    <p class="tip">Tactic: cite the University of "Trust Me Bro".</p>
+  </div>
+</section>
+
+<section class="split">
+  <div>
+    <p class="tag"><span class="num">03</span> Instagram Gaslighter</p>
+    <h2>The whole history, <em>one click</em></h2>
+    <ul>
+      <li><strong>Chrome extension</strong> that wakes only when you click it</li>
+      <li><strong>Merges</strong> your Instagram export with the open chat</li>
+      <li><strong>Scrolls by itself</strong> until the two line up</li>
+      <li><strong>Forge evidence:</strong> doctored screenshots, edited only on your screen</li>
+    </ul>
+  </div>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><b>Sync history</b><p>Collects the messages.</p></div></div>
+    <div class="step"><span class="n">2</span><div><b>Coach me</b><p>Takes your side.</p></div></div>
+    <div class="step"><span class="n">3</span><div><b>Forge evidence</b><p>"Proves" it.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <div style="text-align:center">
+    <p class="tag" style="justify-content:center">Live from the demo</p>
+    <h2 class="ba-title">Instagram Gaslighter <em>in action</em></h2>
+  </div>
+  <div class="shots">
+    <figure class="before"><img src="img/chat-before.png" alt="The original demo chat: Eleni complains that the trash was not taken out"><figcaption>What happened</figcaption></figure>
+    <span class="arrow" aria-hidden="true">→</span>
+    <figure class="after"><img src="img/chat-after.png" alt="The edited chat, each changed bubble marked Edited: Eleni now offers to take the trash out for 47 years"><figcaption>What "happened"</figcaption></figure>
+  </div>
+</section>
+
+<div class="brand">Relationship<b>AdvAIsor</b></div>
+<nav>
+  <span id="count"></span>
+  <button id="prev" type="button" aria-label="Previous slide">←</button>
+  <button id="next" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('section')];
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('on', i === current));
+    const frame = slides[current].querySelector('iframe[data-src]');
+    if (frame && !frame.src) frame.src = frame.dataset.src;
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('count').textContent = `${pad(current + 1)} / ${pad(slides.length)}`;
+    document.getElementById('progress').style.width = `${((current + 1) / slides.length) * 100}%`;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.getElementById('prev').onclick = () => show(current - 1);
+  document.getElementById('next').onclick = () => show(current + 1);
+  addEventListener('keydown', (event) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  });
+  let startX = null;
+  addEventListener('touchstart', (event) => { startX = event.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (event) => {
+    const moved = event.changedTouches[0].clientX - startX;
+    if (Math.abs(moved) > 60) show(current + (moved < 0 ? 1 : -1));
+  }, { passive: true });
+
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
