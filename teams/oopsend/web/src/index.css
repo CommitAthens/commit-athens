@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #17111f;
+  --color-lime: #d4ff3f;
+  --color-hotpink: #ff4fb8;
+  --color-grape: #8b5cf6;
+  --color-sky: #6ee7ff;
+  --color-cream: #fffaf0;
+
+  --animate-wiggle: wiggle 1.6s ease-in-out infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  --animate-marquee: marquee 18s linear infinite;
+
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.85) translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+body {
+  @apply min-h-dvh bg-linear-to-br from-violet-300 via-pink-200 to-amber-100 bg-fixed font-sans text-ink antialiased;
+}
+
+/* PC με χαμηλή οθόνη: κρύβουμε διακοσμητικά για να χωράνε όλα */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 760px));
+
+/* Neo-brutalist κάρτα και κουμπί, χρησιμοποιούνται σε όλες τις οθόνες */
+@utility card {
+  @apply rounded-3xl border-3 border-ink bg-cream shadow-[6px_6px_0_0_var(--color-ink)];
+}
+
+@utility btn {
+  @apply cursor-pointer rounded-2xl border-3 border-ink px-6 py-4 text-lg font-extrabold shadow-[4px_4px_0_0_var(--color-ink)] transition active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
