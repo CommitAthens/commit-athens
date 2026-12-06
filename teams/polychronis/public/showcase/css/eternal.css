@@ -1,0 +1,66 @@
+/* The Eternal Song: the vinyl becomes a button, a picker sheet, and a docked player that keeps going. */
+#vinyl { cursor: pointer; transition: transform .3s var(--spring), box-shadow .3s var(--ease); }
+#vinyl:hover { transform: scale(1.05) rotate(-4deg); box-shadow: 0 18px 40px rgba(0, 0, 0, .5), 0 0 0 4px var(--ac); }
+#vinyl:focus-visible { outline: 3px solid var(--ac); outline-offset: 6px; }
+#vinyl.has-art {
+  background:
+    var(--art) center / 34% 34% no-repeat,
+    radial-gradient(circle, transparent 0 17%, #1b1830 18% 20%, transparent 21%),
+    repeating-radial-gradient(circle, #1d1a35 0 2px, #2c2752 3px 4px);
+}
+#vinyl.has-art::before { content: ""; position: absolute; inset: 33%; border-radius: 50%; background: var(--art) center / cover; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .35); }
+#vinyl.has-art::after { z-index: 1; }
+.eternal-hint { text-align: center; font-size: .72rem; font-weight: 700; opacity: .7; margin-top: 2px; }
+.eternal-playing .eternal-hint { visibility: hidden; }
+
+/* the picker */
+#eternalModal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: rgba(12, 10, 28, .45); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s var(--ease); }
+#eternalModal.on { opacity: 1; }
+#eternalModal[hidden] { display: none; }
+#eternalModal .sheet { position: relative; width: min(520px, 100%); max-height: min(86vh, 760px); overflow: auto; background: rgba(255, 255, 255, .92); color: #24405f; border-radius: 26px; padding: 26px 24px 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); transform: translateY(18px) scale(.97); transition: transform .35s var(--spring); }
+#eternalModal.on .sheet { transform: none; }
+#eternalModal h3 { font-size: 2rem; margin: 8px 0 6px; }
+#eternalModal .lede { font-weight: 600; opacity: .85; margin-bottom: 16px; }
+#eternalModal .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(36, 64, 95, .08); color: inherit; font-size: 1rem; cursor: pointer; }
+#eternalModal .x:hover { background: rgba(36, 64, 95, .16); }
+#eternalModal .connect { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+#eternalModal .connect[hidden], #eternalModal .noclient[hidden], #eternalModal .search[hidden] { display: none; }
+#eternalModal .btn.spotify { background: #1db954; color: #0b2a17; }
+#eternalModal .btn.spotify::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 50% 120%, transparent 46%, #0b2a17 47% 53%, transparent 54%) 0 -2px / 100% 100%, radial-gradient(circle at 50% 120%, transparent 58%, #0b2a17 59% 64%, transparent 65%) 0 -4px / 100% 100%, #1ed760; display: inline-block; vertical-align: -3px; margin-right: 8px; box-shadow: inset 0 0 0 2px #0b2a17; }
+#eternalModal .note { font-size: .78rem; font-weight: 700; opacity: .7; }
+#eternalModal form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+#eternalModal form.search { flex-direction: row; }
+#eternalModal form .row { display: flex; gap: 8px; }
+#eternalModal label { font-weight: 800; font-size: .85rem; }
+#eternalModal input { flex: 1; min-width: 0; font: inherit; font-weight: 600; padding: 11px 14px; border-radius: 999px; border: 2px solid rgba(36, 64, 95, .14); background: #fff; color: inherit; }
+#eternalModal input:focus { outline: none; border-color: var(--ac); }
+#eternalResults { list-style: none; padding: 0; margin: 10px 0 4px; display: grid; gap: 6px; }
+#eternalResults li.muted { font-weight: 700; opacity: .65; padding: 6px 4px; }
+#eternalResults button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; border: 0; border-radius: 14px; background: rgba(36, 64, 95, .05); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s, transform .2s var(--spring); }
+#eternalResults button:hover { background: rgba(255, 111, 168, .16); transform: translateX(3px); }
+#eternalResults .art { width: 44px; height: 44px; flex: none; border-radius: 8px; background: #ddd center / cover; }
+#eternalResults .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#eternalResults .meta b, #eternalResults .meta small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eternalResults .meta small { opacity: .7; font-weight: 700; }
+#eternalResults .pick { font-weight: 800; font-size: .8rem; color: var(--ac); }
+
+/* the docked player: stays while you scroll, so the song keeps playing */
+#eternalBar { position: fixed; left: 50%; bottom: 16px; z-index: 40; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); display: grid; grid-template-columns: 48px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 22px; background: rgba(20, 18, 40, .82); color: #fff; backdrop-filter: blur(12px); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); animation: eternal-in .5s var(--spring) both; }
+#eternalBar[hidden] { display: none; }
+#eternalBar .art { width: 48px; height: 48px; border-radius: 12px; background: #2c2752 center / cover; }
+.eternal-playing #eternalBar .art { animation: spin 6s linear infinite; border-radius: 50%; }
+#eternalBar .meta { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+#eternalBar .meta small { font-size: .65rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+#eternalBar .meta b, #eternalBar .meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#eternalBar .meta span { font-size: .78rem; opacity: .75; }
+#eternalBar .ctl { width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: .9rem; cursor: pointer; }
+#eternalBar .ctl:hover { background: var(--ac); }
+#eternalBar.has-embed #eternalToggle { display: none; }
+#eternalEmbed { grid-column: 1 / -1; border-radius: 12px; overflow: hidden; }
+#eternalEmbed[hidden] { display: none; }
+#eternalToast { position: fixed; left: 50%; top: 84px; z-index: 70; transform: translate(-50%, -20px); opacity: 0; padding: 10px 16px; border-radius: 999px; background: rgba(20, 18, 40, .9); color: #fff; font-weight: 700; font-size: .85rem; transition: .3s var(--ease); pointer-events: none; }
+#eternalToast.on { opacity: 1; transform: translate(-50%, 0); }
+@keyframes eternal-in { from { transform: translate(-50%, 30px); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 700px) { #eternalBar { bottom: 10px; } }
+@media (prefers-reduced-motion: reduce) { .eternal-playing #eternalBar .art { animation: none; } #eternalModal .sheet { transition: none; } }

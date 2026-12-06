@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.env*.local
+.env
+test-results/
+playwright-report/
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+
+.hallmark/
+.agents/
+
+public/models/wasm/
+
+# demo video output
+out/
