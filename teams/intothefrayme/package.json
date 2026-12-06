@@ -1,0 +1,18 @@
+{
+  "name": "into-the-frayme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Two stick-figure desktop assistants: one helps, the rogue sibling does not.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "node scripts/build-helper.js && electron .",
+    "demo": "node scripts/build-helper.js && electron . --demo",
+    "build:helper": "node scripts/build-helper.js",
+    "test": "node --test test/ && node scripts/check-guardrail.js",
+    "snap": "electron scripts/snap.js"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  },
+  "license": "MIT"
+}

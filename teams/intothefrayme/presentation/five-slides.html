@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IntoTheFrayme: pitch</title>
+<style>
+/* Shared look for both decks. System fonts only, no network. */
+:root{--red:#ff3b3b;--blue:#3b9dff;--yel:#ffd23f;--ink:#0d0d12;--paper:#f6f1e6}
+html,body{margin:0;height:100%;background:#050507;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:#14141c;color:#fff;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+/* halftone dots + diagonal split glow */
+.bg{position:absolute;inset:0;
+  background:
+   radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.5px) 0 0/22px 22px,
+   linear-gradient(115deg,rgba(255,59,59,.22) 0 42%,transparent 42% 58%,rgba(59,157,255,.22) 58%),
+   #14141c}
+.slash{position:absolute;top:-200px;bottom:-200px;width:34px;left:50%;background:var(--yel);transform:rotate(25deg);
+  box-shadow:0 0 0 8px var(--ink)}
+.comic{font-family:"Impact","Haettenschweiler","Arial Black","Helvetica Neue",sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:.01em;line-height:.9;
+  -webkit-text-stroke:0;paint-order:stroke fill;
+  text-shadow:6px 6px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink)}
+.red{color:var(--red)}.blue{color:var(--blue)}.yel{color:var(--yel)}
+.tag{display:inline-block;background:var(--yel);color:var(--ink);font-weight:900;padding:10px 22px;
+  border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);transform:rotate(-2deg);text-transform:uppercase}
+.panel{background:var(--paper);color:var(--ink);border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink)}
+/* fake desktop window holding a transparent app frame */
+.desk{position:absolute;border:6px solid var(--ink);box-shadow:16px 16px 0 var(--ink);overflow:hidden;
+  background:linear-gradient(160deg,#dfe6ff 0%,#efe3ff 50%,#ffe6d6 100%)}
+.desk::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:rgba(240,240,245,.92);
+  border-bottom:3px solid var(--ink);z-index:1}
+.desk::after{content:"";position:absolute;left:16px;top:10px;width:14px;height:14px;border-radius:50%;background:#ff5f57;
+  box-shadow:22px 0 #febc2e,44px 0 #28c840;z-index:2}
+.desk img{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);object-fit:cover;z-index:0}
+.burst{position:absolute;display:grid;place-items:center;background:var(--yel);color:var(--ink);
+  clip-path:polygon(50% 0,61% 22%,85% 8%,80% 34%,100% 42%,82% 58%,95% 82%,68% 76%,58% 100%,45% 78%,20% 94%,24% 68%,0 58%,18% 42%,5% 18%,32% 24%)}
+/* frames are opaque white: multiply lets the fake wallpaper show through */
+.desk img{mix-blend-mode:multiply}
+/* crop: --x --y source px of top-left, --s scale. 1440x900 source */
+.desk img.crop{width:calc(1440px * var(--s));height:auto;object-fit:fill;
+  left:calc(-1px * var(--x) * var(--s));top:calc(34px - 1px * var(--y) * var(--s))}
+#rain{position:absolute;inset:0;filter:blur(2.2px);opacity:.55}
+.mx{filter:blur(2.4px);text-shadow:0 0 18px currentColor,6px 6px 0 var(--ink)}
+.ylet{display:inline-block;height:210px;width:auto;vertical-align:-30px;margin:0 6px 0 2px;
+  filter:drop-shadow(6px 6px 0 #0d0d12) drop-shadow(0 0 22px rgba(255,59,59,.65))}
+.title{position:absolute;left:90px;top:70px;font-size:168px;transform:rotate(-3deg);transform-origin:left}
+.slide{position:absolute;inset:0;display:none}
+.slide.on{display:block}
+.counter{position:absolute;right:40px;bottom:26px;font:900 28px Impact,"Arial Black",sans-serif;color:var(--ink);
+  background:var(--yel);padding:6px 16px;border:4px solid var(--ink);z-index:50}
+.h{position:absolute;left:90px;top:140px;font-size:120px;transform:rotate(-2deg);transform-origin:left;margin:0}
+.title{position:absolute;left:90px;top:70px;font-size:168px;transform:rotate(-3deg);transform-origin:left;margin:0}
+.title .l2{display:block;font-size:232px;margin-top:6px}
+.big{font-size:46px;font-weight:800;line-height:1.2}
+.h{width:940px;margin:0}
+.kicker{position:absolute;left:96px;top:40px;font:900 24px -apple-system,"Helvetica Neue",sans-serif;letter-spacing:.2em;
+  color:var(--yel);background:#000;border:4px solid var(--ink);padding:6px 14px;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+.body{position:absolute;left:96px;top:452px;width:840px;margin:0;font-size:40px;font-weight:700;line-height:1.3;color:#f2f2f7}
+.body b{font-weight:900}
+.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:.82em;color:var(--yel);white-space:nowrap}
+.cap{position:absolute;font-weight:900;font-size:32px;padding:8px 18px;border:5px solid var(--ink);box-shadow:7px 7px 0 var(--ink);
+  background:var(--yel);color:var(--ink);transform:rotate(-2deg)}
+.repo{position:absolute;left:96px;bottom:64px;font:900 38px "SF Mono",Menlo,monospace;color:var(--yel);text-decoration:none;
+  text-shadow:4px 4px 0 var(--ink);border-bottom:6px solid var(--red);padding-bottom:6px}
+</style></head><body>
+<div class="stage" id="stage">
+  <div class="bg"></div>
+  <canvas id="rain" width="1920" height="1080"></canvas>
+<section class="slide">
+<!-- Speaker notes: This is IntoTheFrayme. The theme was build the most ridiculous thing, so I put two AI assistants on my desktop and made them hate each other. Watch the Y in the title, that is GLITCH, and GLITCH is already causing trouble. -->
+  <h1 class="title comic"><span class="yel mx">Into the</span><span class="l2"><span class="blue mx">Fra</span><svg class="ylet" viewBox="0 0 130 215" aria-label="Y"><g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g stroke="#0d0d12" stroke-width="24"><path d="M65 100 L16 12 M65 100 L114 12 M65 100 L65 150"/><circle cx="65" cy="172" r="22"/></g>
+<g stroke="#ff3b3b" stroke-width="14"><path d="M65 100 L16 12 M65 100 L114 12 M65 100 L65 150"/></g>
+<path d="M4 10 L28 10 M102 10 L126 10" stroke="#0d0d12" stroke-width="16"/><path d="M6 10 L26 10 M104 10 L124 10" stroke="#ff3b3b" stroke-width="9"/></g>
+<circle cx="65" cy="172" r="22" fill="#ff3b3b" stroke="#0d0d12" stroke-width="5"/>
+<path d="M50 190 L44 210 L58 194 Z M80 190 L86 210 L72 194 Z" fill="#ffd23f" stroke="#0d0d12" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M53 168 L61 172 M77 168 L69 172 M57 160 Q65 154 73 160" stroke="#0d0d12" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg><span class="blue mx">me</span></span></h1>
+  <p class="big" style="position:absolute;left:96px;top:600px;width:1100px">Two stick-figure assistants live on your desktop.<br>They do <span class="yel">not</span> get along.</p>
+  <div class="desk" style="left:1260px;top:420px;width:560px;height:430px;transform:rotate(3deg)"><img class="crop" style="--x:690;--y:640;--s:1.6" src="img/tooslow.png" alt="GLITCH taunting PATCH: Too slow."></div>
+</section>
+<section class="slide">
+<!-- Speaker notes: GLITCH's whole personality is grand theft and a bad attitude. It grabs a file, takes it to the Onion Bazaar, and the roast is the filename itself: final_final_v3_REAL.docx. Sold for three Robux. -->
+  <div class="kicker">02 · THE HEIST</div>
+  <h2 class="h comic"><span class="red">GLITCH</span> steals<br>your file</h2>
+  <p class="body">Then it runs straight to the <b>Onion Bazaar</b> and roasts the name:
+  <span class="mono">final_final_v3_REAL.docx</span>, yours for three Robux and one expired coupon.</p>
+  <div class="desk" style="left:1040px;top:320px;width:800px;height:620px;transform:rotate(-2deg)"><img class="crop" style="--x:300;--y:372;--s:1.16" src="img/auction.png" alt="GLITCH auctions a stolen file on the Onion Bazaar"></div>
+  <div class="cap" style="left:1010px;top:962px">"going once... going twice..."</div>
+</section>
+<section class="slide">
+<!-- Speaker notes: PATCH fights back. Sometimes it blocks the hit, sometimes GLITCH gets the file into the SHRED-O-MATIC. Health bars, taunts, no real stakes. -->
+  <div class="kicker">03 · THE FIGHT</div>
+  <h2 class="h comic"><span class="blue">PATCH</span><br>fights back</h2>
+  <p class="body">Sometimes PATCH blocks the hit. Sometimes GLITCH feeds the file to the <b class="red">SHRED-O-MATIC</b>. Health bars, taunts, and about a coin flip's worth of justice.</p>
+  <div class="desk" style="left:1000px;top:390px;width:860px;height:428px;transform:rotate(1.5deg)"><img class="crop" style="--x:560;--y:640;--s:1.514" src="img/blocked.png" alt="PATCH blocks GLITCH, BLOCKED burst over budget_lol.xlsx"></div>
+  <div class="cap" style="left:980px;top:872px">"BLOCKED."</div>
+</section>
+<section class="slide">
+<!-- Speaker notes: Here's the trick. Nothing real is ever touched. The windows are painted on the overlay, the files are props, and the sandbox is machine-checked, so the demo cannot eat my laptop. -->
+  <div class="kicker">04 · THE REVEAL</div>
+  <h2 class="h comic">it's all <span class="yel">paint</span></h2>
+  <p class="body"><b>Nothing real is ever touched.</b> The windows are drawn on the overlay, the files are props, and the sandbox is <b class="yel">machine-checked</b>. Every dialog is a parody. Nobody's printer is on fire.</p>
+  <div class="desk" style="left:940px;top:320px;width:900px;height:596px;transform:rotate(-1.5deg)"><img src="img/dialogs.png" alt="Stack of parody dialogs drawn on the overlay"></div>
+  <div class="cap" style="left:960px;top:966px">"TotallyRealSystem™ (parody)"</div>
+</section>
+<section class="slide">
+<!-- Speaker notes: The punchline is opt-in. Flip the switch and your cursor is fair game: GLITCH punts it off the screen and calls it a skill issue. Repo is github.com/veloX92/IntoTheFrayme. -->
+  <div class="kicker">05 · THE PUNCHLINE</div>
+  <h2 class="h comic">kick the <span class="yel">mouse</span></h2>
+  <p class="body">Strictly opt-in. Flip the switch and your cursor is fair game: GLITCH punts it off the screen and calls it a <b class="red">skill issue</b>.</p>
+  <a class="repo" href="https://github.com/veloX92/IntoTheFrayme">github.com/veloX92/IntoTheFrayme</a>
+  <div class="desk" style="left:1000px;top:240px;width:820px;height:640px;transform:rotate(2deg)"><img src="img/skillissue.png" alt="GLITCH kicking the mouse cursor, skill issue"></div>
+</section>
+  <div class="counter" id="counter">1 / 5</div>
+</div>
+<script>
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080),el=document.getElementById('stage');
+el.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0;
+function go(n){cur=Math.max(0,Math.min(slides.length-1,n));slides.forEach(function(s,i){s.classList.toggle('on',i===cur);});
+document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+document.getElementById('rain').style.opacity=cur===0?'.55':'.22';}
+var q=/[?&]slide=(\d+)/.exec(location.search);go(q?+q[1]-1:0);
+addEventListener('keydown',function(e){var k=e.key;
+if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();go(cur+1);}
+else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(cur-1);}
+else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+else if(k==='f'||k==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}});
+addEventListener('click',function(e){go(e.clientX<innerWidth/4?cur-1:cur+1);});
+
+(function(){var c=document.getElementById('rain');if(!c)return;var g=c.getContext('2d');
+var G='アイウエオカキクケコサシスセソタチツテトナニヌネノ01ハヒフヘホマミムメモヤユヨラリルレロワ#$%&*<>/'.split('');
+var cols=[],W=28,n=Math.ceil(1920/W),seed=7;function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+for(var i=0;i<n;i++)cols.push({y:r()*1400-300,v:60+r()*140,len:8+Math.floor(r()*18)});
+var last=0;function frame(ts){var dt=last?Math.min((ts-last)/1000,.05):0;last=ts;g.clearRect(0,0,1920,1080);
+g.font='bold 24px Menlo,monospace';g.textAlign='center';
+for(var i=0;i<n;i++){var cl=cols[i];cl.y+=cl.v*dt;if(cl.y-cl.len*W>1080)cl.y=-r()*300;
+for(var k=0;k<cl.len;k++){var y=cl.y-k*W;if(y<-W||y>1100)continue;var a=k?1-k/cl.len:1;
+g.fillStyle=k?'rgba(60,255,120,'+(a*.8)+')':'#d8ffe4';g.fillText(G[(i*7+k*13+Math.floor(cl.y/W))%G.length],i*W+W/2,y);}}
+requestAnimationFrame(frame);}requestAnimationFrame(frame);})();
+</script></body></html>

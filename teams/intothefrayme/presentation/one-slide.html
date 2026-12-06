@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IntoTheFrayme</title>
+<style>
+/* Shared look for both decks. System fonts only, no network. */
+:root{--red:#ff3b3b;--blue:#3b9dff;--yel:#ffd23f;--ink:#0d0d12;--paper:#f6f1e6}
+html,body{margin:0;height:100%;background:#050507;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:#14141c;color:#fff;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+/* halftone dots + diagonal split glow */
+.bg{position:absolute;inset:0;
+  background:
+   radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.5px) 0 0/22px 22px,
+   linear-gradient(115deg,rgba(255,59,59,.22) 0 42%,transparent 42% 58%,rgba(59,157,255,.22) 58%),
+   #14141c}
+.slash{position:absolute;top:-200px;bottom:-200px;width:34px;left:50%;background:var(--yel);transform:rotate(25deg);
+  box-shadow:0 0 0 8px var(--ink)}
+.comic{font-family:"Impact","Haettenschweiler","Arial Black","Helvetica Neue",sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:.01em;line-height:.9;
+  -webkit-text-stroke:0;paint-order:stroke fill;
+  text-shadow:6px 6px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink)}
+.red{color:var(--red)}.blue{color:var(--blue)}.yel{color:var(--yel)}
+.tag{display:inline-block;background:var(--yel);color:var(--ink);font-weight:900;padding:10px 22px;
+  border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);transform:rotate(-2deg);text-transform:uppercase}
+.panel{background:var(--paper);color:var(--ink);border:6px solid var(--ink);box-shadow:14px 14px 0 var(--ink)}
+/* fake desktop window holding a transparent app frame */
+.desk{position:absolute;border:6px solid var(--ink);box-shadow:16px 16px 0 var(--ink);overflow:hidden;
+  background:linear-gradient(160deg,#dfe6ff 0%,#efe3ff 50%,#ffe6d6 100%)}
+.desk::before{content:"";position:absolute;left:0;right:0;top:0;height:34px;background:rgba(240,240,245,.92);
+  border-bottom:3px solid var(--ink);z-index:1}
+.desk::after{content:"";position:absolute;left:16px;top:10px;width:14px;height:14px;border-radius:50%;background:#ff5f57;
+  box-shadow:22px 0 #febc2e,44px 0 #28c840;z-index:2}
+.desk img{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);object-fit:cover;z-index:0}
+.burst{position:absolute;display:grid;place-items:center;background:var(--yel);color:var(--ink);
+  clip-path:polygon(50% 0,61% 22%,85% 8%,80% 34%,100% 42%,82% 58%,95% 82%,68% 76%,58% 100%,45% 78%,20% 94%,24% 68%,0 58%,18% 42%,5% 18%,32% 24%)}
+/* frames are opaque white: multiply lets the fake wallpaper show through */
+.desk img{mix-blend-mode:multiply}
+/* crop: --x --y source px of top-left, --s scale. 1440x900 source */
+.desk img.crop{width:calc(1440px * var(--s));height:auto;object-fit:fill;
+  left:calc(-1px * var(--x) * var(--s));top:calc(34px - 1px * var(--y) * var(--s))}
+/* one-slide layout */
+#rain{position:absolute;inset:0;filter:blur(2.2px);opacity:.55}
+.mx{filter:blur(2.4px);text-shadow:0 0 18px currentColor,6px 6px 0 var(--ink)}
+.ylet{display:inline-block;height:210px;width:auto;vertical-align:-30px;margin:0 6px 0 2px;
+  filter:drop-shadow(6px 6px 0 #0d0d12) drop-shadow(0 0 22px rgba(255,59,59,.65))}
+.title{position:absolute;left:90px;top:70px;font-size:168px;transform:rotate(-3deg);transform-origin:left}
+.title .l2{display:block;font-size:232px;margin-top:6px}
+.pitch{position:absolute;left:96px;top:560px;width:720px;font-size:46px;font-weight:800;line-height:1.15}
+.pitch b{font-weight:900}
+.rule{position:absolute;left:96px;top:858px;font-size:34px}
+.d1{left:880px;top:150px;width:960px;height:635px;transform:rotate(1.5deg)}
+.vs{left:1680px;top:60px;width:210px;height:210px;font:900 64px Impact,"Arial Black",sans-serif;transform:rotate(10deg)}
+.cap{position:absolute;font-weight:900;font-size:34px;padding:8px 18px;border:5px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.cap.r{left:900px;top:820px;background:var(--red);transform:rotate(-3deg)}
+.cap.b{left:1380px;top:830px;background:var(--blue);transform:rotate(2deg)}
+.foot{position:absolute;right:60px;bottom:34px;font-size:26px;color:#c9c9d6;font-weight:700}
+</style></head><body>
+<div class="stage" id="stage">
+<!-- Speaker notes: This is IntoTheFrayme. Two stick-figure AI assistants live on top of your real desktop, one wants to help and one is a gremlin, and they fight over your files. Nothing real is ever touched, it is all drawings. -->
+  <div class="bg"></div>
+  <canvas id="rain" width="1920" height="1080"></canvas>
+  <h1 class="title comic"><span class="yel mx">Into the</span><span class="l2"><span class="blue mx">Fra</span><svg class="ylet" viewBox="0 0 130 215" aria-label="Y"><g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g stroke="#0d0d12" stroke-width="24"><path d="M65 100 L16 12 M65 100 L114 12 M65 100 L65 150"/><circle cx="65" cy="172" r="22"/></g>
+<g stroke="#ff3b3b" stroke-width="14"><path d="M65 100 L16 12 M65 100 L114 12 M65 100 L65 150"/></g>
+<path d="M4 10 L28 10 M102 10 L126 10" stroke="#0d0d12" stroke-width="16"/><path d="M6 10 L26 10 M104 10 L124 10" stroke="#ff3b3b" stroke-width="9"/></g>
+<circle cx="65" cy="172" r="22" fill="#ff3b3b" stroke="#0d0d12" stroke-width="5"/>
+<path d="M50 190 L44 210 L58 194 Z M80 190 L86 210 L72 194 Z" fill="#ffd23f" stroke="#0d0d12" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M53 168 L61 172 M77 168 L69 172 M57 160 Q65 154 73 160" stroke="#0d0d12" stroke-width="4" stroke-linecap="round" fill="none"/>
+</svg><span class="blue mx">me</span></span></h1>
+  <p class="pitch">Two stick-figure assistants live on your desktop. <b class="blue">PATCH</b> wants to help. <b class="red">GLITCH</b> steals your files and tries to burn them.</p>
+  <div class="rule tag">No real file is ever touched.</div>
+  <div class="desk d1"><img class="crop" style="--x:550;--y:534;--s:1.6" src="img/blocked.png" alt="PATCH blocks GLITCH next to the sandbox folder"></div>
+  <div class="burst vs">VS</div>
+  <div class="cap r">GLITCH: rogue, not sorry</div>
+  <div class="cap b">PATCH: tries very hard</div>
+  <div class="foot">Theme: build the most ridiculous thing</div>
+</div>
+<script>
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080),el=document.getElementById('stage');
+el.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')';}
+addEventListener('resize',fit);fit();
+(function(){var c=document.getElementById('rain');if(!c)return;var g=c.getContext('2d');
+var G='アイウエオカキクケコサシスセソタチツテトナニヌネノ01ハヒフヘホマミムメモヤユヨラリルレロワ#$%&*<>/'.split('');
+var cols=[],W=28,n=Math.ceil(1920/W),seed=7;function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+for(var i=0;i<n;i++)cols.push({y:r()*1400-300,v:60+r()*140,len:8+Math.floor(r()*18)});
+var last=0;function frame(ts){var dt=last?Math.min((ts-last)/1000,.05):0;last=ts;g.clearRect(0,0,1920,1080);
+g.font='bold 24px Menlo,monospace';g.textAlign='center';
+for(var i=0;i<n;i++){var cl=cols[i];cl.y+=cl.v*dt;if(cl.y-cl.len*W>1080)cl.y=-r()*300;
+for(var k=0;k<cl.len;k++){var y=cl.y-k*W;if(y<-W||y>1100)continue;var a=k?1-k/cl.len:1;
+g.fillStyle=k?'rgba(60,255,120,'+(a*.8)+')':'#d8ffe4';g.fillText(G[(i*7+k*13+Math.floor(cl.y/W))%G.length],i*W+W/2,y);}}
+requestAnimationFrame(frame);}requestAnimationFrame(frame);})();
+
+</script></body></html>

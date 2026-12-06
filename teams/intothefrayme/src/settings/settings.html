@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>IntoTheFrayme Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="duo" aria-hidden="true"><span class="dot red"></span><span class="vs">vs</span><span class="dot blue"></span></div>
+    <div>
+      <h1>Into<span class="red-t">The</span><span class="blue-t">Frayme</span></h1>
+      <p class="sub">Two assistants. One desktop. Zero adult supervision.</p>
+    </div>
+    <div class="panic" title="Stops everything instantly">Panic: <kbd id="panicKey">…</kbd></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Sandbox folder</h2>
+      <p class="hint">The rogue only "steals" drawn copies of files from this folder. <strong>Your real files are never changed, moved or deleted.</strong></p>
+      <div class="row path-row">
+        <code id="sandboxPath" class="path">No folder chosen</code>
+        <button id="pickSandbox" class="btn">Choose folder</button>
+      </div>
+      <p id="sandboxStatus" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Chaos</h2>
+      <div class="row">
+        <span class="label">Chaos level</span>
+        <div class="seg" id="chaos" role="radiogroup" aria-label="Chaos level">
+          <button data-v="1" role="radio">1 · Mild</button>
+          <button data-v="2" role="radio">2 · Spicy</button>
+          <button data-v="3" role="radio">3 · Unhinged</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">Pop-up every</span>
+        <span class="range">
+          <input id="popMinSec" type="number" min="5" max="600" step="5"> to
+          <input id="popMaxSec" type="number" min="5" max="1200" step="5"> seconds
+        </span>
+      </div>
+      <p id="popWarn" class="status warn" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Mischief</h2>
+      <label class="toggle"><input type="checkbox" data-key="fakeDialogs"><span class="sw"></span><span>Fake scary dialogs</span></label>
+      <label class="toggle"><input type="checkbox" data-key="graffiti"><span class="sw"></span><span>Screen graffiti</span></label>
+      <label class="toggle"><input type="checkbox" data-key="bets"><span class="sw"></span><span>Betting on fights</span></label>
+      <label class="toggle"><input type="checkbox" data-key="sfx"><span class="sw"></span><span>Sound effects</span></label>
+      <label class="toggle danger"><input type="checkbox" data-key="mouseKick"><span class="sw"></span><span>Mouse kick</span></label>
+      <p class="hint warn-line">Mouse kick lets the rogue nudge your pointer. It never clicks or types, but it can surprise you mid-drag.</p>
+    </section>
+
+    <section class="card">
+      <h2>Brain</h2>
+      <label class="toggle"><input type="checkbox" data-key="useLLM"><span class="sw"></span><span>Live model lines</span></label>
+      <label class="toggle"><input type="checkbox" data-key="sendTitles"><span class="sw"></span><span>Send window titles to the model</span></label>
+      <p id="llmStatus" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Showtime</h2>
+      <div class="buttons">
+        <button class="btn primary" data-cmd="demo">Run demo</button>
+        <button class="btn stop" data-cmd="stop">Stop everything</button>
+      </div>
+      <div class="buttons scenes">
+        <button class="btn chip" data-cmd="scene:heist">Heist</button>
+        <button class="btn chip" data-cmd="scene:dialogs">Dialogs</button>
+        <button class="btn chip" data-cmd="scene:graffiti">Graffiti</button>
+        <button class="btn chip" data-cmd="scene:loiter">Loiter</button>
+        <button class="btn chip" data-cmd="scene:auction">Auction</button>
+        <button class="btn chip" data-cmd="scene:mousekick">Mouse kick</button>
+        <button class="btn chip" data-cmd="scene:tip">Tip</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span id="saved" class="saved">Changes save instantly.</span></footer>
+  <script src="settings.js"></script>
+</body>
+</html>
