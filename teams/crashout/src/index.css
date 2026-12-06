@@ -1,0 +1,224 @@
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.material-fill {
+  font-variation-settings: 'FILL' 1;
+}
+
+.sky-backdrop {
+  background: linear-gradient(180deg, #7cd6ff 0%, #cbefff 45%, #e8f7ff 100%);
+  transition: background 0.4s ease;
+}
+
+.sky-backdrop-warning {
+  background: linear-gradient(180deg, #ffd166 0%, #ffe8a3 48%, #fff6d6 100%);
+}
+
+.sky-backdrop-panic {
+  background: linear-gradient(180deg, #ff6b8b 0%, #ffb3c1 45%, #ffe5ec 100%);
+}
+
+.cloud-card {
+  box-shadow: 0 10px 28px rgba(0, 102, 166, 0.1);
+}
+
+.squish-btn {
+  box-shadow: 0 4px 12px rgba(0, 102, 166, 0.1);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.squish-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 102, 166, 0.14);
+}
+
+.squish-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(0, 102, 166, 0.1);
+}
+
+/* Obnoxious escalation animations */
+@keyframes wiggle-mild {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.5deg); }
+  75% { transform: rotate(1.5deg); }
+}
+
+@keyframes shake-hard {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-4px, 2px) rotate(-2deg); }
+  40% { transform: translate(4px, -2px) rotate(2deg); }
+  60% { transform: translate(-4px, -1px) rotate(-2deg); }
+  80% { transform: translate(4px, 2px) rotate(2deg); }
+}
+
+@keyframes bean-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.03, 0.97); }
+}
+
+@keyframes alarm-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.45); }
+  50% { box-shadow: 0 0 0 14px rgba(198, 40, 40, 0); }
+}
+
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1.25); }
+}
+
+@keyframes siren-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.22; }
+}
+
+@keyframes crashout-pop {
+  0% { transform: scale(0.75) rotate(-4deg); opacity: 0; }
+  70% { transform: scale(1.04) rotate(1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.animate-wiggle-mild {
+  animation: wiggle-mild 0.45s ease-in-out infinite;
+}
+
+.animate-shake-hard {
+  animation: shake-hard 0.22s linear infinite;
+}
+
+.animate-bean-bounce {
+  animation: bean-bounce 1.6s ease-in-out infinite;
+}
+
+.animate-alarm-pulse {
+  animation: alarm-pulse 0.7s ease-in-out infinite;
+}
+
+.animate-eq {
+  transform-origin: bottom;
+  animation: eq-bar 0.5s ease-in-out infinite;
+}
+
+.animate-siren-flash {
+  animation: siren-flash 0.55s ease-in-out infinite;
+}
+
+.animate-crashout-pop {
+  animation: crashout-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+}
+
+/* Mega Crashout Screen */
+.crashout-stage {
+  background: radial-gradient(circle at 50% 42%, #ffd4dc 0%, #ffeff2 48%, #fff8fa 100%);
+}
+
+.mega-crashout-title {
+  font-size: clamp(110px, 21vw, 270px) !important;
+  line-height: 0.78 !important;
+  letter-spacing: 2px;
+  text-shadow: 0 10px 0 #7a1111, 0 22px 36px rgba(196, 43, 86, 0.3);
+}
+
+@keyframes mega-text-slam {
+  0% {
+    transform: translateY(-360px) scale(1.25) rotate(-5deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(48px) scaleX(1.08) scaleY(0.82) rotate(2deg);
+  }
+  74% {
+    transform: translateY(-8px) scaleX(0.97) scaleY(1.04) rotate(-2deg);
+  }
+  90% {
+    transform: translateY(16px) scaleX(1.02) scaleY(0.96) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateY(14px) scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes bean-mega-squish {
+  0%, 48% {
+    transform: translateY(0px) scaleX(1) scaleY(1);
+  }
+  56% {
+    transform: translateY(34px) scaleX(1.38) scaleY(0.55);
+  }
+  74% {
+    transform: translateY(-4px) scaleX(0.92) scaleY(1.08);
+  }
+  100% {
+    transform: translateY(16px) scaleX(1.12) scaleY(0.86);
+  }
+}
+
+@keyframes stars-dizzy {
+  0% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(6deg);
+  }
+  100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+}
+
+@keyframes stage-shake {
+  0%, 52%, 100% {
+    transform: translate(0, 0);
+  }
+  56% {
+    transform: translate(-10px, 8px);
+  }
+  62% {
+    transform: translate(10px, -6px);
+  }
+  68% {
+    transform: translate(-6px, 5px);
+  }
+  74% {
+    transform: translate(4px, -2px);
+  }
+}
+
+.anim-mega-text {
+  animation: mega-text-slam 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-mega-bean {
+  animation: bean-mega-squish 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-stars {
+  animation: stars-dizzy 2s ease-in-out infinite;
+}
+
+.anim-shake {
+  animation: stage-shake 1.15s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-mega-text,
+  .anim-mega-bean,
+  .anim-stars,
+  .anim-shake {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
