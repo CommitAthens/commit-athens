@@ -1,0 +1,8 @@
+bridges:
+  name: Bridges
+
+bait:
+  name: Bait
+
+empty:
+  name: Empty
